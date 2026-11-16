@@ -1,0 +1,2796 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: seaw_Fabuss
+  Output file: seaw_Fabuss.out
+Database file: ../database/phreeqc.dat
+
+------------------
+Reading data base.
+------------------
+
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	RATES
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	DATABASE ../database/phreeqc.dat
+	SELECTED_OUTPUT 101
+	    file                seaw_Fabuss_101.sel
+	USER_PUNCH 101
+	    headings Mu SC Viscosity
+	    start
+	10 PUNCH STR_F$(MU, 20, 12)
+	20 PUNCH STR_F$(SC, 20, 10)
+	30 PUNCH STR_F$(VISCOS, 20, 10)
+	    end
+	SOLUTION_SPREAD							
+	Number	Na	K	Mg	Cl	S(6)	pH	temp
+	units mol/kgw							
+	1	0.476320000	0.010070000	0.064570000	0.555950000	0.029790000	 7 charge	25
+	2	0.714480000	0.015105000	0.096855000	0.833925000	0.044685000	 7 charge	25
+	3	0.952640000	0.020140000	0.129140000	1.111900000	0.059580000	 7 charge	25
+	4	1.190800000	0.025175000	0.161425000	1.389875000	0.074475000	 7 charge	25
+	5	1.428960000	0.030210000	0.193710000	1.667850000	0.089370000	 7 charge	25
+	USER_GRAPH
+	-initial_solutions true
+	-connect_simulations false
+	-axis_scale x_axis 0.15 1.15
+	-axis_scale y_axis 0.15 1.15
+	-chart_title "(concentrated) Ca-free seawater"
+	-axis_titles "measured viscosity / (mPa s)" calculated
+	-headings 25�C
+	1 DATA 0.9580, 0.9936, 1.0314, 1.0717, 1.1149,  
+	2 restore 1 : dim vr(50) : for i = 1 to cell_no : read vr(i) : next i
+	10 plot_xy vr(cell_no ), viscos, line_width = 0
+	14 put(abs((vr(cell_no) - viscos)^2) + get(1), 1)
+	20 if sim_no > 1 or cell_no > 2 then end 
+	30 if cell_no = 1 then xy = 0.15 else xy = 1.15
+	40 plot_xy xy, xy, symbol = None , color = Black 
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                5.560e-01   5.560e-01
+	K                 1.007e-02   1.007e-02
+	Mg                6.457e-02   6.457e-02
+	Na                4.763e-01   4.763e-01
+	S(6)              2.979e-02   2.979e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.615      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 51849
+                          Density (g/cm³)  =   1.02267
+                               Volume (L)  =   1.01253
+                        Viscosity (mPa s)  =   0.95678
+                        Activity of water  =   0.981
+                 Ionic strength (mol/kgw)  =   6.607e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   6.146e-17
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   2.461e-14
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   7
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.562538e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              3.216e-07   2.429e-07    -6.493    -6.615    -0.122      0.00
+   OH-             6.695e-08   4.087e-08    -7.174    -7.389    -0.214     -2.65
+   H2O             5.551e+01   9.810e-01     1.744    -0.008     0.000     18.07
+Cl            5.560e-01
+   Cl-             5.559e-01   3.514e-01    -0.255    -0.454    -0.199     18.78
+   HCl             1.539e-08   2.940e-08    -7.813    -7.532     0.281     20.36
+H(0)          7.122e-25
+   H2              3.561e-25   4.178e-25   -24.448   -24.379     0.069     14.99
+K             1.007e-02
+   K+              9.834e-03   6.142e-03    -2.007    -2.212    -0.204      9.66
+   KSO4-           2.360e-04   2.132e-04    -3.627    -3.671    -0.044     35.01
+Mg            6.457e-02
+   Mg+2            5.705e-02   1.647e-02    -1.244    -1.783    -0.540    -20.42
+   MgSO4           7.255e-03   9.836e-03    -2.139    -2.007     0.132     -0.40
+   Mg(SO4)2-2      2.603e-04   7.389e-05    -3.584    -4.131    -0.547     48.65
+   MgOH+           3.423e-07   2.415e-07    -6.466    -6.617    -0.152     (0)  
+Na            4.763e-01
+   Na+             4.670e-01   3.350e-01    -0.331    -0.475    -0.144     -0.51
+   NaSO4-          9.340e-03   6.713e-03    -2.030    -2.173    -0.143     21.66
+   Na2SO4          9.584e-07   1.096e-06    -6.018    -5.960     0.058     47.96
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -43.687   -43.621     0.066     30.40
+S(6)          2.979e-02
+   SO4-2           1.244e-02   2.281e-03    -1.905    -2.642    -0.737     17.08
+   NaSO4-          9.340e-03   6.713e-03    -2.030    -2.173    -0.143     21.66
+   MgSO4           7.255e-03   9.836e-03    -2.139    -2.007     0.132     -0.40
+   Mg(SO4)2-2      2.603e-04   7.389e-05    -3.584    -4.131    -0.547     48.65
+   KSO4-           2.360e-04   2.132e-04    -3.627    -3.671    -0.044     35.01
+   Na2SO4          9.584e-07   1.096e-06    -6.018    -5.960     0.058     47.96
+   HSO4-           7.227e-08   5.387e-08    -7.141    -7.269    -0.128     40.96
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -5.19     -7.07   -1.88  K2SO4
+  Epsomite         -2.75     -4.48   -1.74  MgSO4:7H2O
+  H2(g)           -21.28    -24.38   -3.10  H2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -2.50     -0.93    1.57  NaCl
+  Hexahydrite      -2.91     -4.48   -1.57  MgSO4:6H2O
+  Kieserite        -3.27     -4.43   -1.16  MgSO4:H2O
+  Mirabilite       -2.97     -3.68   -0.71  Na2SO4:10H2O
+  O2(g)           -40.73    -43.62   -2.89  O2
+  Sylvite          -3.57     -2.67    0.90  KCl
+  Thenardite       -4.24     -3.59    0.65  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 2.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                8.339e-01   8.339e-01
+	K                 1.511e-02   1.511e-02
+	Mg                9.686e-02   9.686e-02
+	Na                7.145e-01   7.145e-01
+	S(6)              4.469e-02   4.469e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.536      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 72931
+                          Density (g/cm³)  =   1.03495
+                               Volume (L)  =   1.01766
+                        Viscosity (mPa s)  =   0.99181
+                        Activity of water  =   0.971
+                 Ionic strength (mol/kgw)  =   9.870e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -8.744e-17
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -2.634e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (16 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.568496e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              3.918e-07   2.913e-07    -6.407    -6.536    -0.129      0.00
+   OH-             5.819e-08   3.375e-08    -7.235    -7.472    -0.237     -2.12
+   H2O             5.551e+01   9.715e-01     1.744    -0.013     0.000     18.07
+Cl            8.339e-01
+   Cl-             8.339e-01   5.081e-01    -0.079    -0.294    -0.215     18.94
+   HCl             1.938e-08   5.099e-08    -7.713    -7.293     0.420     20.36
+H(0)          9.464e-25
+   H2              4.732e-25   6.008e-25   -24.325   -24.221     0.104     14.99
+K             1.511e-02
+   K+              1.476e-02   8.858e-03    -1.831    -2.053    -0.222      9.83
+   KSO4-           3.453e-04   3.486e-04    -3.462    -3.458     0.004     37.86
+Mg            9.686e-02
+   Mg+2            8.542e-02   2.534e-02    -1.068    -1.596    -0.528    -20.19
+   MgSO4           1.089e-02   1.716e-02    -1.963    -1.765     0.197     -0.40
+   Mg(SO4)2-2      5.440e-04   1.462e-04    -3.264    -3.835    -0.571     49.94
+   MgOH+           4.459e-07   3.068e-07    -6.351    -6.513    -0.162     (0)  
+Na            7.145e-01
+   Na+             6.988e-01   5.105e-01    -0.156    -0.292    -0.136     -0.31
+   NaSO4-          1.567e-02   1.160e-02    -1.805    -1.936    -0.131     22.92
+   Na2SO4          2.361e-06   2.887e-06    -5.627    -5.540     0.087     47.96
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -44.044   -43.945     0.099     30.40
+S(6)          4.469e-02
+   SO4-2           1.669e-02   2.586e-03    -1.778    -2.587    -0.810     18.10
+   NaSO4-          1.567e-02   1.160e-02    -1.805    -1.936    -0.131     22.92
+   MgSO4           1.089e-02   1.716e-02    -1.963    -1.765     0.197     -0.40
+   Mg(SO4)2-2      5.440e-04   1.462e-04    -3.264    -3.835    -0.571     49.94
+   KSO4-           3.453e-04   3.486e-04    -3.462    -3.458     0.004     37.86
+   Na2SO4          2.361e-06   2.887e-06    -5.627    -5.540     0.087     47.96
+   HSO4-           9.290e-08   7.326e-08    -7.032    -7.135    -0.103     41.10
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -4.81     -6.69   -1.88  K2SO4
+  Epsomite         -2.53     -4.27   -1.74  MgSO4:7H2O
+  H2(g)           -21.12    -24.22   -3.10  H2
+  H2O(g)           -1.52     -0.01    1.50  H2O
+  Halite           -2.16     -0.59    1.57  NaCl
+  Hexahydrite      -2.69     -4.26   -1.57  MgSO4:6H2O
+  Kieserite        -3.03     -4.20   -1.16  MgSO4:H2O
+  Mirabilite       -2.59     -3.30   -0.71  Na2SO4:10H2O
+  O2(g)           -41.05    -43.95   -2.89  O2
+  Sylvite          -3.25     -2.35    0.90  KCl
+  Thenardite       -3.82     -3.17    0.65  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 3.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.112e+00   1.112e+00
+	K                 2.014e-02   2.014e-02
+	Mg                1.291e-01   1.291e-01
+	Na                9.526e-01   9.526e-01
+	S(6)              5.958e-02   5.958e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.466      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 91953
+                          Density (g/cm³)  =   1.04696
+                               Volume (L)  =   1.02294
+                        Viscosity (mPa s)  =   1.02894
+                        Activity of water  =   0.962
+                 Ionic strength (mol/kgw)  =   1.313e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -8.978e-17
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.249e-16
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  10 (26 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.574454e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              4.643e-07   3.417e-07    -6.333    -6.466    -0.133      0.00
+   OH-             5.093e-08   2.850e-08    -7.293    -7.545    -0.252     -1.63
+   H2O             5.551e+01   9.620e-01     1.744    -0.017     0.000     18.07
+Cl            1.112e+00
+   Cl-             1.112e+00   6.629e-01     0.046    -0.179    -0.225     19.07
+   HCl             2.155e-08   7.802e-08    -7.666    -7.108     0.559     20.36
+H(0)          1.203e-24
+   H2              6.017e-25   8.265e-25   -24.221   -24.083     0.138     14.99
+K             2.014e-02
+   K+              1.971e-02   1.154e-02    -1.705    -1.938    -0.232     10.00
+   KSO4-           4.321e-04   4.924e-04    -3.364    -3.308     0.057     40.15
+Mg            1.291e-01
+   Mg+2            1.137e-01   3.606e-02    -0.944    -1.443    -0.499    -19.99
+   MgSO4           1.447e-02   2.648e-02    -1.840    -1.577     0.263     -0.40
+   Mg(SO4)2-2      9.329e-04   2.446e-04    -3.030    -3.612    -0.581     50.88
+   MgOH+           5.448e-07   3.687e-07    -6.264    -6.433    -0.170     (0)  
+Na            9.526e-01
+   Na+             9.303e-01   7.011e-01    -0.031    -0.154    -0.123     -0.15
+   NaSO4-          2.233e-02   1.727e-02    -1.651    -1.763    -0.111     24.01
+   Na2SO4          4.519e-06   5.905e-06    -5.345    -5.229     0.116     47.96
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -44.362   -44.231     0.131     30.40
+S(6)          5.958e-02
+   NaSO4-          2.233e-02   1.727e-02    -1.651    -1.763    -0.111     24.01
+   SO4-2           2.048e-02   2.804e-03    -1.689    -2.552    -0.864     19.09
+   MgSO4           1.447e-02   2.648e-02    -1.840    -1.577     0.263     -0.40
+   Mg(SO4)2-2      9.329e-04   2.446e-04    -3.030    -3.612    -0.581     50.88
+   KSO4-           4.321e-04   4.924e-04    -3.364    -3.308     0.057     40.15
+   Na2SO4          4.519e-06   5.905e-06    -5.345    -5.229     0.116     47.96
+   HSO4-           1.098e-07   9.316e-08    -6.959    -7.031    -0.071     41.22
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -4.55     -6.43   -1.88  K2SO4
+  Epsomite         -2.37     -4.11   -1.74  MgSO4:7H2O
+  H2(g)           -20.98    -24.08   -3.10  H2
+  H2O(g)           -1.52     -0.02    1.50  H2O
+  Halite           -1.90     -0.33    1.57  NaCl
+  Hexahydrite      -2.53     -4.10   -1.57  MgSO4:6H2O
+  Kieserite        -2.85     -4.01   -1.16  MgSO4:H2O
+  Mirabilite       -2.32     -3.03   -0.71  Na2SO4:10H2O
+  O2(g)           -41.34    -44.23   -2.89  O2
+  Sylvite          -3.02     -2.12    0.90  KCl
+  Thenardite       -3.51     -2.86    0.65  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 4.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.390e+00   1.390e+00
+	K                 2.518e-02   2.518e-02
+	Mg                1.614e-01   1.614e-01
+	Na                1.191e+00   1.191e+00
+	S(6)              7.448e-02   7.448e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.403      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 109146
+                          Density (g/cm³)  =   1.05870
+                               Volume (L)  =   1.02835
+                        Viscosity (mPa s)  =   1.06835
+                        Activity of water  =   0.953
+                 Ionic strength (mol/kgw)  =   1.638e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.128e-17
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -2.024e-10
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   8 (34 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.580412e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              5.414e-07   3.955e-07    -6.266    -6.403    -0.136      0.00
+   OH-             4.479e-08   2.438e-08    -7.349    -7.613    -0.264     -1.15
+   H2O             5.551e+01   9.525e-01     1.744    -0.021     0.000     18.07
+Cl            1.390e+00
+   Cl-             1.390e+00   8.174e-01     0.143    -0.088    -0.231     19.18
+   HCl             2.237e-08   1.114e-07    -7.650    -6.953     0.697     20.36
+H(0)          1.490e-24
+   H2              7.451e-25   1.107e-24   -24.128   -23.956     0.172     14.99
+K             2.518e-02
+   K+              2.468e-02   1.422e-02    -1.608    -1.847    -0.240     10.16
+   KSO4-           4.970e-04   6.426e-04    -3.304    -3.192     0.112     42.09
+Mg            1.614e-01
+   Mg+2            1.420e-01   4.916e-02    -0.848    -1.308    -0.461    -19.81
+   MgSO4           1.798e-02   3.824e-02    -1.745    -1.418     0.328     -0.40
+   Mg(SO4)2-2      1.440e-03   3.741e-04    -2.842    -3.427    -0.585     51.62
+   MgOH+           6.430e-07   4.299e-07    -6.192    -6.367    -0.175     (0)  
+Na            1.191e+00
+   Na+             1.162e+00   9.099e-01     0.065    -0.041    -0.106     -0.00
+   NaSO4-          2.912e-02   2.375e-02    -1.536    -1.624    -0.089     24.97
+   Na2SO4          7.545e-06   1.053e-05    -5.122    -4.977     0.145     47.96
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -44.657   -44.493     0.164     30.40
+S(6)          7.448e-02
+   NaSO4-          2.912e-02   2.375e-02    -1.536    -1.624    -0.089     24.97
+   SO4-2           2.399e-02   2.971e-03    -1.620    -2.527    -0.907     20.05
+   MgSO4           1.798e-02   3.824e-02    -1.745    -1.418     0.328     -0.40
+   Mg(SO4)2-2      1.440e-03   3.741e-04    -2.842    -3.427    -0.585     51.62
+   KSO4-           4.970e-04   6.426e-04    -3.304    -3.192     0.112     42.09
+   Na2SO4          7.545e-06   1.053e-05    -5.122    -4.977     0.145     47.96
+   HSO4-           1.240e-07   1.142e-07    -6.907    -6.942    -0.036     41.31
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -4.34     -6.22   -1.88  K2SO4
+  Epsomite         -2.24     -3.98   -1.74  MgSO4:7H2O
+  H2(g)           -20.86    -23.96   -3.10  H2
+  H2O(g)           -1.52     -0.02    1.50  H2O
+  Halite           -1.70     -0.13    1.57  NaCl
+  Hexahydrite      -2.40     -3.96   -1.57  MgSO4:6H2O
+  Kieserite        -2.70     -3.86   -1.16  MgSO4:H2O
+  Mirabilite       -2.11     -2.82   -0.71  Na2SO4:10H2O
+  O2(g)           -41.60    -44.49   -2.89  O2
+  Sylvite          -2.83     -1.93    0.90  KCl
+  Thenardite       -3.26     -2.61    0.65  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 5.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.668e+00   1.668e+00
+	K                 3.021e-02   3.021e-02
+	Mg                1.937e-01   1.937e-01
+	Na                1.429e+00   1.429e+00
+	S(6)              8.937e-02   8.937e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.343      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 124656
+                          Density (g/cm³)  =   1.07019
+                               Volume (L)  =   1.03389
+                        Viscosity (mPa s)  =   1.11025
+                        Activity of water  =   0.943
+                 Ionic strength (mol/kgw)  =   1.963e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   3.884e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -5.413e-10
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   7 (41 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.586370e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              6.245e-07   4.535e-07    -6.204    -6.343    -0.139      0.00
+   OH-             3.953e-08   2.105e-08    -7.403    -7.677    -0.274     -0.68
+   H2O             5.551e+01   9.431e-01     1.744    -0.025     0.000     18.07
+Cl            1.668e+00
+   Cl-             1.668e+00   9.727e-01     0.222    -0.012    -0.234     19.28
+   HCl             2.220e-08   1.519e-07    -7.654    -6.818     0.835     20.36
+H(0)          1.812e-24
+   H2              9.058e-25   1.456e-24   -24.043   -23.837     0.206     14.99
+K             3.021e-02
+   K+              2.967e-02   1.691e-02    -1.528    -1.772    -0.244     10.32
+   KSO4-           5.422e-04   7.981e-04    -3.266    -3.098     0.168     43.80
+Mg            1.937e-01
+   Mg+2            1.702e-01   6.517e-02    -0.769    -1.186    -0.417    -19.63
+   MgSO4           2.144e-02   5.294e-02    -1.669    -1.276     0.393     -0.40
+   Mg(SO4)2-2      2.080e-03   5.410e-04    -2.682    -3.267    -0.585     52.24
+   MgOH+           7.431e-07   4.921e-07    -6.129    -6.308    -0.179     (0)  
+Na            1.429e+00
+   Na+             1.393e+00   1.139e+00     0.144     0.057    -0.087      0.13
+   NaSO4-          3.592e-02   3.105e-02    -1.445    -1.508    -0.063     25.85
+   Na2SO4          1.156e-05   1.725e-05    -4.937    -4.763     0.174     47.96
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -44.936   -44.740     0.196     30.40
+S(6)          8.937e-02
+   NaSO4-          3.592e-02   3.105e-02    -1.445    -1.508    -0.063     25.85
+   SO4-2           2.729e-02   3.103e-03    -1.564    -2.508    -0.944     21.00
+   MgSO4           2.144e-02   5.294e-02    -1.669    -1.276     0.393     -0.40
+   Mg(SO4)2-2      2.080e-03   5.410e-04    -2.682    -3.267    -0.585     52.24
+   KSO4-           5.422e-04   7.981e-04    -3.266    -3.098     0.168     43.80
+   Na2SO4          1.156e-05   1.725e-05    -4.937    -4.763     0.174     47.96
+   HSO4-           1.359e-07   1.368e-07    -6.867    -6.864     0.003     41.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -4.17     -6.05   -1.88  K2SO4
+  Epsomite         -2.13     -3.87   -1.74  MgSO4:7H2O
+  H2(g)           -20.74    -23.84   -3.10  H2
+  H2O(g)           -1.53     -0.03    1.50  H2O
+  Halite           -1.53      0.04    1.57  NaCl
+  Hexahydrite      -2.28     -3.85   -1.57  MgSO4:6H2O
+  Kieserite        -2.56     -3.72   -1.16  MgSO4:H2O
+  Mirabilite       -1.94     -2.65   -0.71  Na2SO4:10H2O
+  O2(g)           -41.85    -44.74   -2.89  O2
+  Sylvite          -2.68     -1.78    0.90  KCl
+  Thenardite       -3.05     -2.40    0.65  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+
+	SOLUTION_SPREAD					
+	Number	Na	K	Mg	Cl	S(6)	pH	temp
+	units mol/kgw					
+	1	0.476320000	0.010070000	0.064570000	0.555950000	0.029790000	 7 charge	40
+	2	0.714480000	0.015105000	0.096855000	0.833925000	0.044685000	 7 charge	40
+	3	0.952640000	0.020140000	0.129140000	1.111900000	0.059580000	 7 charge	40
+	4	1.190800000	0.025175000	0.161425000	1.389875000	0.074475000	 7 charge	40
+	5	1.428960000	0.030210000	0.193710000	1.667850000	0.089370000	 7 charge	40
+	USER_GRAPH
+	-headings 40�C
+	1 DATA 0.7075, 0.7354, 0.7645, 0.7956, 0.8281,   
+	2 restore 1 : dim vr(50) : for i = 1 to cell_no : read vr(i) : next i
+	10 plot_xy vr(cell_no ), viscos, line_width = 0
+	14 put(abs((vr(cell_no) - viscos)^2) + get(1), 1)
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                5.560e-01   5.560e-01
+	K                 1.007e-02   1.007e-02
+	Mg                6.457e-02   6.457e-02
+	Na                4.763e-01   4.763e-01
+	S(6)              2.979e-02   2.979e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.360      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  40°C)  = 67460
+                          Density (g/cm³)  =   1.01733
+                               Volume (L)  =   1.01784
+                        Viscosity (mPa s)  =   0.70519
+                        Activity of water  =   0.981
+                 Ionic strength (mol/kgw)  =   6.551e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -3.882e-17
+                         Temperature (°C)  =  40.00
+                  Electrical balance (eq)  =   1.891e-15
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   8
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.562538e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              5.815e-07   4.367e-07    -6.235    -6.360    -0.124      0.00
+   OH-             1.089e-07   6.577e-08    -6.963    -7.182    -0.219     -2.23
+   H2O             5.551e+01   9.810e-01     1.744    -0.008     0.000     18.16
+Cl            5.560e-01
+   Cl-             5.559e-01   3.476e-01    -0.255    -0.459    -0.204     19.07
+   HCl             2.507e-08   4.765e-08    -7.601    -7.322     0.279     21.23
+H(0)          1.999e-24
+   H2              9.997e-25   1.171e-24   -24.000   -23.931     0.069     15.93
+K             1.007e-02
+   K+              9.850e-03   6.086e-03    -2.007    -2.216    -0.209     10.04
+   KSO4-           2.197e-04   1.963e-04    -3.658    -3.707    -0.049     34.46
+Mg            6.457e-02
+   Mg+2            5.573e-02   1.552e-02    -1.254    -1.809    -0.555    -20.83
+   MgSO4           8.630e-03   1.167e-02    -2.064    -1.933     0.131      0.66
+   Mg(SO4)2-2      2.101e-04   5.796e-05    -3.677    -4.237    -0.559     54.71
+   MgOH+           6.566e-07   4.598e-07    -6.183    -6.337    -0.155     (0)  
+Na            4.763e-01
+   Na+             4.668e-01   3.313e-01    -0.331    -0.480    -0.149      0.04
+   NaSO4-          9.473e-03   6.726e-03    -2.024    -2.172    -0.149     22.17
+   Na2SO4          3.890e-06   4.446e-06    -5.410    -5.352     0.058     41.87
+O(0)          2.668e-40
+   O2              1.334e-40   1.551e-40   -39.875   -39.809     0.066     31.40
+S(6)          2.979e-02
+   SO4-2           1.104e-02   1.957e-03    -1.957    -2.708    -0.752     18.32
+   NaSO4-          9.473e-03   6.726e-03    -2.024    -2.172    -0.149     22.17
+   MgSO4           8.630e-03   1.167e-02    -2.064    -1.933     0.131      0.66
+   KSO4-           2.197e-04   1.963e-04    -3.658    -3.707    -0.049     34.46
+   Mg(SO4)2-2      2.101e-04   5.796e-05    -3.677    -4.237    -0.559     54.71
+   Na2SO4          3.890e-06   4.446e-06    -5.410    -5.352     0.058     41.87
+   HSO4-           1.589e-07   1.174e-07    -6.799    -6.930    -0.131     41.77
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(313 K,   1 atm)
+
+  Arcanite         -5.43     -7.14   -1.71  K2SO4
+  Epsomite         -2.93     -4.58   -1.65  MgSO4:7H2O
+  H2(g)           -20.81    -23.93   -3.12  H2
+  H2O(g)           -1.15     -0.01    1.14  H2O
+  Halite           -2.52     -0.94    1.58  NaCl
+  Hexahydrite      -3.02     -4.57   -1.55  MgSO4:6H2O
+  Kieserite        -3.38     -4.53   -1.14  MgSO4:H2O
+  Mirabilite       -4.18     -3.75    0.42  Na2SO4:10H2O
+  O2(g)           -36.82    -39.81   -2.98  O2
+  Sylvite          -3.65     -2.67    0.97  KCl
+  Thenardite       -4.11     -3.67    0.44  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 2.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                8.339e-01   8.339e-01
+	K                 1.511e-02   1.511e-02
+	Mg                9.686e-02   9.686e-02
+	Na                7.145e-01   7.145e-01
+	S(6)              4.469e-02   4.469e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.280      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  40°C)  = 94681
+                          Density (g/cm³)  =   1.02938
+                               Volume (L)  =   1.02317
+                        Viscosity (mPa s)  =   0.73241
+                        Activity of water  =   0.972
+                 Ionic strength (mol/kgw)  =   9.793e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -1.435e-17
+                         Temperature (°C)  =  40.00
+                  Electrical balance (eq)  =  -2.360e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  10 (18 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.568496e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              7.106e-07   5.251e-07    -6.148    -6.280    -0.131      0.00
+   OH-             9.450e-08   5.417e-08    -7.025    -7.266    -0.242     -1.68
+   H2O             5.551e+01   9.715e-01     1.744    -0.013     0.000     18.16
+Cl            8.339e-01
+   Cl-             8.339e-01   5.021e-01    -0.079    -0.299    -0.220     19.23
+   HCl             3.170e-08   8.276e-08    -7.499    -7.082     0.417     21.23
+H(0)          2.673e-24
+   H2              1.336e-24   1.693e-24   -23.874   -23.771     0.103     15.93
+K             1.511e-02
+   K+              1.478e-02   8.767e-03    -1.830    -2.057    -0.227     10.21
+   KSO4-           3.201e-04   3.192e-04    -3.495    -3.496    -0.001     37.35
+Mg            9.686e-02
+   Mg+2            8.354e-02   2.383e-02    -1.078    -1.623    -0.545    -20.58
+   MgSO4           1.288e-02   2.022e-02    -1.890    -1.694     0.196      0.66
+   Mg(SO4)2-2      4.349e-04   1.133e-04    -3.362    -3.946    -0.584     56.20
+   MgOH+           8.515e-07   5.813e-07    -6.070    -6.236    -0.166     (0)  
+Na            7.145e-01
+   Na+             6.986e-01   5.041e-01    -0.156    -0.297    -0.142      0.20
+   NaSO4-          1.582e-02   1.155e-02    -1.801    -1.937    -0.137     23.54
+   Na2SO4          9.518e-06   1.162e-05    -5.021    -4.935     0.087     41.87
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -40.236   -40.138     0.098     31.40
+S(6)          4.469e-02
+   NaSO4-          1.582e-02   1.155e-02    -1.801    -1.937    -0.137     23.54
+   SO4-2           1.478e-02   2.208e-03    -1.830    -2.656    -0.826     19.27
+   MgSO4           1.288e-02   2.022e-02    -1.890    -1.694     0.196      0.66
+   Mg(SO4)2-2      4.349e-04   1.133e-04    -3.362    -3.946    -0.584     56.20
+   KSO4-           3.201e-04   3.192e-04    -3.495    -3.496    -0.001     37.35
+   Na2SO4          9.518e-06   1.162e-05    -5.021    -4.935     0.087     41.87
+   HSO4-           2.037e-07   1.593e-07    -6.691    -6.798    -0.107     41.93
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(313 K,   1 atm)
+
+  Arcanite         -5.06     -6.77   -1.71  K2SO4
+  Epsomite         -2.72     -4.37   -1.65  MgSO4:7H2O
+  H2(g)           -20.65    -23.77   -3.12  H2
+  H2O(g)           -1.15     -0.01    1.14  H2O
+  Halite           -2.18     -0.60    1.58  NaCl
+  Hexahydrite      -2.81     -4.35   -1.55  MgSO4:6H2O
+  Kieserite        -3.15     -4.29   -1.14  MgSO4:H2O
+  Mirabilite       -3.80     -3.38    0.42  Na2SO4:10H2O
+  O2(g)           -37.15    -40.14   -2.98  O2
+  Sylvite          -3.33     -2.36    0.97  KCl
+  Thenardite       -3.69     -3.25    0.44  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 3.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.112e+00   1.112e+00
+	K                 2.014e-02   2.014e-02
+	Mg                1.291e-01   1.291e-01
+	Na                9.526e-01   9.526e-01
+	S(6)              5.958e-02   5.958e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.210      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  40°C)  = 119160
+                          Density (g/cm³)  =   1.04116
+                               Volume (L)  =   1.02863
+                        Viscosity (mPa s)  =   0.76108
+                        Activity of water  =   0.962
+                 Ionic strength (mol/kgw)  =   1.303e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.131e-17
+                         Temperature (°C)  =  40.00
+                  Electrical balance (eq)  =  -5.679e-14
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (27 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.574454e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              8.439e-07   6.171e-07    -6.074    -6.210    -0.136      0.00
+   OH-             8.262e-08   4.565e-08    -7.083    -7.341    -0.258     -1.16
+   H2O             5.551e+01   9.621e-01     1.744    -0.017     0.000     18.16
+Cl            1.112e+00
+   Cl-             1.112e+00   6.545e-01     0.046    -0.184    -0.230     19.37
+   HCl             3.536e-08   1.268e-07    -7.451    -6.897     0.554     21.23
+H(0)          3.413e-24
+   H2              1.706e-24   2.338e-24   -23.768   -23.631     0.137     15.93
+K             2.014e-02
+   K+              1.974e-02   1.141e-02    -1.705    -1.943    -0.238     10.35
+   KSO4-           3.997e-04   4.492e-04    -3.398    -3.348     0.051     39.66
+Mg            1.291e-01
+   Mg+2            1.113e-01   3.386e-02    -0.953    -1.470    -0.517    -20.38
+   MgSO4           1.705e-02   3.107e-02    -1.768    -1.508     0.261      0.66
+   Mg(SO4)2-2      7.418e-04   1.883e-04    -3.130    -3.725    -0.595     57.29
+   MgOH+           1.037e-06   6.961e-07    -5.984    -6.157    -0.173     (0)  
+Na            9.526e-01
+   Na+             9.301e-01   6.918e-01    -0.031    -0.160    -0.129      0.34
+   NaSO4-          2.249e-02   1.714e-02    -1.648    -1.766    -0.118     24.70
+   Na2SO4          1.814e-05   2.366e-05    -4.741    -4.626     0.115     41.87
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -40.557   -40.427     0.130     31.40
+S(6)          5.958e-02
+   NaSO4-          2.249e-02   1.714e-02    -1.648    -1.766    -0.118     24.70
+   SO4-2           1.814e-02   2.388e-03    -1.741    -2.622    -0.880     20.18
+   MgSO4           1.705e-02   3.107e-02    -1.768    -1.508     0.261      0.66
+   Mg(SO4)2-2      7.418e-04   1.883e-04    -3.130    -3.725    -0.595     57.29
+   KSO4-           3.997e-04   4.492e-04    -3.398    -3.348     0.051     39.66
+   Na2SO4          1.814e-05   2.366e-05    -4.741    -4.626     0.115     41.87
+   HSO4-           2.404e-07   2.025e-07    -6.619    -6.694    -0.075     42.05
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(313 K,   1 atm)
+
+  Arcanite         -4.79     -6.51   -1.71  K2SO4
+  Epsomite         -2.56     -4.21   -1.65  MgSO4:7H2O
+  H2(g)           -20.51    -23.63   -3.12  H2
+  H2O(g)           -1.15     -0.02    1.14  H2O
+  Halite           -1.93     -0.34    1.58  NaCl
+  Hexahydrite      -2.65     -4.19   -1.55  MgSO4:6H2O
+  Kieserite        -2.97     -4.11   -1.14  MgSO4:H2O
+  Mirabilite       -3.53     -3.11    0.42  Na2SO4:10H2O
+  O2(g)           -37.44    -40.43   -2.98  O2
+  Sylvite          -3.10     -2.13    0.97  KCl
+  Thenardite       -3.38     -2.94    0.44  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 4.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.390e+00   1.390e+00
+	K                 2.518e-02   2.518e-02
+	Mg                1.614e-01   1.614e-01
+	Na                1.191e+00   1.191e+00
+	S(6)              7.448e-02   7.448e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.146      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  40°C)  = 141223
+                          Density (g/cm³)  =   1.05270
+                               Volume (L)  =   1.03422
+                        Viscosity (mPa s)  =   0.79132
+                        Activity of water  =   0.953
+                 Ionic strength (mol/kgw)  =   1.626e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.456e-16
+                         Temperature (°C)  =  40.00
+                  Electrical balance (eq)  =   3.437e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   8 (35 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.580412e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              9.857e-07   7.152e-07    -6.006    -6.146    -0.139      0.00
+   OH-             7.258e-08   3.900e-08    -7.139    -7.409    -0.270     -0.67
+   H2O             5.551e+01   9.526e-01     1.744    -0.021     0.000     18.16
+Cl            1.390e+00
+   Cl-             1.390e+00   8.066e-01     0.143    -0.093    -0.236     19.48
+   HCl             3.680e-08   1.811e-07    -7.434    -6.742     0.692     21.23
+H(0)          4.241e-24
+   H2              2.120e-24   3.142e-24   -23.674   -23.503     0.171     15.93
+K             2.518e-02
+   K+              2.472e-02   1.405e-02    -1.607    -1.852    -0.245     10.49
+   KSO4-           4.594e-04   5.851e-04    -3.338    -3.233     0.105     41.64
+Mg            1.614e-01
+   Mg+2            1.391e-01   4.609e-02    -0.857    -1.336    -0.480    -20.19
+   MgSO4           2.116e-02   4.474e-02    -1.674    -1.349     0.325      0.66
+   Mg(SO4)2-2      1.141e-03   2.870e-04    -2.943    -3.542    -0.600     58.15
+   MgOH+           1.221e-06   8.094e-07    -5.913    -6.092    -0.179     (0)  
+Na            1.191e+00
+   Na+             1.161e+00   8.970e-01     0.065    -0.047    -0.112      0.46
+   NaSO4-          2.930e-02   2.352e-02    -1.533    -1.629    -0.096     25.75
+   Na2SO4          3.022e-05   4.209e-05    -4.520    -4.376     0.144     41.87
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -40.854   -40.692     0.163     31.40
+S(6)          7.448e-02
+   NaSO4-          2.930e-02   2.352e-02    -1.533    -1.629    -0.096     25.75
+   SO4-2           2.124e-02   2.527e-03    -1.673    -2.597    -0.925     21.08
+   MgSO4           2.116e-02   4.474e-02    -1.674    -1.349     0.325      0.66
+   Mg(SO4)2-2      1.141e-03   2.870e-04    -2.943    -3.542    -0.600     58.15
+   KSO4-           4.594e-04   5.851e-04    -3.338    -3.233     0.105     41.64
+   Na2SO4          3.022e-05   4.209e-05    -4.520    -4.376     0.144     41.87
+   HSO4-           2.711e-07   2.483e-07    -6.567    -6.605    -0.038     42.16
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(313 K,   1 atm)
+
+  Arcanite         -4.59     -6.30   -1.71  K2SO4
+  Epsomite         -2.44     -4.08   -1.65  MgSO4:7H2O
+  H2(g)           -20.38    -23.50   -3.12  H2
+  H2O(g)           -1.16     -0.02    1.14  H2O
+  Halite           -1.72     -0.14    1.58  NaCl
+  Hexahydrite      -2.51     -4.06   -1.55  MgSO4:6H2O
+  Kieserite        -2.81     -3.95   -1.14  MgSO4:H2O
+  Mirabilite       -3.33     -2.90    0.42  Na2SO4:10H2O
+  O2(g)           -37.71    -40.69   -2.98  O2
+  Sylvite          -2.92     -1.95    0.97  KCl
+  Thenardite       -3.13     -2.69    0.44  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 5.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.668e+00   1.668e+00
+	K                 3.021e-02   3.021e-02
+	Mg                1.937e-01   1.937e-01
+	Na                1.429e+00   1.429e+00
+	S(6)              8.937e-02   8.937e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.086      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  40°C)  = 161088
+                          Density (g/cm³)  =   1.06399
+                               Volume (L)  =   1.03991
+                        Viscosity (mPa s)  =   0.82326
+                        Activity of water  =   0.943
+                 Ionic strength (mol/kgw)  =   1.949e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -8.080e-16
+                         Temperature (°C)  =  40.00
+                  Electrical balance (eq)  =   1.355e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   7 (42 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.586370e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.138e-06   8.212e-07    -5.944    -6.086    -0.142      0.00
+   OH-             6.401e-08   3.363e-08    -7.194    -7.473    -0.280     -0.18
+   H2O             5.551e+01   9.431e-01     1.744    -0.025     0.000     18.16
+Cl            1.668e+00
+   Cl-             1.668e+00   9.594e-01     0.222    -0.018    -0.240     19.58
+   HCl             3.662e-08   2.473e-07    -7.436    -6.607     0.829     21.23
+H(0)          5.171e-24
+   H2              2.585e-24   4.141e-24   -23.587   -23.383     0.205     15.93
+K             3.021e-02
+   K+              2.971e-02   1.669e-02    -1.527    -1.777    -0.250     10.62
+   KSO4-           5.012e-04   7.260e-04    -3.300    -3.139     0.161     43.37
+Mg            1.937e-01
+   Mg+2            1.669e-01   6.104e-02    -0.778    -1.214    -0.437    -20.01
+   MgSO4           2.521e-02   6.185e-02    -1.598    -1.209     0.390      0.66
+   Mg(SO4)2-2      1.647e-03   4.141e-04    -2.783    -3.383    -0.600     58.86
+   MgOH+           1.408e-06   9.243e-07    -5.851    -6.034    -0.183     (0)  
+Na            1.429e+00
+   Na+             1.393e+00   1.122e+00     0.144     0.050    -0.094      0.57
+   NaSO4-          3.614e-02   3.071e-02    -1.442    -1.513    -0.071     26.70
+   Na2SO4          4.623e-05   6.877e-05    -4.335    -4.163     0.172     41.87
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -41.135   -40.940     0.195     31.40
+S(6)          8.937e-02
+   NaSO4-          3.614e-02   3.071e-02    -1.442    -1.513    -0.071     26.70
+   MgSO4           2.521e-02   6.185e-02    -1.598    -1.209     0.390      0.66
+   SO4-2           2.418e-02   2.638e-03    -1.617    -2.579    -0.962     21.96
+   Mg(SO4)2-2      1.647e-03   4.141e-04    -2.783    -3.383    -0.600     58.86
+   KSO4-           5.012e-04   7.260e-04    -3.300    -3.139     0.161     43.37
+   Na2SO4          4.623e-05   6.877e-05    -4.335    -4.163     0.172     41.87
+   HSO4-           2.969e-07   2.977e-07    -6.527    -6.526     0.001     42.25
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(313 K,   1 atm)
+
+  Arcanite         -4.42     -6.13   -1.71  K2SO4
+  Epsomite         -2.33     -3.97   -1.65  MgSO4:7H2O
+  H2(g)           -20.26    -23.38   -3.12  H2
+  H2O(g)           -1.16     -0.03    1.14  H2O
+  Halite           -1.55      0.03    1.58  NaCl
+  Hexahydrite      -2.40     -3.95   -1.55  MgSO4:6H2O
+  Kieserite        -2.68     -3.82   -1.14  MgSO4:H2O
+  Mirabilite       -3.16     -2.73    0.42  Na2SO4:10H2O
+  O2(g)           -37.96    -40.94   -2.98  O2
+  Sylvite          -2.77     -1.80    0.97  KCl
+  Thenardite       -2.92     -2.48    0.44  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 3.
+------------------------------------
+
+	SOLUTION_SPREAD					
+	Number	Na	K	Mg	Cl	S(6)	pH	temp
+	units mol/kgw					
+	1	0.477225008	0.010089133	0.064692683	0.557006305	0.029846601	 7 charge	75
+	2	0.715861328	0.015134203	0.097042253	0.835537255	0.044771391	 7 charge	75
+	3	0.954497648	0.020179273	0.129391823	1.114068205	0.059696181	 7 charge	75
+	4	1.193086336	0.025223336	0.161734936	1.392543560	0.074617992	 7 charge	75
+	5	1.431722656	0.030268406	0.194084506	1.671074510	0.089542782	 7 charge	75
+	USER_GRAPH
+	-headings 75�C
+	1 DATA 0.4145, 0.4319, 0.4504, 0.4695, 0.4890,    
+	2 restore 1 : dim vr(50) : for i = 1 to cell_no : read vr(i) : next i
+	10 plot_xy vr(cell_no ), viscos, line_width = 0
+	14 put(abs((vr(cell_no) - viscos)^2) + get(1), 1)
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                5.570e-01   5.570e-01
+	K                 1.009e-02   1.009e-02
+	Mg                6.469e-02   6.469e-02
+	Na                4.772e-01   4.772e-01
+	S(6)              2.985e-02   2.985e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.873      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  75°C)  = 104686
+                          Density (g/cm³)  =   0.99966
+                               Volume (L)  =   1.03591
+                        Viscosity (mPa s)  =   0.41161
+                        Activity of water  =   0.981
+                 Ionic strength (mol/kgw)  =   6.441e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -4.563e-17
+                         Temperature (°C)  =  75.00
+                  Electrical balance (eq)  =   1.516e-15
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =  10
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.562561e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.815e-06   1.340e-06    -5.741    -5.873    -0.132      0.00
+   OH-             2.568e-07   1.503e-07    -6.590    -6.823    -0.233     -2.55
+   H2O             5.551e+01   9.810e-01     1.744    -0.008     0.000     18.48
+Cl            5.570e-01
+   Cl-             5.570e-01   3.375e-01    -0.254    -0.472    -0.218     18.65
+   HCl             6.077e-08   1.142e-07    -7.216    -6.942     0.274     22.46
+H(0)          1.420e-23
+   H2              7.101e-24   8.298e-24   -23.149   -23.081     0.068     17.43
+K             1.009e-02
+   K+              9.888e-03   5.917e-03    -2.005    -2.228    -0.223     10.62
+   KSO4-           2.008e-04   1.742e-04    -3.697    -3.759    -0.062     32.56
+Mg            6.469e-02
+   Mg+2            5.270e-02   1.326e-02    -1.278    -1.878    -0.599    -21.89
+   MgSO4           1.187e-02   1.597e-02    -1.926    -1.797     0.129      2.17
+   Mg(SO4)2-2      1.254e-04   3.181e-05    -3.902    -4.497    -0.596     66.87
+   MgOH+           2.457e-06   1.684e-06    -5.610    -5.774    -0.164     (0)  
+Na            4.772e-01
+   Na+             4.678e-01   3.218e-01    -0.330    -0.492    -0.162      0.79
+   NaSO4-          9.324e-03   6.397e-03    -2.030    -2.194    -0.164     21.74
+   Na2SO4          5.344e-05   6.094e-05    -4.272    -4.215     0.057     33.43
+O(0)          7.041e-33
+   O2              3.521e-33   4.083e-33   -32.453   -32.389     0.064     32.99
+S(6)          2.985e-02
+   MgSO4           1.187e-02   1.597e-02    -1.926    -1.797     0.129      2.17
+   NaSO4-          9.324e-03   6.397e-03    -2.030    -2.194    -0.164     21.74
+   SO4-2           8.149e-03   1.304e-03    -2.089    -2.885    -0.796     17.75
+   KSO4-           2.008e-04   1.742e-04    -3.697    -3.759    -0.062     32.56
+   Mg(SO4)2-2      1.254e-04   3.181e-05    -3.902    -4.497    -0.596     66.87
+   Na2SO4          5.344e-05   6.094e-05    -4.272    -4.215     0.057     33.43
+   HSO4-           8.380e-07   6.039e-07    -6.077    -6.219    -0.142     42.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(348 K,   1 atm)
+
+  Arcanite         -5.84     -7.34   -1.50  K2SO4
+  Epsomite         -3.39     -4.82   -1.43  MgSO4:7H2O
+  H2(g)           -19.96    -23.08   -3.12  H2
+  H2O(g)           -0.43     -0.01    0.42  H2O
+  Halite           -2.57     -0.96    1.60  NaCl
+  Hexahydrite      -3.31     -4.81   -1.50  MgSO4:6H2O
+  Kieserite        -3.28     -4.77   -1.49  MgSO4:H2O
+  Mirabilite       -7.26     -3.95    3.31  Na2SO4:10H2O
+  O2(g)           -29.29    -32.39   -3.10  O2
+  Sylvite          -3.81     -2.70    1.11  KCl
+  Thenardite       -3.76     -3.87   -0.11  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 2.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                8.355e-01   8.355e-01
+	K                 1.513e-02   1.513e-02
+	Mg                9.704e-02   9.704e-02
+	Na                7.159e-01   7.159e-01
+	S(6)              4.477e-02   4.477e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.790      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  75°C)  = 146534
+                          Density (g/cm³)  =   1.01156
+                               Volume (L)  =   1.04130
+                        Viscosity (mPa s)  =   0.42908
+                        Activity of water  =   0.972
+                 Ionic strength (mol/kgw)  =   9.640e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.073e-17
+                         Temperature (°C)  =  75.00
+                  Electrical balance (eq)  =   3.976e-15
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   9 (19 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.568531e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              2.233e-06   1.620e-06    -5.651    -5.790    -0.139      0.00
+   OH-             2.223e-07   1.231e-07    -6.653    -6.910    -0.257     -1.93
+   H2O             5.551e+01   9.715e-01     1.744    -0.013     0.000     18.48
+Cl            8.355e-01
+   Cl-             8.355e-01   4.860e-01    -0.078    -0.313    -0.235     18.87
+   HCl             7.734e-08   1.989e-07    -7.112    -6.701     0.410     22.46
+H(0)          1.922e-23
+   H2              9.611e-24   1.213e-23   -23.017   -22.916     0.101     17.43
+K             1.513e-02
+   K+              1.484e-02   8.497e-03    -1.828    -2.071    -0.242     10.77
+   KSO4-           2.902e-04   2.799e-04    -3.537    -3.553    -0.016     35.55
+Mg            9.704e-02
+   Mg+2            7.929e-02   2.024e-02    -1.101    -1.694    -0.593    -21.63
+   MgSO4           1.749e-02   2.727e-02    -1.757    -1.564     0.193      2.17
+   Mg(SO4)2-2      2.551e-04   6.078e-05    -3.593    -4.216    -0.623     68.86
+   MgOH+           3.156e-06   2.105e-06    -5.501    -5.677    -0.176     (0)  
+Na            7.159e-01
+   Na+             7.002e-01   4.881e-01    -0.155    -0.312    -0.157      0.92
+   NaSO4-          1.545e-02   1.085e-02    -1.811    -1.964    -0.153     23.34
+   Na2SO4          1.288e-04   1.568e-04    -3.890    -3.805     0.085     33.43
+O(0)          3.000e-33
+   O2              1.500e-33   1.873e-33   -32.824   -32.727     0.096     32.99
+S(6)          4.477e-02
+   MgSO4           1.749e-02   2.727e-02    -1.757    -1.564     0.193      2.17
+   NaSO4-          1.545e-02   1.085e-02    -1.811    -1.964    -0.153     23.34
+   SO4-2           1.090e-02   1.459e-03    -1.963    -2.836    -0.873     18.65
+   KSO4-           2.902e-04   2.799e-04    -3.537    -3.553    -0.016     35.55
+   Mg(SO4)2-2      2.551e-04   6.078e-05    -3.593    -4.216    -0.623     68.86
+   Na2SO4          1.288e-04   1.568e-04    -3.890    -3.805     0.085     33.43
+   HSO4-           1.068e-06   8.169e-07    -5.971    -6.088    -0.116     42.62
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(348 K,   1 atm)
+
+  Arcanite         -5.47     -6.98   -1.50  K2SO4
+  Epsomite         -3.19     -4.62   -1.43  MgSO4:7H2O
+  H2(g)           -19.80    -22.92   -3.12  H2
+  H2O(g)           -0.44     -0.01    0.42  H2O
+  Halite           -2.23     -0.62    1.60  NaCl
+  Hexahydrite      -3.11     -4.61   -1.50  MgSO4:6H2O
+  Kieserite        -3.05     -4.54   -1.49  MgSO4:H2O
+  Mirabilite       -6.89     -3.58    3.31  Na2SO4:10H2O
+  O2(g)           -29.63    -32.73   -3.10  O2
+  Sylvite          -3.50     -2.38    1.11  KCl
+  Thenardite       -3.35     -3.46   -0.11  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 3.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.114e+00   1.114e+00
+	K                 2.018e-02   2.018e-02
+	Mg                1.294e-01   1.294e-01
+	Na                9.545e-01   9.545e-01
+	S(6)              5.970e-02   5.970e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.718      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  75°C)  = 183995
+                          Density (g/cm³)  =   1.02320
+                               Volume (L)  =   1.04683
+                        Viscosity (mPa s)  =   0.44731
+                        Activity of water  =   0.962
+                 Ionic strength (mol/kgw)  =   1.284e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -3.097e-16
+                         Temperature (°C)  =  75.00
+                  Electrical balance (eq)  =   1.742e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   8 (27 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.574501e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              2.666e-06   1.913e-06    -5.574    -5.718    -0.144      0.00
+   OH-             1.938e-07   1.032e-07    -6.713    -6.986    -0.274     -1.35
+   H2O             5.551e+01   9.621e-01     1.744    -0.017     0.000     18.48
+Cl            1.114e+00
+   Cl-             1.114e+00   6.321e-01     0.047    -0.199    -0.246     19.05
+   HCl             8.683e-08   3.055e-07    -7.061    -6.515     0.546     22.46
+H(0)          2.480e-23
+   H2              1.240e-23   1.692e-23   -22.907   -22.772     0.135     17.43
+K             2.018e-02
+   K+              1.982e-02   1.103e-02    -1.703    -1.957    -0.254     10.89
+   KSO4-           3.607e-04   3.911e-04    -3.443    -3.408     0.035     37.96
+Mg            1.294e-01
+   Mg+2            1.060e-01   2.864e-02    -0.975    -1.543    -0.568    -21.43
+   MgSO4           2.299e-02   4.153e-02    -1.638    -1.382     0.257      2.17
+   Mg(SO4)2-2      4.307e-04   9.960e-05    -3.366    -4.002    -0.636     70.32
+   MgOH+           3.814e-06   2.499e-06    -5.419    -5.602    -0.184     (0)  
+Na            9.545e-01
+   Na+             9.321e-01   6.680e-01    -0.031    -0.175    -0.145      1.01
+   NaSO4-          2.187e-02   1.599e-02    -1.660    -1.796    -0.136     24.72
+   Na2SO4          2.434e-04   3.161e-04    -3.614    -3.500     0.114     33.43
+O(0)          1.406e-33
+   O2              7.032e-34   9.451e-34   -33.153   -33.025     0.128     32.99
+S(6)          5.970e-02
+   MgSO4           2.299e-02   4.153e-02    -1.638    -1.382     0.257      2.17
+   NaSO4-          2.187e-02   1.599e-02    -1.660    -1.796    -0.136     24.72
+   SO4-2           1.337e-02   1.570e-03    -1.874    -2.804    -0.930     19.51
+   Mg(SO4)2-2      4.307e-04   9.960e-05    -3.366    -4.002    -0.636     70.32
+   KSO4-           3.607e-04   3.911e-04    -3.443    -3.408     0.035     37.96
+   Na2SO4          2.434e-04   3.161e-04    -3.614    -3.500     0.114     33.43
+   HSO4-           1.255e-06   1.038e-06    -5.901    -5.984    -0.082     42.80
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(348 K,   1 atm)
+
+  Arcanite         -5.22     -6.72   -1.50  K2SO4
+  Epsomite         -3.04     -4.46   -1.43  MgSO4:7H2O
+  H2(g)           -19.65    -22.77   -3.12  H2
+  H2O(g)           -0.44     -0.02    0.42  H2O
+  Halite           -1.98     -0.37    1.60  NaCl
+  Hexahydrite      -2.95     -4.45   -1.50  MgSO4:6H2O
+  Kieserite        -2.87     -4.36   -1.49  MgSO4:H2O
+  Mirabilite       -6.63     -3.32    3.31  Na2SO4:10H2O
+  O2(g)           -29.93    -33.02   -3.10  O2
+  Sylvite          -3.27     -2.16    1.11  KCl
+  Thenardite       -3.05     -3.15   -0.11  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 4.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.393e+00   1.393e+00
+	K                 2.522e-02   2.522e-02
+	Mg                1.617e-01   1.617e-01
+	Na                1.193e+00   1.193e+00
+	S(6)              7.462e-02   7.462e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.652      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  75°C)  = 217627
+                          Density (g/cm³)  =   1.03460
+                               Volume (L)  =   1.05247
+                        Viscosity (mPa s)  =   0.46638
+                        Activity of water  =   0.953
+                 Ionic strength (mol/kgw)  =   1.603e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -3.460e-15
+                         Temperature (°C)  =  75.00
+                  Electrical balance (eq)  =   6.611e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   7 (34 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.580469e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              3.128e-06   2.227e-06    -5.505    -5.652    -0.148      0.00
+   OH-             1.698e-07   8.779e-08    -6.770    -7.057    -0.287     -0.80
+   H2O             5.551e+01   9.526e-01     1.744    -0.021     0.000     18.48
+Cl            1.393e+00
+   Cl-             1.393e+00   7.776e-01     0.144    -0.109    -0.253     19.20
+   HCl             9.094e-08   4.375e-07    -7.041    -6.359     0.682     22.46
+H(0)          3.112e-23
+   H2              1.556e-23   2.292e-23   -22.808   -22.640     0.168     17.43
+K             2.522e-02
+   K+              2.481e-02   1.356e-02    -1.605    -1.868    -0.262     11.01
+   KSO4-           4.135e-04   5.068e-04    -3.384    -3.295     0.088     40.01
+Mg            1.617e-01
+   Mg+2            1.327e-01   3.886e-02    -0.877    -1.410    -0.533    -21.25
+   MgSO4           2.841e-02   5.943e-02    -1.547    -1.226     0.321      2.17
+   Mg(SO4)2-2      6.584e-04   1.503e-04    -3.182    -3.823    -0.641     71.47
+   MgOH+           4.460e-06   2.884e-06    -5.351    -5.540    -0.189     (0)  
+Na            1.193e+00
+   Na+             1.164e+00   8.644e-01     0.066    -0.063    -0.129      1.09
+   NaSO4-          2.841e-02   2.182e-02    -1.547    -1.661    -0.115     25.94
+   Na2SO4          4.027e-04   5.582e-04    -3.395    -3.253     0.142     33.43
+O(0)          6.976e-34
+   O2              3.488e-34   5.045e-34   -33.457   -33.297     0.160     32.99
+S(6)          7.462e-02
+   NaSO4-          2.841e-02   2.182e-02    -1.547    -1.661    -0.115     25.94
+   MgSO4           2.841e-02   5.943e-02    -1.547    -1.226     0.321      2.17
+   SO4-2           1.567e-02   1.656e-03    -1.805    -2.781    -0.976     20.36
+   Mg(SO4)2-2      6.584e-04   1.503e-04    -3.182    -3.823    -0.641     71.47
+   KSO4-           4.135e-04   5.068e-04    -3.384    -3.295     0.088     40.01
+   Na2SO4          4.027e-04   5.582e-04    -3.395    -3.253     0.142     33.43
+   HSO4-           1.410e-06   1.274e-06    -5.851    -5.895    -0.044     42.94
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(348 K,   1 atm)
+
+  Arcanite         -5.01     -6.52   -1.50  K2SO4
+  Epsomite         -2.91     -4.34   -1.43  MgSO4:7H2O
+  H2(g)           -19.52    -22.64   -3.12  H2
+  H2O(g)           -0.44     -0.02    0.42  H2O
+  Halite           -1.78     -0.17    1.60  NaCl
+  Hexahydrite      -2.82     -4.32   -1.50  MgSO4:6H2O
+  Kieserite        -2.72     -4.21   -1.49  MgSO4:H2O
+  Mirabilite       -6.43     -3.12    3.31  Na2SO4:10H2O
+  O2(g)           -30.20    -33.30   -3.10  O2
+  Sylvite          -3.09     -1.98    1.11  KCl
+  Thenardite       -2.80     -2.91   -0.11  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 5.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.671e+00   1.671e+00
+	K                 3.027e-02   3.027e-02
+	Mg                1.941e-01   1.941e-01
+	Na                1.432e+00   1.432e+00
+	S(6)              8.954e-02   8.954e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.590      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  75°C)  = 247827
+                          Density (g/cm³)  =   1.04578
+                               Volume (L)  =   1.05822
+                        Viscosity (mPa s)  =   0.48636
+                        Activity of water  =   0.943
+                 Ionic strength (mol/kgw)  =   1.922e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   8.625e-17
+                         Temperature (°C)  =  75.00
+                  Electrical balance (eq)  =   2.261e-14
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   7 (41 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.586439e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              3.629e-06   2.568e-06    -5.440    -5.590    -0.150      0.00
+   OH-             1.493e-07   7.539e-08    -6.826    -7.123    -0.297     -0.26
+   H2O             5.551e+01   9.431e-01     1.744    -0.025     0.000     18.48
+Cl            1.671e+00
+   Cl-             1.671e+00   9.236e-01     0.223    -0.034    -0.257     19.33
+   HCl             9.107e-08   5.991e-07    -7.041    -6.222     0.818     22.46
+H(0)          3.829e-23
+   H2              1.914e-23   3.047e-23   -22.718   -22.516     0.202     17.43
+K             3.027e-02
+   K+              2.982e-02   1.609e-02    -1.526    -1.794    -0.268     11.11
+   KSO4-           4.506e-04   6.267e-04    -3.346    -3.203     0.143     41.82
+Mg            1.941e-01
+   Mg+2            1.594e-01   5.133e-02    -0.798    -1.290    -0.492    -21.09
+   MgSO4           3.375e-02   8.179e-02    -1.472    -1.087     0.384      2.17
+   Mg(SO4)2-2      9.461e-04   2.156e-04    -3.024    -3.666    -0.642     72.43
+   MgOH+           5.110e-06   3.271e-06    -5.292    -5.485    -0.194     (0)  
+Na            1.432e+00
+   Na+             1.396e+00   1.079e+00     0.145     0.033    -0.112      1.17
+   NaSO4-          3.499e-02   2.839e-02    -1.456    -1.547    -0.091     27.06
+   Na2SO4          6.131e-04   9.071e-04    -3.212    -3.042     0.170     33.43
+O(0)          3.596e-34
+   O2              1.798e-34   2.799e-34   -33.745   -33.553     0.192     32.99
+S(6)          8.954e-02
+   NaSO4-          3.499e-02   2.839e-02    -1.456    -1.547    -0.091     27.06
+   MgSO4           3.375e-02   8.179e-02    -1.472    -1.087     0.384      2.17
+   SO4-2           1.785e-02   1.725e-03    -1.748    -2.763    -1.015     21.19
+   Mg(SO4)2-2      9.461e-04   2.156e-04    -3.024    -3.666    -0.642     72.43
+   Na2SO4          6.131e-04   9.071e-04    -3.212    -3.042     0.170     33.43
+   KSO4-           4.506e-04   6.267e-04    -3.346    -3.203     0.143     41.82
+   HSO4-           1.540e-06   1.531e-06    -5.813    -5.815    -0.002     43.07
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(348 K,   1 atm)
+
+  Arcanite         -4.85     -6.35   -1.50  K2SO4
+  Epsomite         -2.80     -4.23   -1.43  MgSO4:7H2O
+  H2(g)           -19.40    -22.52   -3.12  H2
+  H2O(g)           -0.45     -0.03    0.42  H2O
+  Halite           -1.61     -0.00    1.60  NaCl
+  Hexahydrite      -2.71     -4.21   -1.50  MgSO4:6H2O
+  Kieserite        -2.59     -4.08   -1.49  MgSO4:H2O
+  Mirabilite       -6.26     -2.95    3.31  Na2SO4:10H2O
+  O2(g)           -30.45    -33.55   -3.10  O2
+  Sylvite          -2.94     -1.83    1.11  KCl
+  Thenardite       -2.59     -2.70   -0.11  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 4.
+------------------------------------
+
+	SOLUTION_SPREAD					
+	Number	Na	K	Mg	Cl	S(6)	pH	temp
+	units mol/kgw					
+	1	0.478606336	0.010118336	0.064879936	0.558618560	0.029932992	 7 charge	100
+	2	0.717909504	0.015177504	0.097319904	0.837927840	0.044899488	 7 charge	100
+	3	0.957212672	0.020236672	0.129759872	1.117237120	0.059865984	 7 charge	100
+	4	1.196515840	0.025295840	0.162199840	1.396546400	0.074832480	 7 charge	100
+	5	1.435819008	0.030355008	0.194639808	1.675855680	0.089798976	 7 charge	100
+	USER_GRAPH
+	-headings 100�C
+	1 DATA 0.3099, 0.3237, 0.3381, 0.3526, 0.3679,  
+	2 restore 1 : dim vr(50) : for i = 1 to cell_no : read vr(i) : next i
+	10 plot_xy vr(cell_no ), viscos, line_width = 0
+	14 put(abs((vr(cell_no) - viscos)^2) + get(1), 1)
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                5.586e-01   5.586e-01
+	K                 1.012e-02   1.012e-02
+	Mg                6.488e-02   6.488e-02
+	Na                4.786e-01   4.786e-01
+	S(6)              2.993e-02   2.993e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.601      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 100°C)  = 129971
+                          Density (g/cm³)  =   0.98343
+                               Volume (L)  =   1.05311
+                        Viscosity (mPa s)  =   0.30884
+                        Activity of water  =   0.981
+                 Ionic strength (mol/kgw)  =   6.381e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -6.702e-17
+                         Temperature (°C)  = 100.00
+                  Electrical balance (eq)  =  -6.913e-15
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.562595e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              3.445e-06   2.504e-06    -5.463    -5.601    -0.139      0.00
+   OH-             3.978e-07   2.263e-07    -6.400    -6.645    -0.245     -3.66
+   H2O             5.551e+01   9.810e-01     1.744    -0.008     0.000     18.80
+Cl            5.586e-01
+   Cl-             5.586e-01   3.291e-01    -0.253    -0.483    -0.230     17.59
+   HCl             9.541e-08   1.783e-07    -7.020    -6.749     0.272     23.04
+H(0)          4.189e-23
+   H2              2.095e-23   2.444e-23   -22.679   -22.612     0.067     18.32
+K             1.012e-02
+   K+              9.922e-03   5.770e-03    -2.003    -2.239    -0.235     10.93
+   KSO4-           1.967e-04   1.666e-04    -3.706    -3.778    -0.072     30.50
+Mg            6.488e-02
+   Mg+2            5.078e-02   1.168e-02    -1.294    -1.933    -0.638    -22.86
+   MgSO4           1.401e-02   1.879e-02    -1.854    -1.726     0.128      2.86
+   Mg(SO4)2-2      8.515e-05   2.005e-05    -4.070    -4.698    -0.628     74.46
+   MgOH+           5.537e-06   3.721e-06    -5.257    -5.429    -0.173     (0)  
+Na            4.786e-01
+   Na+             4.693e-01   3.142e-01    -0.329    -0.503    -0.174      1.13
+   NaSO4-          8.890e-03   5.920e-03    -2.051    -2.228    -0.177     20.17
+   Na2SO4          2.214e-04   2.522e-04    -3.655    -3.598     0.056     29.73
+O(0)          1.152e-28
+   O2              5.758e-29   6.670e-29   -28.240   -28.176     0.064     33.90
+S(6)          2.993e-02
+   MgSO4           1.401e-02   1.879e-02    -1.854    -1.726     0.128      2.86
+   NaSO4-          8.890e-03   5.920e-03    -2.051    -2.228    -0.177     20.17
+   SO4-2           6.446e-03   9.413e-04    -2.191    -3.026    -0.836     15.00
+   Na2SO4          2.214e-04   2.522e-04    -3.655    -3.598     0.056     29.73
+   KSO4-           1.967e-04   1.666e-04    -3.706    -3.778    -0.072     30.50
+   Mg(SO4)2-2      8.515e-05   2.005e-05    -4.070    -4.698    -0.628     74.46
+   HSO4-           2.395e-06   1.689e-06    -5.621    -5.772    -0.152     42.15
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(373 K,   1 atm)
+
+  Arcanite         -6.04     -7.50   -1.46  K2SO4
+  Epsomite         -3.74     -5.02   -1.27  MgSO4:7H2O
+  H2(g)           -19.53    -22.61   -3.09  H2
+  H2O(g)           -0.01     -0.01    0.00  H2O
+  Halite           -2.60     -0.99    1.62  NaCl
+  Hexahydrite      -3.55     -5.01   -1.46  MgSO4:6H2O
+  Kieserite        -2.98     -4.97   -1.99  MgSO4:H2O
+  Mirabilite       -9.65     -4.12    5.53  Na2SO4:10H2O
+  O2(g)           -25.06    -28.18   -3.11  O2
+  Sylvite          -3.92     -2.72    1.20  KCl
+  Thenardite       -3.52     -4.03   -0.51  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 2.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                8.379e-01   8.379e-01
+	K                 1.518e-02   1.518e-02
+	Mg                9.732e-02   9.732e-02
+	Na                7.179e-01   7.179e-01
+	S(6)              4.490e-02   4.490e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.517      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 100°C)  = 181809
+                          Density (g/cm³)  =   0.99543
+                               Volume (L)  =   1.05832
+                        Viscosity (mPa s)  =   0.32265
+                        Activity of water  =   0.972
+                 Ionic strength (mol/kgw)  =   9.559e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -1.382e-15
+                         Temperature (°C)  = 100.00
+                  Electrical balance (eq)  =  -4.993e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   8 (17 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.568582e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              4.255e-06   3.038e-06    -5.371    -5.517    -0.146      0.00
+   OH-             3.441e-07   1.847e-07    -6.463    -6.734    -0.270     -2.95
+   H2O             5.551e+01   9.715e-01     1.744    -0.013     0.000     18.80
+Cl            8.379e-01
+   Cl-             8.379e-01   4.726e-01    -0.077    -0.325    -0.249     17.89
+   HCl             1.218e-07   3.107e-07    -6.914    -6.508     0.407     23.04
+H(0)          5.712e-23
+   H2              2.856e-23   3.599e-23   -22.544   -22.444     0.100     18.32
+K             1.518e-02
+   K+              1.489e-02   8.263e-03    -1.827    -2.083    -0.256     11.08
+   KSO4-           2.825e-04   2.652e-04    -3.549    -3.576    -0.027     33.60
+Mg            9.732e-02
+   Mg+2            7.668e-02   1.777e-02    -1.115    -1.750    -0.635    -22.59
+   MgSO4           2.046e-02   3.178e-02    -1.689    -1.498     0.191      2.86
+   Mg(SO4)2-2      1.713e-04   3.771e-05    -3.766    -4.424    -0.657     76.85
+   MgOH+           7.069e-06   4.619e-06    -5.151    -5.335    -0.185     (0)  
+Na            7.179e-01
+   Na+             7.022e-01   4.751e-01    -0.154    -0.323    -0.170      1.24
+   NaSO4-          1.465e-02   9.956e-03    -1.834    -2.002    -0.168     21.94
+   Na2SO4          5.278e-04   6.413e-04    -3.278    -3.193     0.085     29.73
+O(0)          4.842e-29
+   O2              2.421e-29   3.017e-29   -28.616   -28.520     0.096     33.90
+S(6)          4.490e-02
+   MgSO4           2.046e-02   3.178e-02    -1.689    -1.498     0.191      2.86
+   NaSO4-          1.465e-02   9.956e-03    -1.834    -2.002    -0.168     21.94
+   SO4-2           8.630e-03   1.047e-03    -2.064    -2.980    -0.916     15.91
+   Na2SO4          5.278e-04   6.413e-04    -3.278    -3.193     0.085     29.73
+   KSO4-           2.825e-04   2.652e-04    -3.549    -3.576    -0.027     33.60
+   Mg(SO4)2-2      1.713e-04   3.771e-05    -3.766    -4.424    -0.657     76.85
+   HSO4-           3.036e-06   2.279e-06    -5.518    -5.642    -0.125     42.45
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(373 K,   1 atm)
+
+  Arcanite         -5.68     -7.15   -1.46  K2SO4
+  Epsomite         -3.55     -4.82   -1.27  MgSO4:7H2O
+  H2(g)           -19.36    -22.44   -3.09  H2
+  H2O(g)           -0.02     -0.01    0.00  H2O
+  Halite           -2.27     -0.65    1.62  NaCl
+  Hexahydrite      -3.34     -4.81   -1.46  MgSO4:6H2O
+  Kieserite        -2.75     -4.74   -1.99  MgSO4:H2O
+  Mirabilite       -9.29     -3.75    5.53  Na2SO4:10H2O
+  O2(g)           -25.41    -28.52   -3.11  O2
+  Sylvite          -3.61     -2.41    1.20  KCl
+  Thenardite       -3.11     -3.63   -0.51  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 3.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.117e+00   1.117e+00
+	K                 2.024e-02   2.024e-02
+	Mg                1.298e-01   1.298e-01
+	Na                9.572e-01   9.572e-01
+	S(6)              5.987e-02   5.987e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.443      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 100°C)  = 228138
+                          Density (g/cm³)  =   1.00717
+                               Volume (L)  =   1.06369
+                        Viscosity (mPa s)  =   0.33704
+                        Activity of water  =   0.962
+                 Ionic strength (mol/kgw)  =   1.274e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -1.153e-14
+                         Temperature (°C)  = 100.00
+                  Electrical balance (eq)  =  -1.336e-10
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   7 (24 overall)
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.574569e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              5.104e-06   3.602e-06    -5.292    -5.443    -0.151      0.00
+   OH-             2.994e-07   1.543e-07    -6.524    -6.812    -0.288     -2.30
+   H2O             5.551e+01   9.620e-01     1.744    -0.017     0.000     18.80
+Cl            1.117e+00
+   Cl-             1.117e+00   6.136e-01     0.048    -0.212    -0.260     18.14
+   HCl             1.373e-07   4.782e-07    -6.862    -6.320     0.542     23.04
+H(0)          7.436e-23
+   H2              3.718e-23   5.058e-23   -22.430   -22.296     0.134     18.32
+K             2.024e-02
+   K+              1.989e-02   1.071e-02    -1.701    -1.970    -0.269     11.20
+   KSO4-           3.495e-04   3.681e-04    -3.457    -3.434     0.023     36.10
+Mg            1.298e-01
+   Mg+2            1.027e-01   2.508e-02    -0.988    -1.601    -0.612    -22.39
+   MgSO4           2.673e-02   4.805e-02    -1.573    -1.318     0.255      2.86
+   Mg(SO4)2-2      2.866e-04   6.106e-05    -3.543    -4.214    -0.672     78.59
+   MgOH+           8.492e-06   5.447e-06    -5.071    -5.264    -0.193     (0)  
+Na            9.572e-01
+   Na+             9.346e-01   6.489e-01    -0.029    -0.188    -0.158      1.32
+   NaSO4-          2.064e-02   1.456e-02    -1.685    -1.837    -0.151     23.47
+   Na2SO4          9.882e-04   1.281e-03    -3.005    -2.892     0.113     29.73
+O(0)          2.233e-29
+   O2              1.117e-29   1.497e-29   -28.952   -28.825     0.127     33.90
+S(6)          5.987e-02
+   MgSO4           2.673e-02   4.805e-02    -1.573    -1.318     0.255      2.86
+   NaSO4-          2.064e-02   1.456e-02    -1.685    -1.837    -0.151     23.47
+   SO4-2           1.059e-02   1.121e-03    -1.975    -2.950    -0.975     16.79
+   Na2SO4          9.882e-04   1.281e-03    -3.005    -2.892     0.113     29.73
+   KSO4-           3.495e-04   3.681e-04    -3.457    -3.434     0.023     36.10
+   Mg(SO4)2-2      2.866e-04   6.106e-05    -3.543    -4.214    -0.672     78.59
+   HSO4-           3.551e-06   2.894e-06    -5.450    -5.539    -0.089     42.69
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(373 K,   1 atm)
+
+  Arcanite         -5.43     -6.89   -1.46  K2SO4
+  Epsomite         -3.40     -4.67   -1.27  MgSO4:7H2O
+  H2(g)           -19.21    -22.30   -3.09  H2
+  H2O(g)           -0.02     -0.02    0.00  H2O
+  Halite           -2.02     -0.40    1.62  NaCl
+  Hexahydrite      -3.19     -4.65   -1.46  MgSO4:6H2O
+  Kieserite        -2.58     -4.57   -1.99  MgSO4:H2O
+  Mirabilite       -9.03     -3.49    5.53  Na2SO4:10H2O
+  O2(g)           -25.71    -28.82   -3.11  O2
+  Sylvite          -3.38     -2.18    1.20  KCl
+  Thenardite       -2.81     -3.33   -0.51  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 4.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.397e+00   1.397e+00
+	K                 2.530e-02   2.530e-02
+	Mg                1.622e-01   1.622e-01
+	Na                1.197e+00   1.197e+00
+	S(6)              7.483e-02   7.483e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.375      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 100°C)  = 269665
+                          Density (g/cm³)  =   1.01866
+                               Volume (L)  =   1.06919
+                        Viscosity (mPa s)  =   0.35206
+                        Activity of water  =   0.953
+                 Ionic strength (mol/kgw)  =   1.591e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -3.694e-16
+                         Temperature (°C)  = 100.00
+                  Electrical balance (eq)  =   9.286e-14
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   7 (31 overall)
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.580556e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              6.019e-06   4.213e-06    -5.220    -5.375    -0.155      0.00
+   OH-             2.615e-07   1.306e-07    -6.583    -6.884    -0.301     -1.69
+   H2O             5.551e+01   9.525e-01     1.744    -0.021     0.000     18.80
+Cl            1.397e+00
+   Cl-             1.397e+00   7.538e-01     0.145    -0.123    -0.268     18.34
+   HCl             1.445e-07   6.871e-07    -6.840    -6.163     0.677     23.04
+H(0)          9.419e-23
+   H2              4.709e-23   6.919e-23   -22.327   -22.160     0.167     18.32
+K             2.530e-02
+   K+              2.490e-02   1.314e-02    -1.604    -1.881    -0.278     11.31
+   KSO4-           3.990e-04   4.743e-04    -3.399    -3.324     0.075     38.23
+Mg            1.622e-01
+   Mg+2            1.289e-01   3.398e-02    -0.890    -1.469    -0.579    -22.22
+   MgSO4           3.285e-02   6.835e-02    -1.483    -1.165     0.318      2.86
+   Mg(SO4)2-2      4.346e-04   9.121e-05    -3.362    -4.040    -0.678     79.96
+   MgOH+           9.874e-06   6.246e-06    -5.006    -5.204    -0.199     (0)  
+Na            1.197e+00
+   Na+             1.167e+00   8.380e-01     0.067    -0.077    -0.144      1.39
+   NaSO4-          2.670e-02   1.975e-02    -1.574    -1.704    -0.131     24.82
+   Na2SO4          1.623e-03   2.244e-03    -2.790    -2.649     0.141     29.73
+O(0)          1.088e-29
+   O2              5.440e-30   7.847e-30   -29.264   -29.105     0.159     33.90
+S(6)          7.483e-02
+   MgSO4           3.285e-02   6.835e-02    -1.483    -1.165     0.318      2.86
+   NaSO4-          2.670e-02   1.975e-02    -1.574    -1.704    -0.131     24.82
+   SO4-2           1.239e-02   1.177e-03    -1.907    -2.929    -1.022     17.65
+   Na2SO4          1.623e-03   2.244e-03    -2.790    -2.649     0.141     29.73
+   Mg(SO4)2-2      4.346e-04   9.121e-05    -3.362    -4.040    -0.678     79.96
+   KSO4-           3.990e-04   4.743e-04    -3.399    -3.324     0.075     38.23
+   HSO4-           3.972e-06   3.554e-06    -5.401    -5.449    -0.048     42.90
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(373 K,   1 atm)
+
+  Arcanite         -5.23     -6.69   -1.46  K2SO4
+  Epsomite         -3.27     -4.55   -1.27  MgSO4:7H2O
+  H2(g)           -19.07    -22.16   -3.09  H2
+  H2O(g)           -0.03     -0.02    0.00  H2O
+  Halite           -1.82     -0.20    1.62  NaCl
+  Hexahydrite      -3.06     -4.52   -1.46  MgSO4:6H2O
+  Kieserite        -2.43     -4.42   -1.99  MgSO4:H2O
+  Mirabilite       -8.83     -3.29    5.53  Na2SO4:10H2O
+  O2(g)           -25.99    -29.11   -3.11  O2
+  Sylvite          -3.20     -2.00    1.20  KCl
+  Thenardite       -2.57     -3.08   -0.51  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 5.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.676e+00   1.676e+00
+	K                 3.036e-02   3.036e-02
+	Mg                1.946e-01   1.946e-01
+	Na                1.436e+00   1.436e+00
+	S(6)              8.980e-02   8.980e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.312      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 100°C)  = 306881
+                          Density (g/cm³)  =   1.02992
+                               Volume (L)  =   1.07481
+                        Viscosity (mPa s)  =   0.36775
+                        Activity of water  =   0.943
+                 Ionic strength (mol/kgw)  =   1.908e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   3.939e-15
+                         Temperature (°C)  = 100.00
+                  Electrical balance (eq)  =  -6.535e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   6 (37 overall)
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.586542e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              7.018e-06   4.880e-06    -5.154    -5.312    -0.158      0.00
+   OH-             2.291e-07   1.116e-07    -6.640    -6.952    -0.312     -1.10
+   H2O             5.551e+01   9.431e-01     1.744    -0.025     0.000     18.80
+Cl            1.676e+00
+   Cl-             1.676e+00   8.943e-01     0.224    -0.049    -0.273     18.52
+   HCl             1.455e-07   9.443e-07    -6.837    -6.025     0.812     23.04
+H(0)          1.171e-22
+   H2              5.853e-23   9.285e-23   -22.233   -22.032     0.200     18.32
+K             3.036e-02
+   K+              2.992e-02   1.557e-02    -1.524    -1.808    -0.284     11.41
+   KSO4-           4.331e-04   5.832e-04    -3.363    -3.234     0.129     40.10
+Mg            1.946e-01
+   Mg+2            1.552e-01   4.482e-02    -0.809    -1.349    -0.539    -22.07
+   MgSO4           3.885e-02   9.354e-02    -1.411    -1.029     0.382      2.86
+   Mg(SO4)2-2      6.195e-04   1.295e-04    -3.208    -3.888    -0.680     81.10
+   MgOH+           1.125e-05   7.041e-06    -4.949    -5.152    -0.204     (0)  
+Na            1.436e+00
+   Na+             1.398e+00   1.045e+00     0.146     0.019    -0.127      1.44
+   NaSO4-          3.273e-02   2.555e-02    -1.485    -1.593    -0.108     26.06
+   Na2SO4          2.453e-03   3.619e-03    -2.610    -2.441     0.169     29.73
+O(0)          5.505e-30
+   O2              2.752e-30   4.271e-30   -29.560   -29.369     0.191     33.90
+S(6)          8.980e-02
+   MgSO4           3.885e-02   9.354e-02    -1.411    -1.029     0.382      2.86
+   NaSO4-          3.273e-02   2.555e-02    -1.485    -1.593    -0.108     26.06
+   SO4-2           1.409e-02   1.221e-03    -1.851    -2.913    -1.062     18.49
+   Na2SO4          2.453e-03   3.619e-03    -2.610    -2.441     0.169     29.73
+   Mg(SO4)2-2      6.195e-04   1.295e-04    -3.208    -3.888    -0.680     81.10
+   KSO4-           4.331e-04   5.832e-04    -3.363    -3.234     0.129     40.10
+   HSO4-           4.316e-06   4.271e-06    -5.365    -5.369    -0.005     43.08
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(373 K,   1 atm)
+
+  Arcanite         -5.06     -6.53   -1.46  K2SO4
+  Epsomite         -3.17     -4.44   -1.27  MgSO4:7H2O
+  H2(g)           -18.95    -22.03   -3.09  H2
+  H2O(g)           -0.03     -0.03    0.00  H2O
+  Halite           -1.65     -0.03    1.62  NaCl
+  Hexahydrite      -2.95     -4.41   -1.46  MgSO4:6H2O
+  Kieserite        -2.30     -4.29   -1.99  MgSO4:H2O
+  Mirabilite       -8.66     -3.13    5.53  Na2SO4:10H2O
+  O2(g)           -26.25    -29.37   -3.11  O2
+  Sylvite          -3.06     -1.86    1.20  KCl
+  Thenardite       -2.36     -2.88   -0.51  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 5.
+------------------------------------
+
+	SOLUTION_SPREAD					
+	Number	Na	K	Mg	Cl	S(6)	pH	temp
+	units mol/kgw					
+	1	0.481273728	0.010174728	0.065241528	0.561731880	0.030099816	 7 charge	125
+	2	0.721910592	0.015262092	0.097862292	0.842597820	0.045149724	 7 charge	125
+	3	0.962547456	0.020349456	0.130483056	1.123463760	0.060199632	 7 charge	125
+	4	1.203184320	0.025436820	0.163103820	1.404329700	0.075249540	 7 charge	125
+	5	1.443821184	0.030524184	0.195724584	1.685195640	0.090299448	 7 charge	125
+	USER_GRAPH
+	-headings 125�C
+	1 DATA 0.2447, 0.2559, 0.2676, 0.2793, 0.2918, 
+	2 restore 1 : dim vr(50) : for i = 1 to cell_no : read vr(i) : next i
+	10 plot_xy vr(cell_no ), viscos, line_width = 0
+	14 put(abs((vr(cell_no) - viscos)^2) + get(1), 1)
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                5.617e-01   5.617e-01
+	K                 1.017e-02   1.017e-02
+	Mg                6.524e-02   6.524e-02
+	Na                4.813e-01   4.813e-01
+	S(6)              3.010e-02   3.010e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.382      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 125°C)  = 152881
+                          Density (g/cm³)  =   0.96474
+                               Volume (L)  =   1.07371
+                        Viscosity (mPa s)  =   0.24490
+                        Activity of water  =   0.981
+                 Ionic strength (mol/kgw)  =   6.348e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -3.304e-14
+                         Temperature (°C)  = 125.00
+                           Pressure (atm)  =  2.25
+                  Electrical balance (eq)  =  -1.366e-10
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   8
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.562663e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              5.817e-06   4.153e-06    -5.235    -5.382    -0.146      0.00
+   OH-             5.535e-07   3.044e-07    -6.257    -6.516    -0.260     -5.54
+   H2O             5.551e+01   9.809e-01     1.744    -0.008     0.000     19.19
+Cl            5.617e-01
+   Cl-             5.617e-01   3.202e-01    -0.250    -0.495    -0.244     15.86
+   HCl             1.322e-07   2.463e-07    -6.879    -6.609     0.270     23.52
+H(0)          9.928e-23
+   H2              4.964e-23   5.787e-23   -22.304   -22.238     0.067     19.23
+K             1.017e-02
+   K+              9.978e-03   5.610e-03    -2.001    -2.251    -0.250     11.21
+   KSO4-           1.967e-04   1.620e-04    -3.706    -3.790    -0.084     27.60
+Mg            6.524e-02
+   Mg+2            4.936e-02   1.023e-02    -1.307    -1.990    -0.683    -24.10
+   MgSO4           1.582e-02   2.119e-02    -1.801    -1.674     0.127      3.45
+   Mg(SO4)2-2      5.656e-05   1.220e-05    -4.248    -4.914    -0.666     81.29
+   MgOH+           1.155e-05   7.583e-06    -4.938    -5.120    -0.183     (0)  
+Na            4.813e-01
+   Na+             4.717e-01   3.060e-01    -0.326    -0.514    -0.188      1.43
+   NaSO4-          8.244e-03   5.304e-03    -2.084    -2.275    -0.192     17.34
+   Na2SO4          6.789e-04   7.726e-04    -3.168    -3.112     0.056     26.95
+O(0)          3.175e-25
+   O2              1.588e-25   1.838e-25   -24.799   -24.736     0.063     34.83
+S(6)          3.010e-02
+   MgSO4           1.582e-02   2.119e-02    -1.801    -1.674     0.127      3.45
+   NaSO4-          8.244e-03   5.304e-03    -2.084    -2.275    -0.192     17.34
+   SO4-2           5.044e-03   6.606e-04    -2.297    -3.180    -0.883     10.14
+   Na2SO4          6.789e-04   7.726e-04    -3.168    -3.112     0.056     26.95
+   KSO4-           1.967e-04   1.620e-04    -3.706    -3.790    -0.084     27.60
+   Mg(SO4)2-2      5.656e-05   1.220e-05    -4.248    -4.914    -0.666     81.29
+   HSO4-           6.150e-06   4.232e-06    -5.211    -5.373    -0.162     41.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(398 K,   2 atm)
+
+  Arcanite         -6.19     -7.68   -1.49  K2SO4
+  Epsomite         -4.11     -5.23   -1.12  MgSO4:7H2O
+  H2(g)           -19.21    -22.24   -3.03  H2
+  H2O(g)            0.34     -0.01   -0.35  H2O
+  Halite           -2.64     -1.01    1.63  NaCl
+  Hexahydrite      -3.79     -5.22   -1.43  MgSO4:6H2O
+  Kieserite        -2.54     -5.18   -2.64  MgSO4:H2O
+  Mirabilite      -12.16     -4.29    7.87  Na2SO4:10H2O
+  O2(g)           -21.64    -24.74   -3.09  O2
+  Sylvite          -4.02     -2.75    1.27  KCl
+  Thenardite       -3.28     -4.21   -0.93  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 2.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                8.426e-01   8.426e-01
+	K                 1.526e-02   1.526e-02
+	Mg                9.786e-02   9.786e-02
+	Na                7.219e-01   7.219e-01
+	S(6)              4.515e-02   4.515e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.296      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 125°C)  = 213850
+                          Density (g/cm³)  =   0.97700
+                               Volume (L)  =   1.07859
+                        Viscosity (mPa s)  =   0.25640
+                        Activity of water  =   0.971
+                 Ionic strength (mol/kgw)  =   9.518e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.306e-16
+                         Temperature (°C)  = 125.00
+                           Pressure (atm)  =  2.22
+                  Electrical balance (eq)  =   4.210e-15
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   8 (16 overall)
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.568683e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              7.226e-06   5.063e-06    -5.141    -5.296    -0.154      0.00
+   OH-             4.780e-07   2.473e-07    -6.321    -6.607    -0.286     -4.71
+   H2O             5.551e+01   9.714e-01     1.744    -0.013     0.000     19.19
+Cl            8.426e-01
+   Cl-             8.426e-01   4.584e-01    -0.074    -0.339    -0.264     16.27
+   HCl             1.692e-07   4.300e-07    -6.772    -6.367     0.405     23.52
+H(0)          1.367e-22
+   H2              6.835e-23   8.604e-23   -22.165   -22.065     0.100     19.23
+K             1.526e-02
+   K+              1.498e-02   8.010e-03    -1.824    -2.096    -0.272     11.38
+   KSO4-           2.796e-04   2.548e-04    -3.553    -3.594    -0.040     30.85
+Mg            9.786e-02
+   Mg+2            7.489e-02   1.552e-02    -1.126    -1.809    -0.684    -23.80
+   MgSO4           2.285e-02   3.541e-02    -1.641    -1.451     0.190      3.45
+   Mg(SO4)2-2      1.119e-04   2.247e-05    -3.951    -4.648    -0.697     84.10
+   MgOH+           1.465e-05   9.343e-06    -4.834    -5.030    -0.195     (0)  
+Na            7.219e-01
+   Na+             7.053e-01   4.611e-01    -0.152    -0.336    -0.185      1.53
+   NaSO4-          1.346e-02   8.805e-03    -1.871    -2.055    -0.184     19.29
+   Na2SO4          1.592e-03   1.933e-03    -2.798    -2.714     0.084     26.95
+O(0)          1.310e-25
+   O2              6.549e-26   8.153e-26   -25.184   -25.089     0.095     34.83
+S(6)          4.515e-02
+   MgSO4           2.285e-02   3.541e-02    -1.641    -1.451     0.190      3.45
+   NaSO4-          1.346e-02   8.805e-03    -1.871    -2.055    -0.184     19.29
+   SO4-2           6.744e-03   7.277e-04    -2.171    -3.138    -0.967     11.09
+   Na2SO4          1.592e-03   1.933e-03    -2.798    -2.714     0.084     26.95
+   KSO4-           2.796e-04   2.548e-04    -3.553    -3.594    -0.040     30.85
+   Mg(SO4)2-2      1.119e-04   2.247e-05    -3.951    -4.648    -0.697     84.10
+   HSO4-           7.733e-06   5.684e-06    -5.112    -5.245    -0.134     41.82
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(398 K,   2 atm)
+
+  Arcanite         -5.84     -7.33   -1.49  K2SO4
+  Epsomite         -3.92     -5.04   -1.12  MgSO4:7H2O
+  H2(g)           -19.04    -22.07   -3.03  H2
+  H2O(g)            0.34     -0.01   -0.35  H2O
+  Halite           -2.31     -0.68    1.63  NaCl
+  Hexahydrite      -3.59     -5.02   -1.43  MgSO4:6H2O
+  Kieserite        -2.32     -4.96   -2.64  MgSO4:H2O
+  Mirabilite      -11.81     -3.94    7.87  Na2SO4:10H2O
+  O2(g)           -22.00    -25.09   -3.09  O2
+  Sylvite          -3.71     -2.44    1.27  KCl
+  Thenardite       -2.88     -3.81   -0.93  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 3.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.123e+00   1.123e+00
+	K                 2.035e-02   2.035e-02
+	Mg                1.305e-01   1.305e-01
+	Na                9.625e-01   9.625e-01
+	S(6)              6.020e-02   6.020e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.219      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 125°C)  = 268270
+                          Density (g/cm³)  =   0.98897
+                               Volume (L)  =   1.08366
+                        Viscosity (mPa s)  =   0.26836
+                        Activity of water  =   0.962
+                 Ionic strength (mol/kgw)  =   1.269e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -3.861e-15
+                         Temperature (°C)  = 125.00
+                           Pressure (atm)  =  2.20
+                  Electrical balance (eq)  =  -8.467e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   7 (23 overall)
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.574703e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              8.731e-06   6.043e-06    -5.059    -5.219    -0.160      0.00
+   OH-             4.139e-07   2.051e-07    -6.383    -6.688    -0.305     -3.96
+   H2O             5.551e+01   9.619e-01     1.744    -0.017     0.000     19.19
+Cl            1.123e+00
+   Cl-             1.123e+00   5.938e-01     0.051    -0.226    -0.277     16.62
+   HCl             1.918e-07   6.649e-07    -6.717    -6.177     0.540     23.52
+H(0)          1.804e-22
+   H2              9.021e-23   1.226e-22   -22.045   -21.912     0.133     19.23
+K             2.035e-02
+   K+              2.001e-02   1.036e-02    -1.699    -1.985    -0.286     11.52
+   KSO4-           3.424e-04   3.496e-04    -3.465    -3.456     0.009     33.47
+Mg            1.305e-01
+   Mg+2            1.007e-01   2.189e-02    -0.997    -1.660    -0.663    -23.59
+   MgSO4           2.954e-02   5.298e-02    -1.530    -1.276     0.254      3.45
+   Mg(SO4)2-2      1.842e-04   3.566e-05    -3.735    -4.448    -0.713     86.14
+   MgOH+           1.748e-05   1.093e-05    -4.757    -4.961    -0.204     (0)  
+Na            9.625e-01
+   Na+             9.379e-01   6.280e-01    -0.028    -0.202    -0.174      1.61
+   NaSO4-          1.877e-02   1.272e-02    -1.727    -1.896    -0.169     20.97
+   Na2SO4          2.937e-03   3.804e-03    -2.532    -2.420     0.112     26.95
+O(0)          5.882e-26
+   O2              2.941e-26   3.938e-26   -25.532   -25.405     0.127     34.83
+S(6)          6.020e-02
+   MgSO4           2.954e-02   5.298e-02    -1.530    -1.276     0.254      3.45
+   NaSO4-          1.877e-02   1.272e-02    -1.727    -1.896    -0.169     20.97
+   SO4-2           8.237e-03   7.719e-04    -2.084    -3.112    -1.028     12.00
+   Na2SO4          2.937e-03   3.804e-03    -2.532    -2.420     0.112     26.95
+   KSO4-           3.424e-04   3.496e-04    -3.465    -3.456     0.009     33.47
+   Mg(SO4)2-2      1.842e-04   3.566e-05    -3.735    -4.448    -0.713     86.14
+   HSO4-           8.972e-06   7.198e-06    -5.047    -5.143    -0.096     42.16
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(398 K,   2 atm)
+
+  Arcanite         -5.59     -7.08   -1.49  K2SO4
+  Epsomite         -3.77     -4.89   -1.12  MgSO4:7H2O
+  H2(g)           -18.88    -21.91   -3.03  H2
+  H2O(g)            0.34     -0.02   -0.35  H2O
+  Halite           -2.06     -0.43    1.63  NaCl
+  Hexahydrite      -3.45     -4.87   -1.43  MgSO4:6H2O
+  Kieserite        -2.15     -4.79   -2.64  MgSO4:H2O
+  Mirabilite      -11.56     -3.69    7.87  Na2SO4:10H2O
+  O2(g)           -22.31    -25.40   -3.09  O2
+  Sylvite          -3.49     -2.21    1.27  KCl
+  Thenardite       -2.59     -3.52   -0.93  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 4.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.404e+00   1.404e+00
+	K                 2.544e-02   2.544e-02
+	Mg                1.631e-01   1.631e-01
+	Na                1.203e+00   1.203e+00
+	S(6)              7.525e-02   7.525e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.147      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 125°C)  = 316961
+                          Density (g/cm³)  =   1.00068
+                               Volume (L)  =   1.08890
+                        Viscosity (mPa s)  =   0.28085
+                        Activity of water  =   0.952
+                 Ionic strength (mol/kgw)  =   1.585e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.481e-15
+                         Temperature (°C)  = 125.00
+                           Pressure (atm)  =  2.18
+                  Electrical balance (eq)  =  -5.880e-14
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   7 (30 overall)
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.580724e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.038e-05   7.123e-06    -4.984    -5.147    -0.164      0.00
+   OH-             3.592e-07   1.723e-07    -6.445    -6.764    -0.319     -3.25
+   H2O             5.551e+01   9.524e-01     1.744    -0.021     0.000     19.19
+Cl            1.404e+00
+   Cl-             1.404e+00   7.284e-01     0.147    -0.138    -0.285     16.91
+   HCl             2.033e-07   9.612e-07    -6.692    -6.017     0.675     23.52
+H(0)          2.321e-22
+   H2              1.161e-22   1.703e-22   -21.935   -21.769     0.166     19.23
+K             2.544e-02
+   K+              2.505e-02   1.269e-02    -1.601    -1.897    -0.295     11.63
+   KSO4-           3.869e-04   4.452e-04    -3.412    -3.351     0.061     35.71
+Mg            1.631e-01
+   Mg+2            1.269e-01   2.964e-02    -0.897    -1.528    -0.631    -23.42
+   MgSO4           3.595e-02   7.460e-02    -1.444    -1.127     0.317      3.45
+   Mg(SO4)2-2      2.744e-04   5.219e-05    -3.562    -4.282    -0.721     87.76
+   MgOH+           2.018e-05   1.244e-05    -4.695    -4.905    -0.210     (0)  
+Na            1.203e+00
+   Na+             1.170e+00   8.092e-01     0.068    -0.092    -0.160      1.66
+   NaSO4-          2.402e-02   1.704e-02    -1.619    -1.769    -0.149     22.46
+   Na2SO4          4.753e-03   6.566e-03    -2.323    -2.183     0.140     26.95
+O(0)          2.778e-26
+   O2              1.389e-26   2.001e-26   -25.857   -25.699     0.159     34.83
+S(6)          7.525e-02
+   MgSO4           3.595e-02   7.460e-02    -1.444    -1.127     0.317      3.45
+   NaSO4-          2.402e-02   1.704e-02    -1.619    -1.769    -0.149     22.46
+   SO4-2           9.581e-03   8.025e-04    -2.019    -3.096    -1.077     12.89
+   Na2SO4          4.753e-03   6.566e-03    -2.323    -2.183     0.140     26.95
+   KSO4-           3.869e-04   4.452e-04    -3.412    -3.351     0.061     35.71
+   Mg(SO4)2-2      2.744e-04   5.219e-05    -3.562    -4.282    -0.721     87.76
+   HSO4-           9.952e-06   8.819e-06    -5.002    -5.055    -0.052     42.45
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(398 K,   2 atm)
+
+  Arcanite         -5.40     -6.89   -1.49  K2SO4
+  Epsomite         -3.65     -4.77   -1.12  MgSO4:7H2O
+  H2(g)           -18.74    -21.77   -3.03  H2
+  H2O(g)            0.33     -0.02   -0.35  H2O
+  Halite           -1.86     -0.23    1.63  NaCl
+  Hexahydrite      -3.32     -4.75   -1.43  MgSO4:6H2O
+  Kieserite        -2.01     -4.64   -2.64  MgSO4:H2O
+  Mirabilite      -11.36     -3.49    7.87  Na2SO4:10H2O
+  O2(g)           -22.61    -25.70   -3.09  O2
+  Sylvite          -3.31     -2.03    1.27  KCl
+  Thenardite       -2.35     -3.28   -0.93  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 5.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.685e+00   1.685e+00
+	K                 3.052e-02   3.052e-02
+	Mg                1.957e-01   1.957e-01
+	Na                1.444e+00   1.444e+00
+	S(6)              9.030e-02   9.030e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.080      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 125°C)  = 360505
+                          Density (g/cm³)  =   1.01215
+                               Volume (L)  =   1.09427
+                        Viscosity (mPa s)  =   0.29387
+                        Activity of water  =   0.943
+                 Ionic strength (mol/kgw)  =   1.902e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.119e-14
+                         Temperature (°C)  = 125.00
+                           Pressure (atm)  =  2.16
+                  Electrical balance (eq)  =   1.406e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   7 (37 overall)
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.586744e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.221e-05   8.320e-06    -4.913    -5.080    -0.167      0.00
+   OH-             3.125e-07   1.460e-07    -6.505    -6.836    -0.330     -2.58
+   H2O             5.551e+01   9.429e-01     1.744    -0.026     0.000     19.19
+Cl            1.685e+00
+   Cl-             1.685e+00   8.631e-01     0.227    -0.064    -0.291     17.17
+   HCl             2.064e-07   1.330e-06    -6.685    -5.876     0.809     23.52
+H(0)          2.934e-22
+   H2              1.467e-22   2.323e-22   -21.834   -21.634     0.200     19.23
+K             3.052e-02
+   K+              3.011e-02   1.502e-02    -1.521    -1.823    -0.302     11.74
+   KSO4-           4.154e-04   5.410e-04    -3.382    -3.267     0.115     37.68
+Mg            1.957e-01
+   Mg+2            1.532e-01   3.911e-02    -0.815    -1.408    -0.593    -23.29
+   MgSO4           4.209e-02   1.010e-01    -1.376    -0.995     0.380      3.45
+   Mg(SO4)2-2      3.837e-04   7.257e-05    -3.416    -4.139    -0.723     89.10
+   MgOH+           2.282e-05   1.391e-05    -4.642    -4.857    -0.215     (0)  
+Na            1.444e+00
+   Na+             1.401e+00   1.007e+00     0.146     0.003    -0.143      1.71
+   NaSO4-          2.912e-02   2.176e-02    -1.536    -1.662    -0.127     23.82
+   Na2SO4          7.080e-03   1.043e-02    -2.150    -1.982     0.168     26.95
+O(0)          1.360e-26
+   O2              6.800e-27   1.054e-26   -26.167   -25.977     0.190     34.83
+S(6)          9.030e-02
+   MgSO4           4.209e-02   1.010e-01    -1.376    -0.995     0.380      3.45
+   NaSO4-          2.912e-02   2.176e-02    -1.536    -1.662    -0.127     23.82
+   SO4-2           1.081e-02   8.238e-04    -1.966    -3.084    -1.118     13.77
+   Na2SO4          7.080e-03   1.043e-02    -2.150    -1.982     0.168     26.95
+   KSO4-           4.154e-04   5.410e-04    -3.382    -3.267     0.115     37.68
+   Mg(SO4)2-2      3.837e-04   7.257e-05    -3.416    -4.139    -0.723     89.10
+   HSO4-           1.072e-05   1.057e-05    -4.970    -4.976    -0.006     42.71
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(398 K,   2 atm)
+
+  Arcanite         -5.24     -6.73   -1.49  K2SO4
+  Epsomite         -3.55     -4.67   -1.12  MgSO4:7H2O
+  H2(g)           -18.61    -21.63   -3.03  H2
+  H2O(g)            0.33     -0.03   -0.35  H2O
+  Halite           -1.69     -0.06    1.63  NaCl
+  Hexahydrite      -3.22     -4.65   -1.43  MgSO4:6H2O
+  Kieserite        -1.88     -4.52   -2.64  MgSO4:H2O
+  Mirabilite      -11.21     -3.33    7.87  Na2SO4:10H2O
+  O2(g)           -22.88    -25.98   -3.09  O2
+  Sylvite          -3.16     -1.89    1.27  KCl
+  Thenardite       -2.15     -3.08   -0.93  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 6.
+------------------------------------
+
+	SOLUTION_SPREAD					
+	Number	Na	K	Mg	Cl	S(6)	pH	temp
+	units mol/kgw					
+	1	0.486179824	0.010278449	0.065906599	0.567458165	0.030406653	 7 charge	150
+	2	0.729245920	0.015417170	0.098856670	0.851159450	0.045608490	 7 charge	150
+	3	0.972359648	0.020556898	0.131813198	1.134916330	0.060813306	 7 charge	150
+	4	1.215473376	0.025696626	0.164769726	1.418673210	0.076018122	 7 charge	150
+	5	1.458539472	0.030835347	0.197719797	1.702374495	0.091219959	 7 charge	150
+	USER_GRAPH
+	-headings 150�C
+	1 DATA 0.2012, 0.2107, 0.2206, 0.2305, 0.2408,  
+	2 restore 1 : dim vr(50) : for i = 1 to cell_no : read vr(i) : next i
+	10 plot_xy vr(cell_no ), viscos, line_width = 0
+	14 put(abs((vr(cell_no) - viscos)^2) + get(1), 1)
+	16 if cell_no = 5 then print 'seawater viscosity', 's.d:', get(1)^0.5 / (6 * 5) * 100, '%'
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                5.675e-01   5.675e-01
+	K                 1.028e-02   1.028e-02
+	Mg                6.591e-02   6.591e-02
+	Na                4.862e-01   4.862e-01
+	S(6)              3.041e-02   3.041e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.205      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 150°C)  = 172971
+                          Density (g/cm³)  =   0.94381
+                               Volume (L)  =   1.09791
+                        Viscosity (mPa s)  =   0.20249
+                        Activity of water  =   0.981
+                 Ionic strength (mol/kgw)  =   6.356e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.644e-15
+                         Temperature (°C)  = 150.00
+                           Pressure (atm)  =  4.61
+                  Electrical balance (eq)  =  -1.457e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   8
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.562787e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              8.928e-06   6.239e-06    -5.049    -5.205    -0.156      0.00
+   OH-             7.032e-07   3.716e-07    -6.153    -6.430    -0.277     -8.44
+   H2O             5.551e+01   9.808e-01     1.744    -0.008     0.000     19.65
+Cl            5.675e-01
+   Cl-             5.675e-01   3.110e-01    -0.246    -0.507    -0.261     13.22
+   HCl             1.650e-07   3.077e-07    -6.782    -6.512     0.271     23.97
+H(0)          1.962e-22
+   H2              9.812e-23   1.144e-22   -22.008   -21.941     0.067     20.31
+K             1.028e-02
+   K+              1.008e-02   5.445e-03    -1.997    -2.264    -0.267     11.54
+   KSO4-           1.986e-04   1.587e-04    -3.702    -3.800    -0.097     23.47
+Mg            6.591e-02
+   Mg+2            4.869e-02   8.943e-03    -1.313    -2.049    -0.736    -25.75
+   MgSO4           1.716e-02   2.299e-02    -1.766    -1.638     0.127      4.02
+   Mg(SO4)2-2      3.660e-05   7.128e-06    -4.437    -5.147    -0.711     87.23
+   MgOH+           2.270e-05   1.451e-05    -4.644    -4.838    -0.194     (0)  
+Na            4.862e-01
+   Na+             4.755e-01   2.974e-01    -0.323    -0.527    -0.204      1.73
+   NaSO4-          7.438e-03   4.598e-03    -2.129    -2.337    -0.209     12.79
+   Na2SO4          1.614e-03   1.837e-03    -2.792    -2.736     0.056     24.64
+O(0)          1.809e-22
+   O2              9.044e-23   1.047e-22   -22.044   -21.980     0.064     35.91
+S(6)          3.041e-02
+   MgSO4           1.716e-02   2.299e-02    -1.766    -1.638     0.127      4.02
+   NaSO4-          7.438e-03   4.598e-03    -2.129    -2.337    -0.209     12.79
+   SO4-2           3.913e-03   4.503e-04    -2.407    -3.346    -0.939      2.50
+   Na2SO4          1.614e-03   1.837e-03    -2.792    -2.736     0.056     24.64
+   KSO4-           1.986e-04   1.587e-04    -3.702    -3.800    -0.097     23.47
+   Mg(SO4)2-2      3.660e-05   7.128e-06    -4.437    -5.147    -0.711     87.23
+   HSO4-           1.431e-05   9.573e-06    -4.844    -5.019    -0.174     40.06
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(423 K,   5 atm)
+
+  Arcanite         -6.30     -7.87   -1.58  K2SO4
+  Epsomite         -4.49     -5.45   -0.96  MgSO4:7H2O
+  H2(g)           -18.99    -21.94   -2.95  H2
+  H2O(g)            0.65     -0.01   -0.66  H2O
+  Halite           -2.68     -1.03    1.64  NaCl
+  Hexahydrite      -4.05     -5.45   -1.39  MgSO4:6H2O
+  Kieserite        -2.01     -5.40   -3.40  MgSO4:H2O
+  Mirabilite      -14.78     -4.48   10.30  Na2SO4:10H2O
+  O2(g)           -18.94    -21.98   -3.04  O2
+  Sylvite          -4.11     -2.77    1.34  KCl
+  Thenardite       -3.07     -4.40   -1.33  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 2.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                8.512e-01   8.512e-01
+	K                 1.542e-02   1.542e-02
+	Mg                9.886e-02   9.886e-02
+	Na                7.292e-01   7.292e-01
+	S(6)              4.561e-02   4.561e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.115      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 150°C)  = 242026
+                          Density (g/cm³)  =   0.95652
+                               Volume (L)  =   1.10226
+                        Viscosity (mPa s)  =   0.21246
+                        Activity of water  =   0.971
+                 Ionic strength (mol/kgw)  =   9.536e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -6.629e-17
+                         Temperature (°C)  = 150.00
+                           Pressure (atm)  =  4.56
+                  Electrical balance (eq)  =  -6.922e-16
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   8 (16 overall)
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.568868e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.120e-05   7.676e-06    -4.951    -5.115    -0.164      0.00
+   OH-             6.039e-07   2.991e-07    -6.219    -6.524    -0.305     -7.42
+   H2O             5.551e+01   9.712e-01     1.744    -0.013     0.000     19.65
+Cl            8.512e-01
+   Cl-             8.512e-01   4.437e-01    -0.070    -0.353    -0.283     13.82
+   HCl             2.121e-07   5.401e-07    -6.673    -6.268     0.406     23.97
+H(0)          2.750e-22
+   H2              1.375e-22   1.732e-22   -21.862   -21.762     0.100     20.31
+K             1.542e-02
+   K+              1.514e-02   7.749e-03    -1.820    -2.111    -0.291     11.74
+   KSO4-           2.771e-04   2.447e-04    -3.557    -3.611    -0.054     26.94
+Mg            9.886e-02
+   Mg+2            7.440e-02   1.356e-02    -1.128    -1.868    -0.739    -25.40
+   MgSO4           2.435e-02   3.778e-02    -1.613    -1.423     0.191      4.02
+   Mg(SO4)2-2      7.046e-05   1.269e-05    -4.152    -4.896    -0.744     90.52
+   MgOH+           2.857e-05   1.771e-05    -4.544    -4.752    -0.208     (0)  
+Na            7.292e-01
+   Na+             7.099e-01   4.463e-01    -0.149    -0.350    -0.202      1.84
+   NaSO4-          1.193e-02   7.477e-03    -1.923    -2.126    -0.203     14.93
+   Na2SO4          3.692e-03   4.484e-03    -2.433    -2.348     0.084     24.64
+O(0)          7.196e-23
+   O2              3.598e-23   4.481e-23   -22.444   -22.349     0.095     35.91
+S(6)          4.561e-02
+   MgSO4           2.435e-02   3.778e-02    -1.613    -1.423     0.191      4.02
+   NaSO4-          1.193e-02   7.477e-03    -1.923    -2.126    -0.203     14.93
+   SO4-2           5.194e-03   4.880e-04    -2.284    -3.312    -1.027      3.51
+   Na2SO4          3.692e-03   4.484e-03    -2.433    -2.348     0.084     24.64
+   KSO4-           2.771e-04   2.447e-04    -3.557    -3.611    -0.054     26.94
+   Mg(SO4)2-2      7.046e-05   1.269e-05    -4.152    -4.896    -0.744     90.52
+   HSO4-           1.776e-05   1.276e-05    -4.750    -4.894    -0.143     40.66
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(423 K,   5 atm)
+
+  Arcanite         -5.95     -7.53   -1.58  K2SO4
+  Epsomite         -4.31     -5.27   -0.96  MgSO4:7H2O
+  H2(g)           -18.81    -21.76   -2.95  H2
+  H2O(g)            0.65     -0.01   -0.66  H2O
+  Halite           -2.34     -0.70    1.64  NaCl
+  Hexahydrite      -3.86     -5.26   -1.39  MgSO4:6H2O
+  Kieserite        -1.79     -5.19   -3.40  MgSO4:H2O
+  Mirabilite      -14.44     -4.14   10.30  Na2SO4:10H2O
+  O2(g)           -19.31    -22.35   -3.04  O2
+  Sylvite          -3.80     -2.46    1.34  KCl
+  Thenardite       -2.68     -4.01   -1.33  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 3.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.135e+00   1.135e+00
+	K                 2.056e-02   2.056e-02
+	Mg                1.318e-01   1.318e-01
+	Na                9.724e-01   9.724e-01
+	S(6)              6.081e-02   6.081e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.033      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 150°C)  = 303606
+                          Density (g/cm³)  =   0.96890
+                               Volume (L)  =   1.10687
+                        Viscosity (mPa s)  =   0.22285
+                        Activity of water  =   0.962
+                 Ionic strength (mol/kgw)  =   1.271e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   8.899e-16
+                         Temperature (°C)  = 150.00
+                           Pressure (atm)  =  4.52
+                  Electrical balance (eq)  =  -4.544e-14
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   8 (24 overall)
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.574950e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.370e-05   9.269e-06    -4.863    -5.033    -0.170      0.00
+   OH-             5.181e-07   2.452e-07    -6.286    -6.611    -0.325     -6.51
+   H2O             5.551e+01   9.616e-01     1.744    -0.017     0.000     19.65
+Cl            1.135e+00
+   Cl-             1.135e+00   5.735e-01     0.055    -0.241    -0.296     14.31
+   HCl             2.425e-07   8.430e-07    -6.615    -6.074     0.541     23.97
+H(0)          3.714e-22
+   H2              1.857e-22   2.525e-22   -21.731   -21.598     0.134     20.31
+K             2.056e-02
+   K+              2.022e-02   1.000e-02    -1.694    -2.000    -0.306     11.90
+   KSO4-           3.332e-04   3.291e-04    -3.477    -3.483    -0.005     29.74
+Mg            1.318e-01
+   Mg+2            1.007e-01   1.915e-02    -0.997    -1.718    -0.721    -25.16
+   MgSO4           3.098e-02   5.563e-02    -1.509    -1.255     0.254      4.02
+   Mg(SO4)2-2      1.125e-04   1.949e-05    -3.949    -4.710    -0.762     92.91
+   MgOH+           3.377e-05   2.050e-05    -4.471    -4.688    -0.217     (0)  
+Na            9.724e-01
+   Na+             9.427e-01   6.058e-01    -0.026    -0.218    -0.192      1.92
+   NaSO4-          1.634e-02   1.058e-02    -1.787    -1.975    -0.189     16.76
+   Na2SO4          6.649e-03   8.616e-03    -2.177    -2.065     0.113     24.64
+O(0)          3.083e-23
+   O2              1.542e-23   2.066e-23   -22.812   -22.685     0.127     35.91
+S(6)          6.081e-02
+   MgSO4           3.098e-02   5.563e-02    -1.509    -1.255     0.254      4.02
+   NaSO4-          1.634e-02   1.058e-02    -1.787    -1.975    -0.189     16.76
+   Na2SO4          6.649e-03   8.616e-03    -2.177    -2.065     0.113     24.64
+   SO4-2           6.273e-03   5.088e-04    -2.203    -3.293    -1.091      4.47
+   KSO4-           3.332e-04   3.291e-04    -3.477    -3.483    -0.005     29.74
+   Mg(SO4)2-2      1.125e-04   1.949e-05    -3.949    -4.710    -0.762     92.91
+   HSO4-           2.035e-05   1.607e-05    -4.691    -4.794    -0.102     41.15
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(423 K,   5 atm)
+
+  Arcanite         -5.71     -7.29   -1.58  K2SO4
+  Epsomite         -4.17     -5.13   -0.96  MgSO4:7H2O
+  H2(g)           -18.64    -21.60   -2.95  H2
+  H2O(g)            0.64     -0.02   -0.66  H2O
+  Halite           -2.10     -0.46    1.64  NaCl
+  Hexahydrite      -3.72     -5.11   -1.39  MgSO4:6H2O
+  Kieserite        -1.63     -5.03   -3.40  MgSO4:H2O
+  Mirabilite      -14.20     -3.90   10.30  Na2SO4:10H2O
+  O2(g)           -19.64    -22.68   -3.04  O2
+  Sylvite          -3.58     -2.24    1.34  KCl
+  Thenardite       -2.39     -3.73   -1.33  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 4.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.419e+00   1.419e+00
+	K                 2.570e-02   2.570e-02
+	Mg                1.648e-01   1.648e-01
+	Na                1.215e+00   1.215e+00
+	S(6)              7.602e-02   7.602e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   4.956      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 150°C)  = 358612
+                          Density (g/cm³)  =   0.98098
+                               Volume (L)  =   1.11169
+                        Viscosity (mPa s)  =   0.23367
+                        Activity of water  =   0.952
+                 Ionic strength (mol/kgw)  =   1.589e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.386e-16
+                         Temperature (°C)  = 150.00
+                           Pressure (atm)  =  4.47
+                  Electrical balance (eq)  =  -4.809e-15
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (33 overall)
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.581033e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.651e-05   1.107e-05    -4.782    -4.956    -0.174      0.00
+   OH-             4.447e-07   2.033e-07    -6.352    -6.692    -0.340     -5.67
+   H2O             5.551e+01   9.520e-01     1.744    -0.021     0.000     19.65
+Cl            1.419e+00
+   Cl-             1.419e+00   7.023e-01     0.152    -0.153    -0.305     14.73
+   HCl             2.597e-07   1.232e-06    -6.586    -5.909     0.676     23.97
+H(0)          4.902e-22
+   H2              2.451e-22   3.599e-22   -21.611   -21.444     0.167     20.31
+K             2.570e-02
+   K+              2.533e-02   1.223e-02    -1.596    -1.912    -0.316     12.03
+   KSO4-           3.693e-04   4.110e-04    -3.433    -3.386     0.047     32.13
+Mg            1.648e-01
+   Mg+2            1.275e-01   2.599e-02    -0.895    -1.585    -0.691    -24.99
+   MgSO4           3.709e-02   7.710e-02    -1.431    -1.113     0.318      4.02
+   Mg(SO4)2-2      1.624e-04   2.757e-05    -3.789    -4.560    -0.770     94.80
+   MgOH+           3.860e-05   2.308e-05    -4.413    -4.637    -0.223     (0)  
+Na            1.215e+00
+   Na+             1.174e+00   7.784e-01     0.070    -0.109    -0.178      1.98
+   NaSO4-          2.051e-02   1.388e-02    -1.688    -1.858    -0.170     18.40
+   Na2SO4          1.051e-02   1.453e-02    -1.978    -1.838     0.141     24.64
+O(0)          1.383e-23
+   O2              6.917e-24   9.973e-24   -23.160   -23.001     0.159     35.91
+S(6)          7.602e-02
+   MgSO4           3.709e-02   7.710e-02    -1.431    -1.113     0.318      4.02
+   NaSO4-          2.051e-02   1.388e-02    -1.688    -1.858    -0.170     18.40
+   Na2SO4          1.051e-02   1.453e-02    -1.978    -1.838     0.141     24.64
+   SO4-2           7.198e-03   5.194e-04    -2.143    -3.284    -1.142      5.42
+   KSO4-           3.693e-04   4.110e-04    -3.433    -3.386     0.047     32.13
+   Mg(SO4)2-2      1.624e-04   2.757e-05    -3.789    -4.560    -0.770     94.80
+   HSO4-           2.228e-05   1.959e-05    -4.652    -4.708    -0.056     41.58
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(423 K,   4 atm)
+
+  Arcanite         -5.53     -7.11   -1.58  K2SO4
+  Epsomite         -4.06     -5.02   -0.96  MgSO4:7H2O
+  H2(g)           -18.49    -21.44   -2.95  H2
+  H2O(g)            0.64     -0.02   -0.66  H2O
+  Halite           -1.90     -0.26    1.64  NaCl
+  Hexahydrite      -3.61     -5.00   -1.39  MgSO4:6H2O
+  Kieserite        -1.49     -4.89   -3.40  MgSO4:H2O
+  Mirabilite      -14.02     -3.72   10.30  Na2SO4:10H2O
+  O2(g)           -19.96    -23.00   -3.04  O2
+  Sylvite          -3.41     -2.07    1.34  KCl
+  Thenardite       -2.17     -3.50   -1.33  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 5.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.702e+00   1.702e+00
+	K                 3.084e-02   3.084e-02
+	Mg                1.977e-01   1.977e-01
+	Na                1.459e+00   1.459e+00
+	S(6)              9.122e-02   9.122e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   4.883      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm, 150°C)  = 407704
+                          Density (g/cm³)  =   0.99280
+                               Volume (L)  =   1.11670
+                        Viscosity (mPa s)  =   0.24495
+                        Activity of water  =   0.943
+                 Ionic strength (mol/kgw)  =   1.907e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.867e-15
+                         Temperature (°C)  = 150.00
+                           Pressure (atm)  =  4.43
+                  Electrical balance (eq)  =  -3.155e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  10 (43 overall)
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.587114e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.967e-05   1.310e-05    -4.706    -4.883    -0.177      0.00
+   OH-             3.823e-07   1.701e-07    -6.418    -6.769    -0.352     -4.87
+   H2O             5.551e+01   9.425e-01     1.744    -0.026     0.000     19.65
+Cl            1.702e+00
+   Cl-             1.702e+00   8.311e-01     0.231    -0.080    -0.311     15.11
+   HCl             2.665e-07   1.726e-06    -6.574    -5.763     0.811     23.97
+H(0)          6.359e-22
+   H2              3.179e-22   5.041e-22   -21.498   -21.297     0.200     20.31
+K             3.084e-02
+   K+              3.045e-02   1.446e-02    -1.516    -1.840    -0.323     12.14
+   KSO4-           3.887e-04   4.895e-04    -3.410    -3.310     0.100     34.25
+Mg            1.977e-01
+   Mg+2            1.547e-01   3.438e-02    -0.810    -1.464    -0.653    -24.86
+   MgSO4           4.271e-02   1.028e-01    -1.369    -0.988     0.381      4.01
+   Mg(SO4)2-2      2.198e-04   3.703e-05    -3.658    -4.431    -0.774     96.36
+   MgOH+           4.322e-05   2.554e-05    -4.364    -4.593    -0.228     (0)  
+Na            1.459e+00
+   Na+             1.404e+00   9.661e-01     0.147    -0.015    -0.162      2.02
+   NaSO4-          2.437e-02   1.735e-02    -1.613    -1.761    -0.147     19.88
+   Na2SO4          1.529e-02   2.254e-02    -1.816    -1.647     0.169     24.64
+O(0)          6.423e-24
+   O2              3.211e-24   4.981e-24   -23.493   -23.303     0.191     35.91
+S(6)          9.122e-02
+   MgSO4           4.271e-02   1.028e-01    -1.369    -0.988     0.381      4.01
+   NaSO4-          2.437e-02   1.735e-02    -1.613    -1.761    -0.147     19.88
+   Na2SO4          1.529e-02   2.254e-02    -1.816    -1.647     0.169     24.64
+   SO4-2           7.999e-03   5.233e-04    -2.097    -3.281    -1.184      6.34
+   KSO4-           3.887e-04   4.895e-04    -3.410    -3.310     0.100     34.25
+   Mg(SO4)2-2      2.198e-04   3.703e-05    -3.658    -4.431    -0.774     96.36
+   HSO4-           2.366e-05   2.336e-05    -4.626    -4.632    -0.006     41.96
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(423 K,   4 atm)
+
+  Arcanite         -5.38     -6.96   -1.58  K2SO4
+  Epsomite         -3.96     -4.92   -0.96  MgSO4:7H2O
+  H2(g)           -18.34    -21.30   -2.95  H2
+  H2O(g)            0.63     -0.03   -0.66  H2O
+  Halite           -1.74     -0.10    1.64  NaCl
+  Hexahydrite      -3.51     -4.90   -1.39  MgSO4:6H2O
+  Kieserite        -1.37     -4.77   -3.40  MgSO4:H2O
+  Mirabilite      -13.87     -3.57   10.30  Na2SO4:10H2O
+  O2(g)           -20.26    -23.30   -3.04  O2
+  Sylvite          -3.26     -1.92    1.34  KCl
+  Thenardite       -1.98     -3.31   -1.33  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 7.
+------------------------------------
+

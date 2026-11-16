@@ -1,0 +1,457 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: gas_fix_V
+  Output file: gas_fix_V.out
+Database file: ../database/phreeqc.dat
+
+------------------
+Reading data base.
+------------------
+
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	RATES
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	DATABASE ../database/phreeqc.dat
+	SELECTED_OUTPUT 101
+	    file                 gas_fix_V_101.sel
+	USER_PUNCH 101
+	    headings Mu SC
+	    start
+	10 PUNCH STR_F$(MU, 20, 12)
+	20 PUNCH STR_F$(SC, 20, 10)
+	    end
+	SOLUTION 1
+	GAS_PHASE 6
+	    fixed_volume
+	    N2(g) 200
+	    CO2(g) 0
+	    H2O(g) 0
+	    CH4(g) 200
+	REACTION
+	 CO2 1
+	 6 4 2
+	INCREMENTAL_REACTIONS true
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.000    
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 0
+                          Density (g/cm³)  =   0.99704
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89002
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   1.007e-07
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.217e-09
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.217e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.60
+                               Iterations  =   0
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.013e-07   1.012e-07    -6.995    -6.995    -0.000     -4.14
+   H+              1.001e-07   1.000e-07    -7.000    -7.000    -0.000      0.00
+   H2O             5.551e+01   1.000e+00     1.744     0.000     0.000     18.07
+H(0)          1.416e-25
+   H2              7.079e-26   7.079e-26   -25.150   -25.150     0.000     14.99
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -42.063   -42.063     0.000     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  H2(g)           -22.05    -25.15   -3.10  H2
+  H2O(g)           -1.50      0.00    1.50  H2O
+  O2(g)           -39.17    -42.06   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+WARNING: Numerical method failed, switching to numerical derivatives.
+WARNING: Maximum iterations exceeded, 100
+
+WARNING: Numerical method failed with this set of convergence parameters.
+
+WARNING: Trying smaller step size, pe step size 10, 5 ... 
+
+Using solution 1.	
+Using gas phase 6.	
+Using reaction 1.	
+
+Reaction 1.	
+
+	  6.000e+00 moles of the following reaction have been added:
+
+	                 Relative
+	Reactant            moles
+
+	CO2                  1.00000
+
+	                 Relative
+	Element             moles
+	C                    1.00000
+	O                    2.00000
+
+-----------------------------------Gas phase-----------------------------------
+
+Total pressure: 526.28      atmospheres          (Peng-Robinson calculation)
+    Gas volume:   1.00e+00 liters
+  Molar volume:   5.19e-02 liters/mole
+   P * Vm / RT:  1.11598  (Compressibility Factor Z) 
+
+                                                        Moles in gas
+                                            ----------------------------------
+Component         log P           P    phi     Initial       Final       Delta
+
+CH4(g)             2.29   1.952e+02  0.667   7.476e+00   7.148e+00  -3.281e-01
+CO2(g)             2.14   1.378e+02  0.266   0.000e+00   5.047e+00   5.047e+00
+H2O(g)            -0.65   2.214e-01  0.200   0.000e+00   8.109e-03   8.109e-03
+N2(g)              2.29   1.931e+02  1.273   7.476e+00   7.072e+00  -4.048e-01
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	C                 1.308e+00   1.281e+00
+	N                 8.271e-01   8.097e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.049      Charge balance
+                                       pe  =  -2.940      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 63366
+                          Density (g/cm³)  =   1.04202
+                               Volume (L)  =   1.01571
+                        Viscosity (mPa s)  =   0.96423
+                        Activity of water  =   0.965
+                 Ionic strength (mol/kgw)  =   6.774e-01
+                       Mass of water (kg)  =   9.790e-01
+                 Total alkalinity (eq/kg)  =   6.774e-01
+                       Total CO2 (mol/kg)  =   1.227e+00
+                         Temperature (°C)  =  25.00
+                           Pressure (atm)  = 526.28
+                  Electrical balance (eq)  =  -1.307e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  63 (164 overall)
+                                  Total H  = 1.123085e+02
+                                  Total O  = 5.740369e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.175e-06   8.927e-07    -5.930    -6.049    -0.119      0.00
+   OH-             2.654e-08   1.634e-08    -7.576    -7.787    -0.211     -1.02
+   H2O             5.551e+01   9.651e-01     1.744    -0.015     0.000     17.67
+C(-4)         8.108e-02
+   CH4             8.108e-02   9.477e-02    -1.091    -1.023     0.068     36.04
+C(4)          1.227e+00
+   HCO3-           6.768e-01   4.669e-01    -0.170    -0.331    -0.161     29.38
+   CO2             5.396e-01   5.981e-01    -0.268    -0.223     0.045     34.28
+   (CO2)2          5.342e-03   5.921e-03    -2.272    -2.228     0.045     67.73
+   CO3-2           1.994e-04   4.301e-05    -3.700    -4.366    -0.666      3.22
+H(0)          5.229e-10
+   H2              2.615e-10   3.080e-10    -9.583    -9.511     0.071     15.29
+N(-3)         6.774e-01
+   NH4+            6.772e-01   3.857e-01    -0.169    -0.414    -0.244     19.37
+   NH3             1.859e-04   2.173e-04    -3.731    -3.663     0.068     25.19
+N(0)          1.497e-01
+   N2              7.483e-02   8.747e-02    -1.126    -1.058     0.068     29.29
+N(3)          0.000e+00
+   NO2-            0.000e+00   0.000e+00   -59.698   -59.925    -0.226     25.55
+N(5)          0.000e+00
+   NO3-            0.000e+00   0.000e+00   -81.938   -82.165    -0.226     29.65
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -73.671   -73.604     0.068     29.73
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K, 526 atm)
+
+  CH4(g)            2.11     -1.02   -3.14  CH4	 Pressure 195.2 atm, phi 0.667
+  CO2(g)            1.56     -0.22   -1.79  CO2	 Pressure 137.8 atm, phi 0.266
+  H2(g)            -6.27     -9.51   -3.24  H2
+  H2O(g)           -1.35     -0.02    1.34  H2O	 Pressure   0.2 atm, phi 0.200
+  N2(g)             2.39     -1.06   -3.45  N2	 Pressure 193.1 atm, phi 1.273
+  NH3(g)           -5.22     -3.66    1.56  NH3
+  O2(g)           -70.43    -73.60   -3.17  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 2.
+
+WARNING: Numerical method failed, switching to numerical derivatives.
+WARNING: Maximum iterations exceeded, 100
+
+WARNING: Numerical method failed with this set of convergence parameters.
+
+WARNING: Trying smaller step size, pe step size 10, 5 ... 
+
+Using solution 1.	
+Using gas phase 6.	
+Using reaction 1.	
+
+Reaction 1.	
+
+	  4.000e+00 moles of the following reaction have been added:
+
+	                 Relative
+	Reactant            moles
+
+	CO2                  1.00000
+
+	                 Relative
+	Element             moles
+	C                    1.00000
+	O                    2.00000
+
+-----------------------------------Gas phase-----------------------------------
+
+Total pressure: 737.21      atmospheres          (Peng-Robinson calculation)
+    Gas volume:   1.00e+00 liters
+  Molar volume:   4.38e-02 liters/mole
+   P * Vm / RT:  1.31964  (Compressibility Factor Z) 
+
+                                                        Moles in gas
+                                            ----------------------------------
+Component         log P           P    phi     Initial       Final       Delta
+
+CH4(g)             2.36   2.289e+02  0.736   7.148e+00   7.090e+00  -5.850e-02
+CO2(g)             2.45   2.826e+02  0.239   5.047e+00   8.753e+00   3.706e+00
+H2O(g)            -0.38   4.193e-01  0.121   8.109e-03   1.299e-02   4.879e-03
+N2(g)              2.35   2.253e+02  1.577   7.072e+00   6.978e+00  -9.380e-02
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	C                 1.679e+00   1.634e+00
+	N                 1.025e+00   9.973e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.950      Charge balance
+                                       pe  =  -2.836      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 79865
+                          Density (g/cm³)  =   1.05564
+                               Volume (L)  =   1.01817
+                        Viscosity (mPa s)  =   0.98960
+                        Activity of water  =   0.956
+                 Ionic strength (mol/kgw)  =   8.638e-01
+                       Mass of water (kg)  =   9.733e-01
+                 Total alkalinity (eq/kg)  =   8.637e-01
+                       Total CO2 (mol/kg)  =   1.605e+00
+                         Temperature (°C)  =  25.00
+                           Pressure (atm)  = 737.21
+                  Electrical balance (eq)  =  -1.228e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  81 (182 overall)
+                                  Total H  = 1.125327e+02
+                                  Total O  = 5.798742e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.488e-06   1.122e-06    -5.828    -5.950    -0.122      0.00
+   OH-             2.448e-08   1.469e-08    -7.611    -7.833    -0.222     -0.22
+   H2O             5.551e+01   9.556e-01     1.744    -0.020     0.000     17.52
+C(-4)         7.330e-02
+   CH4             7.330e-02   8.943e-02    -1.135    -1.049     0.086     36.20
+C(4)          1.605e+00
+   HCO3-           8.630e-01   5.883e-01    -0.064    -0.230    -0.166     30.53
+   CO2             7.222e-01   8.234e-01    -0.141    -0.084     0.057     34.11
+   (CO2)2          9.914e-03   1.130e-02    -2.004    -1.947     0.057     67.37
+   CO3-2           2.611e-04   5.300e-05    -3.583    -4.276    -0.692      4.99
+H(0)          4.287e-10
+   H2              2.144e-10   2.641e-10    -9.669    -9.578     0.091     15.38
+N(-3)         8.637e-01
+   NH4+            8.635e-01   4.745e-01    -0.064    -0.324    -0.260     19.71
+   NH3             1.662e-04   2.027e-04    -3.779    -3.693     0.086     25.45
+N(0)          1.610e-01
+   N2              8.050e-02   9.821e-02    -1.094    -1.008     0.086     29.29
+N(3)          0.000e+00
+   NO2-            0.000e+00   0.000e+00   -59.669   -59.908    -0.239     25.60
+N(5)          0.000e+00
+   NO3-            0.000e+00   0.000e+00   -81.854   -82.093    -0.239     29.55
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -73.662   -73.576     0.086     29.52
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K, 737 atm)
+
+  CH4(g)            2.23     -1.05   -3.27  CH4	 Pressure 228.9 atm, phi 0.736
+  CO2(g)            1.83     -0.08   -1.91  CO2	 Pressure 282.6 atm, phi 0.239
+  H2(g)            -6.28     -9.58   -3.30  H2
+  H2O(g)           -1.29     -0.02    1.27  H2O	 Pressure   0.4 atm, phi 0.121
+  N2(g)             2.55     -1.01   -3.56  N2	 Pressure 225.3 atm, phi 1.577
+  NH3(g)           -5.16     -3.69    1.46  NH3
+  O2(g)           -70.30    -73.58   -3.28  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 3.
+
+WARNING: Numerical method failed, switching to numerical derivatives.
+WARNING: Maximum iterations exceeded, 100
+
+WARNING: Numerical method failed with this set of convergence parameters.
+
+WARNING: Trying smaller step size, pe step size 10, 5 ... 
+
+Using solution 1.	
+Using gas phase 6.	
+Using reaction 1.	
+
+Reaction 1.	
+
+	  2.000e+00 moles of the following reaction have been added:
+
+	                 Relative
+	Reactant            moles
+
+	CO2                  1.00000
+
+	                 Relative
+	Element             moles
+	C                    1.00000
+	O                    2.00000
+
+-----------------------------------Gas phase-----------------------------------
+
+Total pressure: 908.10      atmospheres          (Peng-Robinson calculation)
+    Gas volume:   1.00e+00 liters
+  Molar volume:   4.07e-02 liters/mole
+   P * Vm / RT:  1.50951  (Compressibility Factor Z) 
+
+                                                        Moles in gas
+                                            ----------------------------------
+Component         log P           P    phi     Initial       Final       Delta
+
+CH4(g)             2.42   2.603e+02  0.824   7.090e+00   7.048e+00  -4.195e-02
+CO2(g)             2.59   3.919e+02  0.242   8.753e+00   1.061e+01   1.859e+00
+H2O(g)            -0.24   5.745e-01  0.099   1.299e-02   1.556e-02   2.567e-03
+N2(g)              2.41   2.553e+02  1.848   6.978e+00   6.914e+00  -6.414e-02
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	C                 1.874e+00   1.817e+00
+	N                 1.161e+00   1.126e+00
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.916      Charge balance
+                                       pe  =  -2.810      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 91283
+                          Density (g/cm³)  =   1.06478
+                               Volume (L)  =   1.01754
+                        Viscosity (mPa s)  =   1.00433
+                        Activity of water  =   0.950
+                 Ionic strength (mol/kgw)  =   9.921e-01
+                       Mass of water (kg)  =   9.694e-01
+                 Total alkalinity (eq/kg)  =   9.919e-01
+                       Total CO2 (mol/kg)  =   1.804e+00
+                         Temperature (°C)  =  25.00
+                           Pressure (atm)  = 908.10
+                  Electrical balance (eq)  =  -7.191e-10
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  41 (142 overall)
+                                  Total H  = 1.126954e+02
+                                  Total O  = 5.826739e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.612e-06   1.212e-06    -5.793    -5.916    -0.124      0.00
+   OH-             2.520e-08   1.493e-08    -7.599    -7.826    -0.227      0.35
+   H2O             5.551e+01   9.500e-01     1.744    -0.022     0.000     17.41
+C(-4)         7.006e-02
+   CH4             7.006e-02   8.804e-02    -1.155    -1.055     0.099     36.32
+C(4)          1.804e+00
+   HCO3-           9.911e-01   6.722e-01    -0.004    -0.172    -0.169     31.32
+   CO2             7.885e-01   9.168e-01    -0.103    -0.038     0.065     33.97
+   (CO2)2          1.212e-02   1.409e-02    -1.916    -1.851     0.065     67.11
+   CO3-2           3.345e-04   6.593e-05    -3.476    -4.181    -0.705      6.22
+H(0)          3.843e-10
+   H2              1.921e-10   2.442e-10    -9.716    -9.612     0.104     15.45
+N(-3)         9.919e-01
+   NH4+            9.918e-01   5.347e-01    -0.004    -0.272    -0.268     19.95
+   NH3             1.620e-04   2.035e-04    -3.791    -3.691     0.099     25.64
+N(0)          1.691e-01
+   N2              8.457e-02   1.063e-01    -1.073    -0.974     0.099     29.29
+N(3)          0.000e+00
+   NO2-            0.000e+00   0.000e+00   -59.635   -59.881    -0.246     25.62
+N(5)          0.000e+00
+   NO3-            0.000e+00   0.000e+00   -81.795   -82.041    -0.246     29.47
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -73.692   -73.592     0.099     29.37
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K, 908 atm)
+
+  CH4(g)            2.33     -1.06   -3.39  CH4	 Pressure 260.3 atm, phi 0.824
+  CO2(g)            1.98     -0.04   -2.02  CO2	 Pressure 391.9 atm, phi 0.242
+  H2(g)            -6.26     -9.61   -3.35  H2
+  H2O(g)           -1.24     -0.02    1.22  H2O	 Pressure   0.6 atm, phi 0.099
+  N2(g)             2.67     -0.97   -3.65  N2	 Pressure 255.3 atm, phi 1.848
+  NH3(g)           -5.07     -3.69    1.38  NH3
+  O2(g)           -70.23    -73.59   -3.37  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+

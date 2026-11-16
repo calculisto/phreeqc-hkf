@@ -1,0 +1,434 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: surf_kin_related
+  Output file: surf_kin_related.out
+Database file: ../database/phreeqc.dat
+
+------------------
+Reading data base.
+------------------
+
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	RATES
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	DATABASE ../database/phreeqc.dat
+	SELECTED_OUTPUT 101
+	    file                 surf_kin_related_101.sel
+	USER_PUNCH 101
+	    headings Mu SC
+	    start
+	10 PUNCH STR_F$(MU, 20, 12)
+	20 PUNCH STR_F$(SC, 20, 10)
+	    end
+	KNOBS
+		convergence_tolerance	1e-12
+	RATES
+	Pyrolusite
+		start
+	20      rem   1 hour half life
+	40	moles = log(0.5) / 3600 * m * time
+	50      if (moles > m) then moles = m
+	60      rem print -moles
+	200	save -moles
+		end
+	SOLUTION 1
+		pH	7.0
+		pe	8.0
+		temp	20.0
+		Ca	4.5
+		Cl	9.0	charge
+	SOLUTION 0 # FeCl2 injected solution
+		pH	6.0
+		pe	0.0
+		temp	20.0
+		Fe	15.5   # Analyzed: 14.55 
+		Cl	31.	charge
+		Mn	1e-8
+		Al	1.e-8
+	SURFACE 1
+		Hfo_wOH    pyrolusite  		kine	0.1
+		Hfo_sOH    pyrolusite  		kine	.01	500
+	KINETICS 1
+		Pyrolusite
+			formula MnO2H2O 1.0 NaF 1.0
+			m	1
+		steps	3600
+		step_divide	100
+	USE solution 0
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 0.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Al                1.000e-11   1.000e-11
+	Cl                3.100e-02   3.100e-02  Charge balance
+	Fe                1.550e-02   1.550e-02
+	Mn                1.000e-11   1.000e-11
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.000    
+                                       pe  =   0.000    
+      Specific Conductance (µS/cm,  20°C)  = 2950
+                          Density (g/cm³)  =   0.99994
+                               Volume (L)  =   1.00202
+                        Viscosity (mPa s)  =   1.00439
+                        Activity of water  =   0.999
+                 Ionic strength (mol/kgw)  =   4.586e-02
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   7.903e-07
+                         Temperature (°C)  =  20.00
+                  Electrical balance (eq)  =  -9.670e-17
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.165e-06   1.000e-06    -5.934    -6.000    -0.066      0.00
+   OH-             8.357e-09   6.840e-09    -8.078    -8.165    -0.087     -4.12
+   H2O             5.551e+01   9.992e-01     1.744    -0.000     0.000     18.05
+Al            1.000e-11
+   Al(OH)2+        5.883e-12   4.909e-12   -11.230   -11.309    -0.079     (0)  
+   AlOH+2          2.026e-12   9.828e-13   -11.693   -12.008    -0.314    -27.12
+   Al(OH)4-        1.058e-12   8.754e-13   -11.975   -12.058    -0.082     (0)  
+   Al+3            5.444e-13   1.376e-13   -12.264   -12.862    -0.597    -41.09
+   Al(OH)3         4.888e-13   4.940e-13   -12.311   -12.306     0.005     (0)  
+Cl            3.100e-02
+   Cl-             3.068e-02   2.520e-02    -1.513    -1.599    -0.086     18.07
+   FeCl+           3.163e-04   2.617e-04    -3.500    -3.582    -0.082     (0)  
+   HCl             8.560e-09   8.954e-09    -8.068    -8.048     0.020     19.99
+   MnCl+           5.763e-13   4.791e-13   -12.239   -12.320    -0.080     -4.33
+   MnCl2           5.215e-15   5.270e-15   -14.283   -14.278     0.005     92.48
+   FeCl+2          7.370e-16   3.522e-16   -15.133   -15.453    -0.321     (0)  
+   FeCl2+          5.602e-17   4.657e-17   -16.252   -16.332    -0.080     (0)  
+   MnCl3-          4.399e-17   3.657e-17   -16.357   -16.437    -0.080     43.80
+   FeCl3           1.161e-19   1.174e-19   -18.935   -18.931     0.005     (0)  
+Fe(2)         1.550e-02
+   Fe+2            1.518e-02   7.524e-03    -1.819    -2.124    -0.305    -22.00
+   FeCl+           3.163e-04   2.617e-04    -3.500    -3.582    -0.082     (0)  
+   FeOH+           1.956e-06   1.626e-06    -5.709    -5.789    -0.080     (0)  
+   Fe(OH)2         8.792e-12   8.885e-12   -11.056   -11.051     0.005     (0)  
+   Fe(OH)3-        3.774e-16   3.138e-16   -15.423   -15.503    -0.080     (0)  
+Fe(3)         9.281e-10
+   Fe(OH)2+        8.502e-10   7.095e-10    -9.070    -9.149    -0.079     (0)  
+   Fe(OH)3         7.241e-11   7.317e-11   -10.140   -10.136     0.005     (0)  
+   FeOH+2          5.442e-12   2.601e-12   -11.264   -11.585    -0.321     (0)  
+   Fe(OH)4-        6.513e-14   5.436e-14   -13.186   -13.265    -0.079     (0)  
+   Fe+3            2.152e-15   5.438e-16   -14.667   -15.265    -0.597     (0)  
+   FeCl+2          7.370e-16   3.522e-16   -15.133   -15.453    -0.321     (0)  
+   FeCl2+          5.602e-17   4.657e-17   -16.252   -16.332    -0.080     (0)  
+   FeCl3           1.161e-19   1.174e-19   -18.935   -18.931     0.005     (0)  
+   Fe2(OH)2+4      4.649e-21   2.246e-22   -20.333   -21.649    -1.316     (0)  
+   Fe3(OH)4+5      6.059e-27   5.323e-29   -26.218   -28.274    -2.056     (0)  
+H(0)          1.473e-15
+   H2              7.365e-16   7.447e-16   -15.133   -15.128     0.005     14.60
+Mn(2)         1.000e-11
+   Mn+2            9.418e-12   4.668e-12   -11.026   -11.331    -0.305    -18.90
+   MnCl+           5.763e-13   4.791e-13   -12.239   -12.320    -0.080     -4.33
+   MnCl2           5.215e-15   5.270e-15   -14.283   -14.278     0.005     92.48
+   MnOH+           9.526e-17   7.920e-17   -16.021   -16.101    -0.080     (0)  
+   MnCl3-          4.399e-17   3.657e-17   -16.357   -16.437    -0.080     43.80
+   Mn(OH)3-        8.877e-29   7.380e-29   -28.052   -28.132    -0.080     (0)  
+Mn(3)         2.716e-37
+   Mn+3            2.716e-37   6.864e-38   -36.566   -37.163    -0.597     (0)  
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -63.801   -63.797     0.005     29.98
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(293 K,   1 atm)
+
+  Al(OH)3(a)       -5.99      5.14   11.13  Al(OH)3
+  Fe(OH)3(a)       -2.16      2.73    4.89  Fe(OH)3
+  Gibbsite         -3.26      5.14    8.40  Al(OH)3
+  Goethite          3.55      2.73   -0.82  FeOOH
+  H2(g)           -12.04    -15.13   -3.09  H2
+  H2O(g)           -1.63     -0.00    1.63  H2O
+  Hausmannite     -48.28     14.01   62.29  Mn3O4
+  Hematite          9.09      5.47   -3.62  Fe2O3
+  Manganite       -18.67      6.67   25.34  MnOOH
+  O2(g)           -60.94    -63.80   -2.85  O2
+  Pyrochroite     -14.53      0.67   15.20  Mn(OH)2
+  Pyrolusite      -29.53     12.67   42.19  MnO2:H2O
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Ca                4.500e-03   4.500e-03
+	Cl                9.000e-03   9.000e-03  Charge balance
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.000    
+                                       pe  =   8.000    
+      Specific Conductance (µS/cm,  20°C)  = 981
+                          Density (g/cm³)  =   0.99862
+                               Volume (L)  =   1.00188
+                        Viscosity (mPa s)  =   1.00434
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   1.350e-02
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.841e-08
+                         Temperature (°C)  =  20.00
+                  Electrical balance (eq)  =  -2.175e-19
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (18 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.106e-07   1.000e-07    -6.956    -7.000    -0.044      0.00
+   OH-             7.712e-08   6.844e-08    -7.113    -7.165    -0.052     -4.24
+   H2O             5.551e+01   9.998e-01     1.744    -0.000     0.000     18.05
+Ca            4.500e-03
+   Ca+2            4.500e-03   2.871e-03    -2.347    -2.542    -0.195    -17.96
+   CaOH+           5.351e-09   4.763e-09    -8.272    -8.322    -0.051     (0)  
+Cl            9.000e-03
+   Cl-             9.000e-03   7.995e-03    -2.046    -2.097    -0.051     17.98
+   HCl             2.804e-10   2.841e-10    -9.552    -9.547     0.006     19.99
+H(0)          1.485e-33
+   H2              7.423e-34   7.447e-34   -33.129   -33.128     0.001     14.60
+O(0)          3.189e-28
+   O2              1.594e-28   1.599e-28   -27.797   -27.796     0.001     29.98
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(293 K,   1 atm)
+
+  H2(g)           -30.04    -33.13   -3.09  H2
+  H2O(g)           -1.63     -0.00    1.63  H2O
+  O2(g)           -24.94    -27.80   -2.85  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+Using solution 0.	
+Using surface 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 3600 seconds
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrolusite       -5.000e-01   5.000e-01   MnO2H2O                   1
+	                                          NaF                       1
+
+------------------------------Surface composition------------------------------
+
+Diffuse Double Layer Surface-Complexation Model
+
+Hfo           
+	  8.942e-04  Surface charge, eq
+	  3.451e-01  sigma, C/m²
+	  9.620e-02  psi, V
+	 -3.808e+00  -F*psi/RT
+	  2.219e-02  exp(-F*psi/RT)
+	  5.000e+02  specific area, m²/mol Pyrolusite
+	  2.500e+02  m² for   5.000e-01 moles of Pyrolusite
+
+
+Hfo_s         
+	  5.000e-03  moles	[0.01 mol/(mol kinetic reactant Pyrolusite)]
+	                                   Mole                     Log
+	Species               Moles    Fraction    Molality    Molality
+
+	Hfo_sOMn+         4.995e-03       0.999   4.991e-03      -2.302
+	Hfo_sO-           4.638e-06       0.001   4.634e-06      -5.334
+	Hfo_sOH           7.452e-11       0.000   7.446e-11     -10.128
+	Hfo_sOH2+         2.743e-17       0.000   2.741e-17     -16.562
+	Hfo_sOFe+         3.251e-26       0.000   3.248e-26     -25.488
+
+Hfo_w         
+	  5.000e-02  moles	[0.1 mol/(mol kinetic reactant Pyrolusite)]
+	                                   Mole                     Log
+	Species               Moles    Fraction    Molality    Molality
+
+	Hfo_wO-           2.683e-02       0.537   2.680e-02      -1.572
+	Hfo_wOMn+         2.295e-02       0.459   2.293e-02      -1.640
+	Hfo_wOHF-         2.219e-04       0.004   2.217e-04      -3.654
+	Hfo_wOH           4.311e-07       0.000   4.307e-07      -6.366
+	Hfo_wF            5.435e-11       0.000   5.431e-11     -10.265
+	Hfo_wOH2+         1.587e-13       0.000   1.585e-13     -12.800
+	Hfo_wOFeOH        2.427e-19       0.000   2.425e-19     -18.615
+	Hfo_wOFe+         1.755e-24       0.000   1.753e-24     -23.756
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Al                9.992e-12   1.000e-11
+	Cl                3.097e-02   3.100e-02
+	F                 4.994e-01   4.998e-01
+	Fe                1.549e-02   1.550e-02
+	Mn                4.717e-01   4.721e-01
+	Na                4.996e-01   5.000e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =  12.070      Charge balance
+                                       pe  =   9.753      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  20°C)  = 34964
+                          Density (g/cm³)  =   1.06344
+                               Volume (L)  =   1.00989
+                        Viscosity (mPa s)  =   1.12373
+                        Activity of water  =   0.970
+                 Ionic strength (mol/kgw)  =   7.985e-01
+                       Mass of water (kg)  =   1.001e+00
+                 Total alkalinity (eq/kg)  =   9.289e-01
+                         Temperature (°C)  =  20.00
+                  Electrical balance (eq)  =  -8.942e-04
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.06
+                               Iterations  = 420
+                                  Total H  = 1.120672e+02
+                                  Total O  = 5.700622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.305e-02   7.805e-03    -1.884    -2.108    -0.223     -2.68
+   H+              1.133e-12   8.509e-13   -11.946   -12.070    -0.124      0.00
+   H2O             5.551e+01   9.702e-01     1.744    -0.013     0.000     18.05
+Al            9.992e-12
+   Al(OH)4-        9.992e-12   6.377e-12   -11.000   -11.195    -0.195     (0)  
+   Al(OH)3         2.624e-18   3.154e-18   -17.581   -17.501     0.080     (0)  
+   AlF4-           1.478e-19   9.435e-20   -18.830   -19.025    -0.195     (0)  
+   AlF3            6.883e-22   8.272e-22   -21.162   -21.082     0.080     (0)  
+   Al(OH)2+        4.111e-23   2.747e-23   -22.386   -22.561    -0.175     (0)  
+   AlF2+           3.446e-25   2.303e-25   -24.463   -24.638    -0.175     (0)  
+   AlOH+2          2.417e-29   4.819e-30   -28.617   -29.317    -0.700    -26.44
+   AlF+2           8.249e-30   1.645e-30   -29.084   -29.784    -0.700     (0)  
+   Al+3            7.771e-36   5.911e-37   -35.110   -36.228    -1.119    -39.90
+Cl            3.097e-02
+   Cl-             3.021e-02   1.882e-02    -1.520    -1.725    -0.205     18.67
+   MnCl+           7.553e-04   4.951e-04    -3.122    -3.305    -0.183     -4.14
+   MnCl2           3.385e-06   4.068e-06    -5.470    -5.391     0.080     92.48
+   MnCl3-          3.217e-08   2.109e-08    -7.493    -7.676    -0.183     46.18
+   HCl             2.602e-15   5.691e-15   -14.585   -14.245     0.340     19.99
+   FeCl+           5.077e-27   3.874e-27   -26.294   -26.412    -0.118     (0)  
+   FeCl+2          1.599e-28   2.952e-29   -27.796   -28.530    -0.734     (0)  
+   FeCl2+          4.449e-30   2.916e-30   -29.352   -29.535    -0.183     (0)  
+   FeCl3           4.568e-33   5.489e-33   -32.340   -32.260     0.080     (0)  
+F             4.994e-01
+   F-              4.796e-01   2.868e-01    -0.319    -0.542    -0.223      0.28
+   MnF+            1.955e-02   1.281e-02    -1.709    -1.892    -0.183     (0)  
+   NaF             2.516e-04   3.634e-04    -3.599    -3.440     0.160      8.09
+   HF2-            4.632e-10   3.534e-10    -9.334    -9.452    -0.118     22.59
+   HF              2.786e-10   3.349e-10    -9.555    -9.475     0.080     12.26
+   FeF3            1.026e-16   1.233e-16   -15.989   -15.909     0.080     (0)  
+   FeF2+           4.209e-19   2.759e-19   -18.376   -18.559    -0.183     (0)  
+   AlF4-           1.478e-19   9.435e-20   -18.830   -19.025    -0.195     (0)  
+   AlF3            6.883e-22   8.272e-22   -21.162   -21.082     0.080     (0)  
+   FeF+2           1.390e-22   2.567e-23   -21.857   -22.591    -0.734     (0)  
+   FeF+            5.606e-25   4.277e-25   -24.251   -24.369    -0.118     (0)  
+   AlF2+           3.446e-25   2.303e-25   -24.463   -24.638    -0.175     (0)  
+   AlF+2           8.249e-30   1.645e-30   -29.084   -29.784    -0.700     (0)  
+Fe(2)         1.434e-20
+   Fe(OH)3-        1.409e-20   9.238e-21   -19.851   -20.034    -0.183     (0)  
+   Fe(OH)2         1.907e-22   2.292e-22   -21.720   -21.640     0.080     (0)  
+   FeOH+           5.608e-23   3.676e-23   -22.251   -22.435    -0.183     (0)  
+   Fe+2            6.748e-25   1.491e-25   -24.171   -24.827    -0.656    -20.95
+   FeF+            5.606e-25   4.277e-25   -24.251   -24.369    -0.118     (0)  
+   FeCl+           5.077e-27   3.874e-27   -26.294   -26.412    -0.118     (0)  
+Fe(3)         1.549e-02
+   Fe(OH)4-        1.548e-02   1.034e-02    -1.810    -1.985    -0.175     (0)  
+   Fe(OH)3         1.015e-05   1.220e-05    -4.993    -4.914     0.080     (0)  
+   Fe(OH)2+        1.552e-10   1.037e-10    -9.809    -9.984    -0.175     (0)  
+   FeF3            1.026e-16   1.233e-16   -15.989   -15.909     0.080     (0)  
+   FeOH+2          1.803e-18   3.330e-19   -17.744   -18.478    -0.734     (0)  
+   FeF2+           4.209e-19   2.759e-19   -18.376   -18.559    -0.183     (0)  
+   FeF+2           1.390e-22   2.567e-23   -21.857   -22.591    -0.734     (0)  
+   Fe+3            8.023e-28   6.103e-29   -27.096   -28.214    -1.119     (0)  
+   FeCl+2          1.599e-28   2.952e-29   -27.796   -28.530    -0.734     (0)  
+   FeCl2+          4.449e-30   2.916e-30   -29.352   -29.535    -0.183     (0)  
+   FeCl3           4.568e-33   5.489e-33   -32.340   -32.260     0.080     (0)  
+   Fe2(OH)2+4      2.796e-34   3.683e-36   -33.554   -35.434    -1.880     (0)  
+   Fe3(OH)4+5      1.106e-40   0.000e+00   -39.956   -42.894    -2.938     (0)  
+H(0)          0.000e+00
+   H2              0.000e+00   0.000e+00   -46.858   -46.774     0.084     14.60
+Mn(2)         4.717e-01
+   Mn(OH)3-        2.314e-01   1.517e-01    -0.636    -0.819    -0.183     (0)  
+   MnOH+           1.907e-01   1.250e-01    -0.720    -0.903    -0.183     (0)  
+   Mn+2            2.922e-02   6.457e-03    -1.534    -2.190    -0.656    -16.30
+   MnF+            1.955e-02   1.281e-02    -1.709    -1.892    -0.183     (0)  
+   MnCl+           7.553e-04   4.951e-04    -3.122    -3.305    -0.183     -4.14
+   MnCl2           3.385e-06   4.068e-06    -5.470    -5.391     0.080     92.48
+   MnCl3-          3.217e-08   2.109e-08    -7.493    -7.676    -0.183     46.18
+Mn(3)         7.070e-18
+   Mn+3            7.070e-18   5.378e-19   -17.151   -18.269    -1.119     (0)  
+Na            4.996e-01
+   Na+             4.993e-01   3.614e-01    -0.302    -0.442    -0.140     -0.66
+   NaF             2.516e-04   3.634e-04    -3.599    -3.440     0.160      8.09
+O(0)          4.918e-01
+   O2              2.459e-01   2.956e-01    -0.609    -0.529     0.080     29.98
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(293 K,   1 atm)
+
+  Al(OH)3(a)      -11.19     -0.06   11.13  Al(OH)3
+  Fe(OH)3(a)        3.07      7.96    4.89  Fe(OH)3
+  Gibbsite         -8.45     -0.06    8.40  Al(OH)3
+  Goethite          8.79      7.97   -0.82  FeOOH
+  H2(g)           -43.69    -46.77   -3.09  H2
+  H2O(g)           -1.65     -0.01    1.63  H2O
+  Halite           -3.73     -2.17    1.57  NaCl
+  Hausmannite      47.16    109.44   62.29  Mn3O4
+  Hematite         19.57     15.95   -3.62  Fe2O3
+  Manganite        18.41     43.75   25.34  MnOOH
+  O2(g)             2.32     -0.53   -2.85  O2
+  Pyrochroite       6.72     21.92   15.20  Mn(OH)2
+  Pyrolusite       23.36     65.56   42.19  MnO2:H2O
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+

@@ -1,0 +1,1482 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: cumulativetime
+  Output file: cumulativetime.out
+Database file: ../database/phreeqc.dat
+
+------------------
+Reading data base.
+------------------
+
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	RATES
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	DATABASE ../database/phreeqc.dat
+	SELECTED_OUTPUT 101
+	    file                 cumulativetime_101.sel
+	USER_PUNCH 101
+	    headings Mu SC
+	    start
+	10 PUNCH STR_F$(MU, 20, 12)
+	20 PUNCH STR_F$(SC, 20, 10)
+	    end
+	INCREMENTAL_REACTIONS false
+	SOLUTION
+		O(0) 1 O2(g) -0.7
+	KINETICS 1
+	Pyrite
+	    formula  FeS2  1
+	    m        1
+	    m0       1
+	    parms    2 0.67 0.5 -0.11
+	    tol      1e-008
+	steps       31500000 in 3 steps # seconds
+	step_divide 1
+	runge_kutta 3
+	bad_step_max 500
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	O(0)              5.112e-04   5.112e-04  Equilibrium with O2(g)
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.000    
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 0
+                          Density (g/cm³)  =   0.99704
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89002
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   1.006e-07
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.216e-09
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.216e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.60
+                               Iterations  =   4
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+---------------------------------Redox couples---------------------------------
+
+	Redox couple             pe  Eh (volts)
+
+	O(-2)/O(0)          13.6175      0.8056
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.013e-07   1.012e-07    -6.995    -6.995    -0.000     -4.14
+   H+              1.000e-07   1.000e-07    -7.000    -7.000    -0.000      0.00
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+H(0)          1.416e-25
+   H2              7.079e-26   7.079e-26   -25.150   -25.150     0.000     14.99
+O(0)          5.112e-04
+   O2              2.556e-04   2.556e-04    -3.592    -3.592     0.000     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  H2(g)           -22.05    -25.15   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  O2(g)            -0.70     -3.59   -2.89  O2	 Pressure   0.2 atm, phi 1.000
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+WARNING: Negative moles in solution 1 for Fe, -1.232761e-02. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -8.629329e-04. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -2.025296e-04. Recovering...
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 1.05e+07 seconds
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -6.825e-05   9.999e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.825e-05   6.825e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.695      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.298e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.034e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.216e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  = 684 (595 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.751e-04   1.711e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.057e-11   5.915e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.333e-06
+   Fe+2            1.307e-06   1.190e-06    -5.884    -5.924    -0.041    -22.17
+   FeSO4           2.574e-08   2.574e-08    -7.589    -7.589     0.000     30.28
+   FeHSO4+         2.964e-11   2.895e-11   -10.528   -10.538    -0.010     (0)  
+   FeOH+           2.252e-12   2.199e-12   -11.647   -11.658    -0.010     (0)  
+   Fe(OH)2         1.094e-19   1.094e-19   -18.961   -18.961     0.000     (0)  
+   Fe(OH)3-        2.432e-26   2.375e-26   -25.614   -25.624    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -208.420  -208.420     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -312.095  -312.106    -0.010     (0)  
+Fe(3)         6.692e-05
+   Fe(OH)2+        4.206e-05   4.108e-05    -4.376    -4.386    -0.010     (0)  
+   FeOH+2          2.333e-05   2.123e-05    -4.632    -4.673    -0.041     (0)  
+   FeSO4+          7.682e-07   7.503e-07    -6.115    -6.125    -0.010     (0)  
+   Fe+3            6.917e-07   5.627e-07    -6.160    -6.250    -0.090     (0)  
+   Fe(OH)3         3.093e-08   3.093e-08    -7.510    -7.510     0.000     (0)  
+   Fe2(OH)2+4      1.773e-08   1.213e-08    -7.751    -7.916    -0.165     (0)  
+   Fe(SO4)2-       2.044e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.780e-10   3.438e-10    -9.423    -9.464    -0.041     (0)  
+   Fe3(OH)4+5      1.883e-10   1.041e-10    -9.725    -9.982    -0.257     (0)  
+   Fe(OH)4-        1.688e-13   1.649e-13   -12.773   -12.783    -0.010     (0)  
+H(0)          1.691e-36
+   H2              8.457e-37   8.458e-37   -36.073   -36.073     0.000     14.99
+O(0)          1.213e-20
+   O2              6.066e-21   6.066e-21   -20.217   -20.217     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -102.548  -102.548     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -105.712  -105.723    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -114.833  -114.874    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -206.374  -206.374     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -208.420  -208.420     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -312.095  -312.106    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.023e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.682e-07   7.503e-07    -6.115    -6.125    -0.010     (0)  
+   FeSO4           2.574e-08   2.574e-08    -7.589    -7.589     0.000     30.28
+   Fe(SO4)2-       2.044e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.780e-10   3.438e-10    -9.423    -9.464    -0.041     (0)  
+   FeHSO4+         2.964e-11   2.895e-11   -10.528   -10.538    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -103.97   -107.88   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -32.97    -36.07   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -101.55   -109.49   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.23   -107.88   -4.65  FeS
+  Melanterite      -7.63     -9.84   -2.21  FeSO4:7H2O
+  O2(g)           -17.32    -20.22   -2.89  O2
+  Pyrite         -165.97   -184.45  -18.48  FeS2
+  Sulfur          -74.51    -69.62    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 2.
+
+WARNING: Negative moles in solution 1 for Fe, -1.322327e-02. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -9.256286e-04. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -2.585575e-04. Recovering...
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 2.1e+07 seconds
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -6.824e-05   9.999e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.824e-05   6.824e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.754      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.296e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.035e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.215e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  = 694 (604 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.751e-04   1.712e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.055e-11   5.913e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.165e-06
+   Fe+2            1.143e-06   1.041e-06    -5.942    -5.983    -0.041    -22.17
+   FeSO4           2.250e-08   2.251e-08    -7.648    -7.648     0.000     30.28
+   FeHSO4+         2.593e-11   2.532e-11   -10.586   -10.596    -0.010     (0)  
+   FeOH+           1.969e-12   1.923e-12   -11.706   -11.716    -0.010     (0)  
+   Fe(OH)2         9.559e-20   9.560e-20   -19.020   -19.020     0.000     (0)  
+   Fe(OH)3-        2.124e-26   2.075e-26   -25.673   -25.683    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -209.427  -209.427     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -313.577  -313.588    -0.010     (0)  
+Fe(3)         6.707e-05
+   Fe(OH)2+        4.215e-05   4.117e-05    -4.375    -4.385    -0.010     (0)  
+   FeOH+2          2.339e-05   2.129e-05    -4.631    -4.672    -0.041     (0)  
+   FeSO4+          7.703e-07   7.524e-07    -6.113    -6.124    -0.010     (0)  
+   Fe+3            6.937e-07   5.643e-07    -6.159    -6.248    -0.090     (0)  
+   Fe(OH)3         3.098e-08   3.099e-08    -7.509    -7.509     0.000     (0)  
+   Fe2(OH)2+4      1.782e-08   1.219e-08    -7.749    -7.914    -0.165     (0)  
+   Fe(SO4)2-       2.049e-09   2.001e-09    -8.688    -8.699    -0.010     (0)  
+   FeHSO4+2        3.792e-10   3.449e-10    -9.421    -9.462    -0.041     (0)  
+   Fe3(OH)4+5      1.897e-10   1.049e-10    -9.722    -9.979    -0.257     (0)  
+   Fe(OH)4-        1.690e-13   1.651e-13   -12.772   -12.782    -0.010     (0)  
+H(0)          1.287e-36
+   H2              6.435e-37   6.436e-37   -36.191   -36.191     0.000     14.99
+O(0)          2.095e-20
+   O2              1.048e-20   1.048e-20   -19.980   -19.980     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -103.022  -103.022     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -106.187  -106.197    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -115.308  -115.349    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -207.323  -207.323     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -209.427  -209.427     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -313.577  -313.588    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.024e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.703e-07   7.524e-07    -6.113    -6.124    -0.010     (0)  
+   FeSO4           2.250e-08   2.251e-08    -7.648    -7.648     0.000     30.28
+   Fe(SO4)2-       2.049e-09   2.001e-09    -8.688    -8.699    -0.010     (0)  
+   FeHSO4+2        3.792e-10   3.449e-10    -9.421    -9.462    -0.041     (0)  
+   FeHSO4+         2.593e-11   2.532e-11   -10.586   -10.596    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -104.50   -108.41   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -33.09    -36.19   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -102.03   -109.96   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.77   -108.41   -4.65  FeS
+  Melanterite      -7.69     -9.90   -2.21  FeSO4:7H2O
+  O2(g)           -17.09    -19.98   -2.89  O2
+  Pyrite         -166.86   -185.34  -18.48  FeS2
+  Sulfur          -74.86    -69.98    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 3.
+
+WARNING: Negative moles in solution 1 for Fe, -1.355145e-02. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -9.486018e-04. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -2.871856e-04. Recovering...
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 3.15e+07 seconds
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -6.824e-05   9.999e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.824e-05   6.824e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.763      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.296e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.036e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.215e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  = 695 (604 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.752e-04   1.712e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.055e-11   5.913e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.144e-06
+   Fe+2            1.121e-06   1.021e-06    -5.950    -5.991    -0.041    -22.17
+   FeSO4           2.208e-08   2.208e-08    -7.656    -7.656     0.000     30.28
+   FeHSO4+         2.544e-11   2.485e-11   -10.594   -10.605    -0.010     (0)  
+   FeOH+           1.931e-12   1.887e-12   -11.714   -11.724    -0.010     (0)  
+   Fe(OH)2         9.379e-20   9.380e-20   -19.028   -19.028     0.000     (0)  
+   Fe(OH)3-        2.084e-26   2.036e-26   -25.681   -25.691    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -209.570  -209.569     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -313.786  -313.797    -0.010     (0)  
+Fe(3)         6.709e-05
+   Fe(OH)2+        4.216e-05   4.119e-05    -4.375    -4.385    -0.010     (0)  
+   FeOH+2          2.339e-05   2.129e-05    -4.631    -4.672    -0.041     (0)  
+   FeSO4+          7.706e-07   7.527e-07    -6.113    -6.123    -0.010     (0)  
+   Fe+3            6.940e-07   5.645e-07    -6.159    -6.248    -0.090     (0)  
+   Fe(OH)3         3.099e-08   3.099e-08    -7.509    -7.509     0.000     (0)  
+   Fe2(OH)2+4      1.783e-08   1.220e-08    -7.749    -7.914    -0.165     (0)  
+   Fe(SO4)2-       2.050e-09   2.002e-09    -8.688    -8.698    -0.010     (0)  
+   FeHSO4+2        3.793e-10   3.450e-10    -9.421    -9.462    -0.041     (0)  
+   Fe3(OH)4+5      1.899e-10   1.050e-10    -9.722    -9.979    -0.257     (0)  
+   Fe(OH)4-        1.690e-13   1.651e-13   -12.772   -12.782    -0.010     (0)  
+H(0)          1.238e-36
+   H2              6.191e-37   6.192e-37   -36.208   -36.208     0.000     14.99
+O(0)          2.263e-20
+   O2              1.132e-20   1.132e-20   -19.946   -19.946     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -103.089  -103.089     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -106.254  -106.264    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -115.375  -115.416    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -207.457  -207.457     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -209.570  -209.569     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -313.786  -313.797    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.024e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.706e-07   7.527e-07    -6.113    -6.123    -0.010     (0)  
+   FeSO4           2.208e-08   2.208e-08    -7.656    -7.656     0.000     30.28
+   Fe(SO4)2-       2.050e-09   2.002e-09    -8.688    -8.698    -0.010     (0)  
+   FeHSO4+2        3.793e-10   3.450e-10    -9.421    -9.462    -0.041     (0)  
+   FeHSO4+         2.544e-11   2.485e-11   -10.594   -10.605    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -104.57   -108.49   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -33.11    -36.21   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -102.09   -110.03   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.84   -108.49   -4.65  FeS
+  Melanterite      -7.70     -9.91   -2.21  FeSO4:7H2O
+  O2(g)           -17.05    -19.95   -2.89  O2
+  Pyrite         -166.98   -185.46  -18.48  FeS2
+  Sulfur          -74.91    -70.03    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+
+	INCREMENTAL_REACTIONS true
+	USE solution 1
+	USE kinetics 1
+	END
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+WARNING: Negative moles in solution 1 for Fe, -1.232754e-02. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -8.629276e-04. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -2.025256e-04. Recovering...
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 1.05e+07 seconds  (Incremented time: 1.05e+07 seconds)
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -6.825e-05   9.999e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.825e-05   6.825e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.695      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.298e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.034e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.216e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  = 684 (595 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.751e-04   1.711e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.057e-11   5.915e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.333e-06
+   Fe+2            1.307e-06   1.190e-06    -5.884    -5.924    -0.041    -22.17
+   FeSO4           2.574e-08   2.574e-08    -7.589    -7.589     0.000     30.28
+   FeHSO4+         2.964e-11   2.895e-11   -10.528   -10.538    -0.010     (0)  
+   FeOH+           2.252e-12   2.199e-12   -11.647   -11.658    -0.010     (0)  
+   Fe(OH)2         1.094e-19   1.094e-19   -18.961   -18.961     0.000     (0)  
+   Fe(OH)3-        2.432e-26   2.375e-26   -25.614   -25.624    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -208.420  -208.420     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -312.095  -312.105    -0.010     (0)  
+Fe(3)         6.692e-05
+   Fe(OH)2+        4.206e-05   4.108e-05    -4.376    -4.386    -0.010     (0)  
+   FeOH+2          2.333e-05   2.123e-05    -4.632    -4.673    -0.041     (0)  
+   FeSO4+          7.682e-07   7.503e-07    -6.115    -6.125    -0.010     (0)  
+   Fe+3            6.917e-07   5.627e-07    -6.160    -6.250    -0.090     (0)  
+   Fe(OH)3         3.093e-08   3.093e-08    -7.510    -7.510     0.000     (0)  
+   Fe2(OH)2+4      1.773e-08   1.213e-08    -7.751    -7.916    -0.165     (0)  
+   Fe(SO4)2-       2.044e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.780e-10   3.438e-10    -9.423    -9.464    -0.041     (0)  
+   Fe3(OH)4+5      1.883e-10   1.041e-10    -9.725    -9.982    -0.257     (0)  
+   Fe(OH)4-        1.688e-13   1.649e-13   -12.773   -12.783    -0.010     (0)  
+H(0)          1.691e-36
+   H2              8.457e-37   8.458e-37   -36.073   -36.073     0.000     14.99
+O(0)          1.213e-20
+   O2              6.065e-21   6.066e-21   -20.217   -20.217     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -102.548  -102.548     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -105.712  -105.723    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -114.833  -114.874    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -206.374  -206.374     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -208.420  -208.420     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -312.095  -312.105    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.023e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.682e-07   7.503e-07    -6.115    -6.125    -0.010     (0)  
+   FeSO4           2.574e-08   2.574e-08    -7.589    -7.589     0.000     30.28
+   Fe(SO4)2-       2.044e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.780e-10   3.438e-10    -9.423    -9.464    -0.041     (0)  
+   FeHSO4+         2.964e-11   2.895e-11   -10.528   -10.538    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -103.97   -107.88   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -32.97    -36.07   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -101.55   -109.49   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.23   -107.88   -4.65  FeS
+  Melanterite      -7.63     -9.84   -2.21  FeSO4:7H2O
+  O2(g)           -17.32    -20.22   -2.89  O2
+  Pyrite         -165.97   -184.45  -18.48  FeS2
+  Sulfur          -74.51    -69.62    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 2.
+
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 1.05e+07 seconds  (Incremented time: 2.1e+07 seconds)
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -1.355e-09   9.999e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.825e-05   6.825e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.688      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.298e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.034e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.216e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   6
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.751e-04   1.711e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.058e-11   5.915e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.353e-06
+   Fe+2            1.327e-06   1.208e-06    -5.877    -5.918    -0.041    -22.17
+   FeSO4           2.613e-08   2.613e-08    -7.583    -7.583     0.000     30.28
+   FeHSO4+         3.009e-11   2.939e-11   -10.522   -10.532    -0.010     (0)  
+   FeOH+           2.286e-12   2.233e-12   -11.641   -11.651    -0.010     (0)  
+   Fe(OH)2         1.111e-19   1.111e-19   -18.954   -18.954     0.000     (0)  
+   Fe(OH)3-        2.469e-26   2.412e-26   -25.607   -25.618    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -208.306  -208.306     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -311.928  -311.938    -0.010     (0)  
+Fe(3)         6.690e-05
+   Fe(OH)2+        4.205e-05   4.107e-05    -4.376    -4.386    -0.010     (0)  
+   FeOH+2          2.332e-05   2.122e-05    -4.632    -4.673    -0.041     (0)  
+   FeSO4+          7.679e-07   7.500e-07    -6.115    -6.125    -0.010     (0)  
+   Fe+3            6.914e-07   5.625e-07    -6.160    -6.250    -0.090     (0)  
+   Fe(OH)3         3.092e-08   3.092e-08    -7.510    -7.510     0.000     (0)  
+   Fe2(OH)2+4      1.771e-08   1.212e-08    -7.752    -7.916    -0.165     (0)  
+   Fe(SO4)2-       2.043e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.778e-10   3.436e-10    -9.423    -9.464    -0.041     (0)  
+   Fe3(OH)4+5      1.882e-10   1.040e-10    -9.725    -9.983    -0.257     (0)  
+   Fe(OH)4-        1.687e-13   1.648e-13   -12.773   -12.783    -0.010     (0)  
+H(0)          1.744e-36
+   H2              8.722e-37   8.723e-37   -36.059   -36.059     0.000     14.99
+O(0)          1.140e-20
+   O2              5.702e-21   5.703e-21   -20.244   -20.244     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -102.494  -102.494     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -105.659  -105.669    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -114.779  -114.820    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -206.266  -206.266     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -208.306  -208.306     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -311.928  -311.938    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.023e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.679e-07   7.500e-07    -6.115    -6.125    -0.010     (0)  
+   FeSO4           2.613e-08   2.613e-08    -7.583    -7.583     0.000     30.28
+   Fe(SO4)2-       2.043e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.778e-10   3.436e-10    -9.423    -9.464    -0.041     (0)  
+   FeHSO4+         3.009e-11   2.939e-11   -10.522   -10.532    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -103.91   -107.82   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -32.96    -36.06   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -101.50   -109.44   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.17   -107.82   -4.65  FeS
+  Melanterite      -7.62     -9.83   -2.21  FeSO4:7H2O
+  O2(g)           -17.35    -20.24   -2.89  O2
+  Pyrite         -165.87   -184.35  -18.48  FeS2
+  Sulfur          -74.47    -69.58    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 3.
+
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 1.05e+07 seconds  (Incremented time: 3.15e+07 seconds)
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -1.326e-09   9.999e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.825e-05   6.825e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.681      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.298e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.034e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.216e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   2
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.751e-04   1.711e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.058e-11   5.916e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.373e-06
+   Fe+2            1.346e-06   1.226e-06    -5.871    -5.911    -0.041    -22.17
+   FeSO4           2.651e-08   2.652e-08    -7.577    -7.577     0.000     30.28
+   FeHSO4+         3.054e-11   2.982e-11   -10.515   -10.525    -0.010     (0)  
+   FeOH+           2.320e-12   2.266e-12   -11.635   -11.645    -0.010     (0)  
+   Fe(OH)2         1.127e-19   1.127e-19   -18.948   -18.948     0.000     (0)  
+   Fe(OH)3-        2.506e-26   2.448e-26   -25.601   -25.611    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -208.196  -208.196     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -311.766  -311.776    -0.010     (0)  
+Fe(3)         6.688e-05
+   Fe(OH)2+        4.204e-05   4.106e-05    -4.376    -4.387    -0.010     (0)  
+   FeOH+2          2.331e-05   2.122e-05    -4.632    -4.673    -0.041     (0)  
+   FeSO4+          7.676e-07   7.498e-07    -6.115    -6.125    -0.010     (0)  
+   Fe+3            6.912e-07   5.623e-07    -6.160    -6.250    -0.090     (0)  
+   Fe(OH)3         3.091e-08   3.092e-08    -7.510    -7.510     0.000     (0)  
+   Fe2(OH)2+4      1.770e-08   1.212e-08    -7.752    -7.917    -0.165     (0)  
+   Fe(SO4)2-       2.043e-09   1.995e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.777e-10   3.435e-10    -9.423    -9.464    -0.041     (0)  
+   Fe3(OH)4+5      1.880e-10   1.039e-10    -9.726    -9.983    -0.257     (0)  
+   Fe(OH)4-        1.687e-13   1.648e-13   -12.773   -12.783    -0.010     (0)  
+H(0)          1.797e-36
+   H2              8.986e-37   8.987e-37   -36.046   -36.046     0.000     14.99
+O(0)          1.074e-20
+   O2              5.372e-21   5.373e-21   -20.270   -20.270     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -102.442  -102.442     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -105.607  -105.617    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -114.728  -114.769    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -206.163  -206.163     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -208.196  -208.196     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -311.766  -311.776    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.023e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.676e-07   7.498e-07    -6.115    -6.125    -0.010     (0)  
+   FeSO4           2.651e-08   2.652e-08    -7.577    -7.577     0.000     30.28
+   Fe(SO4)2-       2.043e-09   1.995e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.777e-10   3.435e-10    -9.423    -9.464    -0.041     (0)  
+   FeHSO4+         3.054e-11   2.982e-11   -10.515   -10.525    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -103.85   -107.76   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -32.95    -36.05   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -101.45   -109.38   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.11   -107.76   -4.65  FeS
+  Melanterite      -7.62     -9.83   -2.21  FeSO4:7H2O
+  O2(g)           -17.38    -20.27   -2.89  O2
+  Pyrite         -165.77   -184.25  -18.48  FeS2
+  Sulfur          -74.43    -69.55    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 3.
+------------------------------------
+
+	INCREMENTAL_REACTIONS false
+	USE solution 1
+	SELECTED_OUTPUT
+		file cumulativetime.sel
+		reset false
+		time
+	USE kinetics 1
+	END
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+WARNING: Negative moles in solution 1 for Fe, -1.232746e-02. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -8.629222e-04. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -2.025217e-04. Recovering...
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 1.05e+07 seconds
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -6.825e-05   9.998e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.825e-05   6.825e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.695      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.298e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.034e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.216e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  = 684 (595 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.751e-04   1.711e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.057e-11   5.915e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.333e-06
+   Fe+2            1.307e-06   1.190e-06    -5.884    -5.924    -0.041    -22.17
+   FeSO4           2.574e-08   2.574e-08    -7.589    -7.589     0.000     30.28
+   FeHSO4+         2.964e-11   2.895e-11   -10.528   -10.538    -0.010     (0)  
+   FeOH+           2.252e-12   2.199e-12   -11.647   -11.658    -0.010     (0)  
+   Fe(OH)2         1.094e-19   1.094e-19   -18.961   -18.961     0.000     (0)  
+   Fe(OH)3-        2.432e-26   2.375e-26   -25.614   -25.624    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -208.420  -208.420     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -312.095  -312.105    -0.010     (0)  
+Fe(3)         6.692e-05
+   Fe(OH)2+        4.206e-05   4.108e-05    -4.376    -4.386    -0.010     (0)  
+   FeOH+2          2.333e-05   2.123e-05    -4.632    -4.673    -0.041     (0)  
+   FeSO4+          7.682e-07   7.503e-07    -6.115    -6.125    -0.010     (0)  
+   Fe+3            6.917e-07   5.627e-07    -6.160    -6.250    -0.090     (0)  
+   Fe(OH)3         3.093e-08   3.093e-08    -7.510    -7.510     0.000     (0)  
+   Fe2(OH)2+4      1.773e-08   1.213e-08    -7.751    -7.916    -0.165     (0)  
+   Fe(SO4)2-       2.044e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.780e-10   3.438e-10    -9.423    -9.464    -0.041     (0)  
+   Fe3(OH)4+5      1.883e-10   1.041e-10    -9.725    -9.982    -0.257     (0)  
+   Fe(OH)4-        1.688e-13   1.649e-13   -12.773   -12.783    -0.010     (0)  
+H(0)          1.691e-36
+   H2              8.457e-37   8.458e-37   -36.073   -36.073     0.000     14.99
+O(0)          1.213e-20
+   O2              6.065e-21   6.065e-21   -20.217   -20.217     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -102.548  -102.548     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -105.712  -105.723    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -114.833  -114.874    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -206.374  -206.373     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -208.420  -208.420     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -312.095  -312.105    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.023e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.682e-07   7.503e-07    -6.115    -6.125    -0.010     (0)  
+   FeSO4           2.574e-08   2.574e-08    -7.589    -7.589     0.000     30.28
+   Fe(SO4)2-       2.044e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.780e-10   3.438e-10    -9.423    -9.464    -0.041     (0)  
+   FeHSO4+         2.964e-11   2.895e-11   -10.528   -10.538    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -103.97   -107.88   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -32.97    -36.07   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -101.55   -109.49   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.23   -107.88   -4.65  FeS
+  Melanterite      -7.63     -9.84   -2.21  FeSO4:7H2O
+  O2(g)           -17.32    -20.22   -2.89  O2
+  Pyrite         -165.97   -184.45  -18.48  FeS2
+  Sulfur          -74.51    -69.62    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 2.
+
+WARNING: Negative moles in solution 1 for Fe, -1.322318e-02. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -9.256224e-04. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -2.585507e-04. Recovering...
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 2.1e+07 seconds
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -6.824e-05   9.998e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.824e-05   6.824e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.754      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.296e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.035e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.215e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  = 694 (604 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.751e-04   1.712e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.055e-11   5.913e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.165e-06
+   Fe+2            1.143e-06   1.041e-06    -5.942    -5.983    -0.041    -22.17
+   FeSO4           2.250e-08   2.251e-08    -7.648    -7.648     0.000     30.28
+   FeHSO4+         2.593e-11   2.532e-11   -10.586   -10.596    -0.010     (0)  
+   FeOH+           1.969e-12   1.923e-12   -11.706   -11.716    -0.010     (0)  
+   Fe(OH)2         9.559e-20   9.560e-20   -19.020   -19.020     0.000     (0)  
+   Fe(OH)3-        2.124e-26   2.075e-26   -25.673   -25.683    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -209.427  -209.427     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -313.577  -313.587    -0.010     (0)  
+Fe(3)         6.707e-05
+   Fe(OH)2+        4.215e-05   4.117e-05    -4.375    -4.385    -0.010     (0)  
+   FeOH+2          2.339e-05   2.128e-05    -4.631    -4.672    -0.041     (0)  
+   FeSO4+          7.703e-07   7.524e-07    -6.113    -6.124    -0.010     (0)  
+   Fe+3            6.937e-07   5.643e-07    -6.159    -6.248    -0.090     (0)  
+   Fe(OH)3         3.098e-08   3.099e-08    -7.509    -7.509     0.000     (0)  
+   Fe2(OH)2+4      1.782e-08   1.219e-08    -7.749    -7.914    -0.165     (0)  
+   Fe(SO4)2-       2.049e-09   2.001e-09    -8.688    -8.699    -0.010     (0)  
+   FeHSO4+2        3.792e-10   3.449e-10    -9.421    -9.462    -0.041     (0)  
+   Fe3(OH)4+5      1.897e-10   1.049e-10    -9.722    -9.979    -0.257     (0)  
+   Fe(OH)4-        1.690e-13   1.651e-13   -12.772   -12.782    -0.010     (0)  
+H(0)          1.287e-36
+   H2              6.435e-37   6.436e-37   -36.191   -36.191     0.000     14.99
+O(0)          2.095e-20
+   O2              1.048e-20   1.048e-20   -19.980   -19.980     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -103.022  -103.022     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -106.187  -106.197    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -115.308  -115.349    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -207.323  -207.323     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -209.427  -209.427     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -313.577  -313.587    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.024e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.703e-07   7.524e-07    -6.113    -6.124    -0.010     (0)  
+   FeSO4           2.250e-08   2.251e-08    -7.648    -7.648     0.000     30.28
+   Fe(SO4)2-       2.049e-09   2.001e-09    -8.688    -8.699    -0.010     (0)  
+   FeHSO4+2        3.792e-10   3.449e-10    -9.421    -9.462    -0.041     (0)  
+   FeHSO4+         2.593e-11   2.532e-11   -10.586   -10.596    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -104.50   -108.41   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -33.09    -36.19   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -102.03   -109.96   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.77   -108.41   -4.65  FeS
+  Melanterite      -7.69     -9.90   -2.21  FeSO4:7H2O
+  O2(g)           -17.09    -19.98   -2.89  O2
+  Pyrite         -166.86   -185.34  -18.48  FeS2
+  Sulfur          -74.86    -69.98    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 3.
+
+WARNING: Negative moles in solution 1 for Fe, -1.355139e-02. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -9.485975e-04. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -2.871796e-04. Recovering...
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 3.15e+07 seconds
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -6.824e-05   9.998e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.824e-05   6.824e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.763      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.296e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.036e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.215e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  = 695 (604 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.752e-04   1.712e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.055e-11   5.913e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.144e-06
+   Fe+2            1.121e-06   1.021e-06    -5.950    -5.991    -0.041    -22.17
+   FeSO4           2.208e-08   2.208e-08    -7.656    -7.656     0.000     30.28
+   FeHSO4+         2.544e-11   2.485e-11   -10.594   -10.605    -0.010     (0)  
+   FeOH+           1.931e-12   1.887e-12   -11.714   -11.724    -0.010     (0)  
+   Fe(OH)2         9.379e-20   9.380e-20   -19.028   -19.028     0.000     (0)  
+   Fe(OH)3-        2.084e-26   2.036e-26   -25.681   -25.691    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -209.569  -209.569     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -313.786  -313.797    -0.010     (0)  
+Fe(3)         6.709e-05
+   Fe(OH)2+        4.216e-05   4.119e-05    -4.375    -4.385    -0.010     (0)  
+   FeOH+2          2.339e-05   2.129e-05    -4.631    -4.672    -0.041     (0)  
+   FeSO4+          7.706e-07   7.527e-07    -6.113    -6.123    -0.010     (0)  
+   Fe+3            6.940e-07   5.645e-07    -6.159    -6.248    -0.090     (0)  
+   Fe(OH)3         3.099e-08   3.099e-08    -7.509    -7.509     0.000     (0)  
+   Fe2(OH)2+4      1.783e-08   1.220e-08    -7.749    -7.914    -0.165     (0)  
+   Fe(SO4)2-       2.050e-09   2.002e-09    -8.688    -8.698    -0.010     (0)  
+   FeHSO4+2        3.793e-10   3.450e-10    -9.421    -9.462    -0.041     (0)  
+   Fe3(OH)4+5      1.899e-10   1.050e-10    -9.722    -9.979    -0.257     (0)  
+   Fe(OH)4-        1.690e-13   1.651e-13   -12.772   -12.782    -0.010     (0)  
+H(0)          1.238e-36
+   H2              6.191e-37   6.192e-37   -36.208   -36.208     0.000     14.99
+O(0)          2.263e-20
+   O2              1.132e-20   1.132e-20   -19.946   -19.946     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -103.089  -103.089     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -106.254  -106.264    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -115.375  -115.416    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -207.457  -207.457     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -209.569  -209.569     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -313.786  -313.797    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.024e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.706e-07   7.527e-07    -6.113    -6.123    -0.010     (0)  
+   FeSO4           2.208e-08   2.208e-08    -7.656    -7.656     0.000     30.28
+   Fe(SO4)2-       2.050e-09   2.002e-09    -8.688    -8.698    -0.010     (0)  
+   FeHSO4+2        3.793e-10   3.450e-10    -9.421    -9.462    -0.041     (0)  
+   FeHSO4+         2.544e-11   2.485e-11   -10.594   -10.605    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -104.57   -108.49   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -33.11    -36.21   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -102.09   -110.03   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.84   -108.49   -4.65  FeS
+  Melanterite      -7.70     -9.91   -2.21  FeSO4:7H2O
+  O2(g)           -17.05    -19.95   -2.89  O2
+  Pyrite         -166.98   -185.46  -18.48  FeS2
+  Sulfur          -74.91    -70.03    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 4.
+------------------------------------
+
+	INCREMENTAL_REACTIONS true 
+	USE solution 1
+	INCREMENTAL_REACTIONS true
+	USE kinetics 1
+	END
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+WARNING: Negative moles in solution 1 for Fe, -1.232738e-02. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -8.629169e-04. Recovering...
+WARNING: Negative moles in solution 1 for Fe, -2.025178e-04. Recovering...
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 1.05e+07 seconds  (Incremented time: 1.05e+07 seconds)
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -6.825e-05   9.997e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.825e-05   6.825e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.695      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.298e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.034e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.216e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  = 684 (595 overall)
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.751e-04   1.711e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.057e-11   5.915e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.333e-06
+   Fe+2            1.307e-06   1.190e-06    -5.884    -5.924    -0.041    -22.17
+   FeSO4           2.574e-08   2.574e-08    -7.589    -7.589     0.000     30.28
+   FeHSO4+         2.964e-11   2.895e-11   -10.528   -10.538    -0.010     (0)  
+   FeOH+           2.252e-12   2.200e-12   -11.647   -11.658    -0.010     (0)  
+   Fe(OH)2         1.094e-19   1.094e-19   -18.961   -18.961     0.000     (0)  
+   Fe(OH)3-        2.432e-26   2.375e-26   -25.614   -25.624    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -208.419  -208.419     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -312.095  -312.105    -0.010     (0)  
+Fe(3)         6.692e-05
+   Fe(OH)2+        4.206e-05   4.108e-05    -4.376    -4.386    -0.010     (0)  
+   FeOH+2          2.333e-05   2.123e-05    -4.632    -4.673    -0.041     (0)  
+   FeSO4+          7.682e-07   7.503e-07    -6.115    -6.125    -0.010     (0)  
+   Fe+3            6.917e-07   5.627e-07    -6.160    -6.250    -0.090     (0)  
+   Fe(OH)3         3.093e-08   3.093e-08    -7.510    -7.510     0.000     (0)  
+   Fe2(OH)2+4      1.773e-08   1.213e-08    -7.751    -7.916    -0.165     (0)  
+   Fe(SO4)2-       2.044e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.780e-10   3.438e-10    -9.423    -9.464    -0.041     (0)  
+   Fe3(OH)4+5      1.883e-10   1.041e-10    -9.725    -9.982    -0.257     (0)  
+   Fe(OH)4-        1.688e-13   1.649e-13   -12.773   -12.783    -0.010     (0)  
+H(0)          1.692e-36
+   H2              8.458e-37   8.459e-37   -36.073   -36.073     0.000     14.99
+O(0)          1.213e-20
+   O2              6.064e-21   6.065e-21   -20.217   -20.217     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -102.548  -102.548     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -105.712  -105.723    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -114.833  -114.874    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -206.373  -206.373     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -208.419  -208.419     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -312.095  -312.105    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.023e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.682e-07   7.503e-07    -6.115    -6.125    -0.010     (0)  
+   FeSO4           2.574e-08   2.574e-08    -7.589    -7.589     0.000     30.28
+   Fe(SO4)2-       2.044e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.780e-10   3.438e-10    -9.423    -9.464    -0.041     (0)  
+   FeHSO4+         2.964e-11   2.895e-11   -10.528   -10.538    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -103.97   -107.88   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -32.97    -36.07   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -101.55   -109.49   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.23   -107.88   -4.65  FeS
+  Melanterite      -7.63     -9.84   -2.21  FeSO4:7H2O
+  O2(g)           -17.32    -20.22   -2.89  O2
+  Pyrite         -165.97   -184.45  -18.48  FeS2
+  Sulfur          -74.51    -69.62    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 2.
+
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 1.05e+07 seconds  (Incremented time: 2.1e+07 seconds)
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -1.367e-09   9.997e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.825e-05   6.825e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.688      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.298e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.034e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.216e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   2
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.751e-04   1.711e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.058e-11   5.915e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.353e-06
+   Fe+2            1.327e-06   1.208e-06    -5.877    -5.918    -0.041    -22.17
+   FeSO4           2.613e-08   2.614e-08    -7.583    -7.583     0.000     30.28
+   FeHSO4+         3.010e-11   2.939e-11   -10.521   -10.532    -0.010     (0)  
+   FeOH+           2.287e-12   2.233e-12   -11.641   -11.651    -0.010     (0)  
+   Fe(OH)2         1.111e-19   1.111e-19   -18.954   -18.954     0.000     (0)  
+   Fe(OH)3-        2.470e-26   2.412e-26   -25.607   -25.618    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -208.305  -208.305     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -311.926  -311.936    -0.010     (0)  
+Fe(3)         6.690e-05
+   Fe(OH)2+        4.205e-05   4.107e-05    -4.376    -4.386    -0.010     (0)  
+   FeOH+2          2.332e-05   2.122e-05    -4.632    -4.673    -0.041     (0)  
+   FeSO4+          7.679e-07   7.500e-07    -6.115    -6.125    -0.010     (0)  
+   Fe+3            6.914e-07   5.625e-07    -6.160    -6.250    -0.090     (0)  
+   Fe(OH)3         3.092e-08   3.092e-08    -7.510    -7.510     0.000     (0)  
+   Fe2(OH)2+4      1.771e-08   1.212e-08    -7.752    -7.916    -0.165     (0)  
+   Fe(SO4)2-       2.043e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.778e-10   3.436e-10    -9.423    -9.464    -0.041     (0)  
+   Fe3(OH)4+5      1.882e-10   1.040e-10    -9.725    -9.983    -0.257     (0)  
+   Fe(OH)4-        1.687e-13   1.648e-13   -12.773   -12.783    -0.010     (0)  
+H(0)          1.745e-36
+   H2              8.725e-37   8.726e-37   -36.059   -36.059     0.000     14.99
+O(0)          1.140e-20
+   O2              5.698e-21   5.699e-21   -20.244   -20.244     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -102.494  -102.493     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -105.658  -105.668    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -114.779  -114.820    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -206.265  -206.265     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -208.305  -208.305     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -311.926  -311.936    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.023e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.679e-07   7.500e-07    -6.115    -6.125    -0.010     (0)  
+   FeSO4           2.613e-08   2.614e-08    -7.583    -7.583     0.000     30.28
+   Fe(SO4)2-       2.043e-09   1.996e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.778e-10   3.436e-10    -9.423    -9.464    -0.041     (0)  
+   FeHSO4+         3.010e-11   2.939e-11   -10.521   -10.532    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -103.90   -107.82   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -32.96    -36.06   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -101.50   -109.44   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.17   -107.82   -4.65  FeS
+  Melanterite      -7.62     -9.83   -2.21  FeSO4:7H2O
+  O2(g)           -17.35    -20.24   -2.89  O2
+  Pyrite         -165.87   -184.35  -18.48  FeS2
+  Sulfur          -74.47    -69.58    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 3.
+
+Using solution 1.	
+Using kinetics 1.	
+
+Kinetics 1.	
+
+	Time step: 1.05e+07 seconds  (Incremented time: 3.15e+07 seconds)
+
+	Rate name       Delta Moles Total Moles   Reactant        Coefficient
+
+	Pyrite           -1.325e-09   9.997e-01   FeS2                      1
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Fe                6.825e-05   6.825e-05
+	S                 1.365e-04   1.365e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   3.767      Charge balance
+                                       pe  =  12.681      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 80
+                          Density (g/cm³)  =   0.99706
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89016
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   4.298e-04
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.034e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.216e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   2
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550673e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.751e-04   1.711e-04    -3.757    -3.767    -0.010      0.00
+   OH-             6.058e-11   5.916e-11   -10.218   -10.228    -0.010     -4.12
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+Fe(2)         1.373e-06
+   Fe+2            1.347e-06   1.226e-06    -5.871    -5.911    -0.041    -22.17
+   FeSO4           2.652e-08   2.652e-08    -7.576    -7.576     0.000     30.28
+   FeHSO4+         3.054e-11   2.983e-11   -10.515   -10.525    -0.010     (0)  
+   FeOH+           2.320e-12   2.266e-12   -11.634   -11.645    -0.010     (0)  
+   Fe(OH)2         1.127e-19   1.127e-19   -18.948   -18.948     0.000     (0)  
+   Fe(OH)3-        2.506e-26   2.448e-26   -25.601   -25.611    -0.010     (0)  
+   Fe(HS)2         0.000e+00   0.000e+00  -208.195  -208.195     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -311.764  -311.775    -0.010     (0)  
+Fe(3)         6.688e-05
+   Fe(OH)2+        4.204e-05   4.106e-05    -4.376    -4.387    -0.010     (0)  
+   FeOH+2          2.331e-05   2.122e-05    -4.632    -4.673    -0.041     (0)  
+   FeSO4+          7.676e-07   7.498e-07    -6.115    -6.125    -0.010     (0)  
+   Fe+3            6.912e-07   5.623e-07    -6.160    -6.250    -0.090     (0)  
+   Fe(OH)3         3.091e-08   3.092e-08    -7.510    -7.510     0.000     (0)  
+   Fe2(OH)2+4      1.770e-08   1.212e-08    -7.752    -7.917    -0.165     (0)  
+   Fe(SO4)2-       2.043e-09   1.995e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.777e-10   3.435e-10    -9.423    -9.464    -0.041     (0)  
+   Fe3(OH)4+5      1.880e-10   1.039e-10    -9.726    -9.983    -0.257     (0)  
+   Fe(OH)4-        1.687e-13   1.648e-13   -12.773   -12.783    -0.010     (0)  
+H(0)          1.798e-36
+   H2              8.989e-37   8.990e-37   -36.046   -36.046     0.000     14.99
+O(0)          1.074e-20
+   O2              5.369e-21   5.369e-21   -20.270   -20.270     0.000     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -102.442  -102.442     0.000     36.27
+   HS-             0.000e+00   0.000e+00  -105.606  -105.617    -0.010     20.59
+   S-2             0.000e+00   0.000e+00  -114.727  -114.768    -0.041     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -206.162  -206.162     0.000     30.09
+   Fe(HS)2         0.000e+00   0.000e+00  -208.195  -208.195     0.000     (0)  
+   Fe(HS)3-        0.000e+00   0.000e+00  -311.764  -311.775    -0.010     (0)  
+S(6)          1.365e-04
+   SO4-2           1.336e-04   1.216e-04    -3.874    -3.915    -0.041     14.50
+   HSO4-           2.072e-06   2.023e-06    -5.684    -5.694    -0.010     40.27
+   FeSO4+          7.676e-07   7.498e-07    -6.115    -6.125    -0.010     (0)  
+   FeSO4           2.652e-08   2.652e-08    -7.576    -7.576     0.000     30.28
+   Fe(SO4)2-       2.043e-09   1.995e-09    -8.690    -8.700    -0.010     (0)  
+   FeHSO4+2        3.777e-10   3.435e-10    -9.423    -9.464    -0.041     (0)  
+   FeHSO4+         3.054e-11   2.983e-11   -10.515   -10.525    -0.010     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Fe(OH)3(a)        0.16      5.05    4.89  Fe(OH)3
+  FeS(ppt)       -103.85   -107.76   -3.92  FeS
+  Goethite          6.05      5.05   -1.00  FeOOH
+  H2(g)           -32.95    -36.05   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -101.45   -109.38   -7.94  H2S
+  Hematite         14.11     10.10   -4.01  Fe2O3
+  Mackinawite    -103.11   -107.76   -4.65  FeS
+  Melanterite      -7.62     -9.83   -2.21  FeSO4:7H2O
+  O2(g)           -17.38    -20.27   -2.89  O2
+  Pyrite         -165.77   -184.25  -18.48  FeS2
+  Sulfur          -74.43    -69.55    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 5.
+------------------------------------
+

@@ -1,0 +1,557 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: diel
+  Output file: diel.out
+Database file: ../database/phreeqc.dat
+
+------------------
+Reading data base.
+------------------
+
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	RATES
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	DATABASE ../database/phreeqc.dat
+	SELECTED_OUTPUT 101
+	    file                 diel_101.sel
+	USER_PUNCH 101
+	    headings Mu SC
+	    start
+	10 PUNCH STR_F$(MU, 20, 12)
+	20 PUNCH STR_F$(SC, 20, 10)
+	    end
+	SOLUTION
+	  pressure 1
+	REACTION_TEMPERATURE
+	         0.0100   25.0000   60.0000  100.0000 150.0000  200.0000  250.0000  300.0000
+	USER_GRAPH
+	 -headings eps_r Fernandez DH_A LLNL Grenthe
+	 -axis_titles "temp / oC" "dielectric constant (-)" "Debye Hueckel A (mol/kg)^-0.5"
+	 -axis_scale x_axis 0 300
+	 10 plot_xy tc, eps_r, color = Red, symbol_size = 0
+	 12 data  87.9, 78.4, 66.7, 55.51, 43.9, 34.5, 26.9, 20.1
+	 14 dim b(8)
+	 16 read b(1), b(2), b(3), b(4), b(5), b(6), b(7), b(8)
+	 20 plot_xy tc, b(step_no), color = Red, line_width = 0
+	 60 plot_xy tc, DH_A, y_axis = 2, color = Green, symbol = None
+	 70 data  0.4939, 0.5114, 0.5465, 0.5995, 0.6855, 0.7994, 0.9593, 1.2180
+	 90 read b(1), b(2), b(3), b(4), b(5), b(6), b(7), b(8)
+	 100 plot_xy tc, b(step_no), y_axis = 2, color = Green, line_width = 0
+	 110 data  0.491, 0.509, 0.546, 0.6, 0.69, 0.81, 0.98, 1.252
+	 120 read g(1), g(2), g(3), g(4), g(5), g(6), g(7), g(8)
+	 130 plot_xy tc, g(step_no), y_axis = 2, color = Green, line_width = 0, symbol = XCross 
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.000    
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 0
+                          Density (g/cm³)  =   0.99704
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89002
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   1.007e-07
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.217e-09
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.217e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.60
+                               Iterations  =   0
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.013e-07   1.012e-07    -6.995    -6.995    -0.000     -4.14
+   H+              1.001e-07   1.000e-07    -7.000    -7.000    -0.000      0.00
+   H2O             5.551e+01   1.000e+00     1.744     0.000     0.000     18.07
+H(0)          1.416e-25
+   H2              7.079e-26   7.079e-26   -25.150   -25.150     0.000     14.99
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -42.063   -42.063     0.000     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  H2(g)           -22.05    -25.15   -3.10  H2
+  H2O(g)           -1.50      0.00    1.50  H2O
+  O2(g)           -39.17    -42.06   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+Using solution 1.	
+Using temperature 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.477      Charge balance
+                                       pe  =  12.658      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,   0°C)  = 0
+                          Density (g/cm³)  =   0.99984
+                               Volume (L)  =   1.00016
+                        Viscosity (mPa s)  =   1.79115
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   3.397e-08
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.217e-09
+                         Temperature (°C)  =   0.01
+                  Electrical balance (eq)  =  -1.217e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -1.79
+                               Iterations  =  11
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             3.458e-08   3.457e-08    -7.461    -7.461    -0.000     -6.19
+   H+              3.337e-08   3.336e-08    -7.477    -7.477    -0.000      0.00
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.02
+H(0)          0.000e+00
+   H2              0.000e+00   0.000e+00   -43.303   -43.303     0.000     12.27
+O(0)          2.744e-15
+   O2              1.372e-15   1.372e-15   -14.863   -14.863     0.000     27.49
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(273 K,   1 atm)
+
+  H2(g)           -40.28    -43.30   -3.03  H2
+  H2O(g)           -2.21     -0.00    2.21  H2O
+  O2(g)           -12.20    -14.86   -2.66  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 2.
+
+Using solution 1.	
+Using temperature 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.000      Charge balance
+                                       pe  =  11.691      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 0
+                          Density (g/cm³)  =   0.99704
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89002
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   1.006e-07
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.217e-09
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.217e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.60
+                               Iterations  =   7
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.013e-07   1.012e-07    -6.995    -6.995    -0.000     -4.14
+   H+              1.000e-07   1.000e-07    -7.000    -7.000    -0.000      0.00
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+H(0)          0.000e+00
+   H2              0.000e+00   0.000e+00   -40.533   -40.533     0.000     14.99
+O(0)          1.010e-11
+   O2              5.049e-12   5.049e-12   -11.297   -11.297     0.000     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  H2(g)           -37.43    -40.53   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  O2(g)            -8.40    -11.30   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 3.
+
+Using solution 1.	
+Using temperature 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.508      Charge balance
+                                       pe  =   8.984      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  60°C)  = 0
+                          Density (g/cm³)  =   0.98319
+                               Volume (L)  =   1.01710
+                        Viscosity (mPa s)  =   0.46603
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   3.109e-07
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.217e-09
+                         Temperature (°C)  =  60.00
+                  Electrical balance (eq)  =  -1.217e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.20
+                               Iterations  =   8
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             3.115e-07   3.113e-07    -6.506    -6.507    -0.000     -4.00
+   H+              3.103e-07   3.101e-07    -6.508    -6.508    -0.000      0.00
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.32
+H(0)          1.071e-34
+   H2              5.356e-35   5.356e-35   -34.271   -34.271     0.000     16.86
+O(0)          4.959e-14
+   O2              2.479e-14   2.479e-14   -13.606   -13.606     0.000     32.38
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(333 K,   1 atm)
+
+  H2(g)           -31.14    -34.27   -3.13  H2
+  H2O(g)           -0.71     -0.00    0.71  H2O
+  O2(g)           -10.54    -13.61   -3.06  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 4.
+
+Using solution 1.	
+Using temperature 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.120      Charge balance
+                                       pe  =   6.942      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm, 100°C)  = 0
+                          Density (g/cm³)  =   0.95835
+                               Volume (L)  =   1.04346
+                        Viscosity (mPa s)  =   0.28158
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   7.610e-07
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.217e-09
+                         Temperature (°C)  = 100.00
+                  Electrical balance (eq)  =  -1.217e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.08
+                               Iterations  =   7
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             7.616e-07   7.607e-07    -6.118    -6.119    -0.001     -5.96
+   H+              7.604e-07   7.594e-07    -6.119    -6.120    -0.001      0.00
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.80
+H(0)          5.861e-30
+   H2              2.930e-30   2.930e-30   -29.533   -29.533     0.000     18.32
+O(0)          9.642e-15
+   O2              4.821e-15   4.821e-15   -14.317   -14.317     0.000     33.90
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(373 K,   1 atm)
+
+  H2(g)           -26.45    -29.53   -3.09  H2
+  H2O(g)           -0.00     -0.00    0.00  H2O
+  O2(g)           -11.20    -14.32   -3.11  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 5.
+
+Using solution 1.	
+Using temperature 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.813      Charge balance
+                                       pe  =   5.167      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm, 150°C)  = 1
+                          Density (g/cm³)  =   0.91701
+                               Volume (L)  =   1.09050
+                        Viscosity (mPa s)  =   0.18261
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   1.541e-06
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.217e-09
+                         Temperature (°C)  = 150.00
+                           Pressure (atm)  =  4.70
+                  Electrical balance (eq)  =  -1.217e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.04
+                               Iterations  =   6
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.542e-06   1.539e-06    -5.812    -5.813    -0.001    -12.11
+   H+              1.540e-06   1.537e-06    -5.812    -5.813    -0.001      0.00
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     19.65
+H(0)          6.445e-26
+   H2              3.222e-26   3.222e-26   -25.492   -25.492     0.000     20.31
+O(0)          2.744e-15
+   O2              1.372e-15   1.372e-15   -14.863   -14.863     0.000     35.91
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(423 K,   5 atm)
+
+  H2(g)           -22.54    -25.49   -2.95  H2
+  H2O(g)            0.66     -0.00   -0.66  H2O
+  O2(g)           -11.82    -14.86   -3.04  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 6.
+
+Using solution 1.	
+Using temperature 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.656      Charge balance
+                                       pe  =   4.693      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm, 200°C)  = 2
+                          Density (g/cm³)  =   0.86467
+                               Volume (L)  =   1.15651
+                        Viscosity (mPa s)  =   0.13459
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   2.216e-06
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.217e-09
+                         Temperature (°C)  = 200.00
+                           Pressure (atm)  = 15.38
+                  Electrical balance (eq)  =  -1.217e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.03
+                               Iterations  =   6
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.216e-06   2.210e-06    -5.654    -5.656    -0.001    -26.31
+   H+              2.215e-06   2.209e-06    -5.655    -5.656    -0.001      0.00
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     20.84
+H(0)          9.386e-25
+   H2              4.693e-25   4.693e-25   -24.329   -24.329     0.000     23.69
+O(0)          4.596e-13
+   O2              2.298e-13   2.298e-13   -12.639   -12.639     0.000     39.26
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(473 K,  15 atm)
+
+  H2(g)           -21.57    -24.33   -2.76  H2
+  H2O(g)            1.16     -0.00   -1.16  H2O
+  O2(g)            -9.76    -12.64   -2.87  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 7.
+
+Using solution 1.	
+Using temperature 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.615      Charge balance
+                                       pe  =   4.734      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm, 250°C)  = 2
+                          Density (g/cm³)  =   0.79899
+                               Volume (L)  =   1.25159
+                        Viscosity (mPa s)  =   0.10631
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   2.438e-06
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.216e-09
+                         Temperature (°C)  = 250.00
+                           Pressure (atm)  = 39.24
+                  Electrical balance (eq)  =  -1.216e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.02
+                               Iterations  =   6
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.439e-06   2.430e-06    -5.613    -5.614    -0.002    -62.21
+   H+              2.438e-06   2.429e-06    -5.613    -5.615    -0.002      0.00
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     22.55
+H(0)          7.713e-25
+   H2              3.856e-25   3.856e-25   -24.414   -24.414     0.000     31.46
+O(0)          9.984e-11
+   O2              4.992e-11   4.992e-11   -10.302   -10.302     0.000     46.90
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(523 K,  39 atm)
+
+  H2(g)           -21.89    -24.41   -2.52  H2
+  H2O(g)            1.53     -0.00   -1.53  H2O
+  O2(g)            -7.65    -10.30   -2.65  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 8.
+
+Using solution 1.	
+Using temperature 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   5.638      Charge balance
+                                       pe  =   4.710      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm, 300°C)  = 2
+                          Density (g/cm³)  =   0.71233
+                               Volume (L)  =   1.40384
+                        Viscosity (mPa s)  =   0.08589
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   2.311e-06
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.217e-09
+                         Temperature (°C)  = 300.00
+                           Pressure (atm)  = 83.82
+                  Electrical balance (eq)  =  -1.217e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.03
+                               Iterations  =   6
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.312e-06   2.302e-06    -5.636    -5.638    -0.002   -181.12
+   H+              2.311e-06   2.301e-06    -5.636    -5.638    -0.002      0.00
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     25.29
+H(0)          6.194e-25
+   H2              3.097e-25   3.097e-25   -24.509   -24.509     0.000     56.63
+O(0)          2.293e-10
+   O2              1.147e-10   1.147e-10    -9.941    -9.941     0.000     71.64
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(573 K,  84 atm)
+
+  H2(g)           -22.23    -24.51   -2.28  H2
+  H2O(g)            1.82     -0.00   -1.82  H2O
+  O2(g)            -7.52     -9.94   -2.42  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+

@@ -1,0 +1,221 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: sys_equi
+  Output file: sys_equi.out
+Database file: ../database/phreeqc.dat
+
+------------------
+Reading data base.
+------------------
+
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	RATES
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	DATABASE ../database/phreeqc.dat
+	SELECTED_OUTPUT 101
+	    file                 sys_equi_101.sel
+	USER_PUNCH 101
+	    headings Mu SC
+	    start
+	10 PUNCH STR_F$(MU, 20, 12)
+	20 PUNCH STR_F$(SC, 20, 10)
+	    end
+	SOLUTION
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.000    
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 0
+                          Density (g/cm³)  =   0.99704
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89002
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   1.007e-07
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.217e-09
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.217e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.60
+                               Iterations  =   0
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.013e-07   1.012e-07    -6.995    -6.995    -0.000     -4.14
+   H+              1.001e-07   1.000e-07    -7.000    -7.000    -0.000      0.00
+   H2O             5.551e+01   1.000e+00     1.744     0.000     0.000     18.07
+H(0)          1.416e-25
+   H2              7.079e-26   7.079e-26   -25.150   -25.150     0.000     14.99
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -42.063   -42.063     0.000     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  H2(g)           -22.05    -25.15   -3.10  H2
+  H2O(g)           -1.50      0.00    1.50  H2O
+  O2(g)           -39.17    -42.06   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+
+	USE solution 1
+	EQUILIBRIUM_PHASES
+		Calcite  0    10
+		Dolomite 0    10
+		CO2(g)   -2.0 10
+	USER_PRINT
+	10 t = SYS("equi", count, name$, type$, moles)
+	15 PRINT "Number of equilibrium phases: ", count
+	20 for i = 1 to count
+	30   PRINT PAD(name$(i),20), moles(i)
+	40 next i
+	END
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+Using solution 1.	
+Using pure phase assemblage 1.	
+
+----------------------------------User print-----------------------------------
+
+Number of equilibrium phases:             3 
+Calcite                9.9996e+00 
+Dolomite               9.9992e+00 
+CO2(g)                 9.9977e+00 
+
+-------------------------------Phase assemblage--------------------------------
+
+                                                      Moles in assemblage
+Phase               SI  log IAP  log K(T, P)   Initial       Final       Delta
+
+CO2(g)           -2.00    -3.47     -1.47    1.000e+01   9.998e+00  -2.324e-03
+Calcite           0.00    -8.45     -8.45    1.000e+01   1.000e+01  -4.004e-04
+Dolomite          0.00   -17.08    -17.08    1.000e+01   9.999e+00  -7.988e-04
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	C                 4.322e-03   4.322e-03
+	Ca                1.199e-03   1.199e-03
+	Mg                7.989e-04   7.988e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.381      Charge balance
+                                       pe  =  -1.847      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 363
+                          Density (g/cm³)  =   0.99730
+                               Volume (L)  =   1.00300
+                        Viscosity (mPa s)  =   0.89245
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   5.923e-03
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   3.996e-03
+                       Total CO2 (mol/kg)  =   4.322e-03
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.217e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  15
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.551686e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.646e-07   2.435e-07    -6.577    -6.613    -0.036     -4.06
+   H+              4.473e-08   4.156e-08    -7.349    -7.381    -0.032      0.00
+   H2O             5.551e+01   9.999e-01     1.744    -0.000     0.000     18.07
+C(-4)         4.473e-24
+   CH4             4.473e-24   4.480e-24   -23.349   -23.349     0.001     35.46
+C(4)          4.322e-03
+   HCO3-           3.942e-03   3.641e-03    -2.404    -2.439    -0.034     24.65
+   CO2             3.400e-04   3.403e-04    -3.469    -3.468     0.000     34.79
+   MgHCO3+         2.602e-05   2.397e-05    -4.585    -4.620    -0.036      5.51
+   CaCO3           5.981e-06   5.989e-06    -5.223    -5.223     0.001    -14.60
+   CO3-2           5.648e-06   4.109e-06    -5.248    -5.386    -0.138     -4.46
+   MgCO3           2.203e-06   2.206e-06    -5.657    -5.656     0.001    -17.09
+   (CO2)2          1.881e-09   1.882e-09    -8.726    -8.725     0.000     68.75
+   CaHCO3+         2.996e-10   2.770e-10    -9.523    -9.558    -0.034      9.70
+Ca            1.199e-03
+   Ca+2            1.193e-03   8.676e-04    -2.923    -3.062    -0.138    -18.00
+   CaCO3           5.981e-06   5.989e-06    -5.223    -5.223     0.001    -14.60
+   CaOH+           3.760e-09   3.464e-09    -8.425    -8.460    -0.036     (0)  
+   CaHCO3+         2.996e-10   2.770e-10    -9.523    -9.558    -0.034      9.70
+H(0)          1.210e-14
+   H2              6.048e-15   6.057e-15   -14.218   -14.218     0.001     14.99
+Mg            7.989e-04
+   Mg+2            7.706e-04   5.625e-04    -3.113    -3.250    -0.137    -21.68
+   MgHCO3+         2.602e-05   2.397e-05    -4.585    -4.620    -0.036      5.51
+   MgCO3           2.203e-06   2.206e-06    -5.657    -5.656     0.001    -17.09
+   MgOH+           5.311e-08   4.914e-08    -7.275    -7.309    -0.034     (0)  
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -63.928   -63.927     0.001     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Aragonite        -0.11     -8.45   -8.34  CaCO3
+  Calcite           0.00     -8.45   -8.45  CaCO3
+  CH4(g)          -20.55    -23.35   -2.80  CH4
+  CO2(g)           -2.00     -3.47   -1.47  CO2	 Pressure   0.0 atm, phi 1.000
+  Dolomite          0.00    -17.08  -17.08  CaMg(CO3)2
+  H2(g)           -11.12    -14.22   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  O2(g)           -61.03    -63.93   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 3.
+------------------------------------
+

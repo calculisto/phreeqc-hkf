@@ -1,0 +1,357 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: ex12
+  Output file: ex12.out
+Database file: ../database/phreeqc.dat
+
+------------------
+Reading data base.
+------------------
+
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	RATES
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	DATABASE ../database/phreeqc.dat
+	SELECTED_OUTPUT 101
+	    file                 ex12_101.sel
+	USER_PUNCH 101
+	    headings Mu SC
+	    start
+	10 PUNCH STR_F$(MU, 20, 12)
+	20 PUNCH STR_F$(SC, 20, 10)
+	    end
+	knobs
+		logfile
+	TITLE 
+	Example 12.--Inverse modeling of Black Sea water evaporation
+	SOLUTION 1  Black Sea water
+	        units   mg/L
+	        density 1.014
+	        pH      8.0     # estimated
+	        Ca      233
+	        Mg      679
+	        Na      5820
+	        K       193
+	        S(6)    1460
+	        Cl      10340
+	        Br      35
+	SOLUTION 2  Composition during halite precipitation
+	        units   mg/L
+	        density 1.271
+	        pH      8.0     # estimated
+	        Ca      0.0 
+	        Mg      50500
+	        Na      55200
+	        K       15800
+	        S(6)    76200
+	        Cl      187900
+	        Br      2670
+	END
+-----
+TITLE
+-----
+
+Example 12.--Inverse modeling of Black Sea water evaporation
+
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	Black Sea water
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Br                4.401e-04   4.401e-04
+	Ca                5.841e-03   5.841e-03
+	Cl                2.930e-01   2.930e-01
+	K                 4.959e-03   4.959e-03
+	Mg                2.806e-02   2.806e-02
+	Na                2.544e-01   2.544e-01
+	S(6)              1.527e-02   1.527e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   8.000    
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 29835
+                          Density (g/cm³)  =   1.01088
+                               Volume (L)  =   1.00788
+                        Viscosity (mPa s)  =   0.92479
+                        Activity of water  =   0.990
+                 Ionic strength (mol/kgw)  =   3.526e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   5.268e-06
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   3.097e-03
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.49
+                               Iterations  =   5
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.556731e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.516e-06   1.002e-06    -5.819    -5.999    -0.180     -3.19
+   H+              1.288e-08   1.000e-08    -7.890    -8.000    -0.110      0.00
+   H2O             5.551e+01   9.899e-01     1.744    -0.004     0.000     18.07
+Br            4.401e-04
+   Br-             4.401e-04   2.940e-04    -3.356    -3.532    -0.175     25.05
+Ca            5.841e-03
+   Ca+2            5.472e-03   1.524e-03    -2.262    -2.817    -0.555    -16.99
+   CaSO4           3.688e-04   3.824e-04    -3.433    -3.417     0.016      7.22
+   CaOH+           3.425e-08   2.504e-08    -7.465    -7.601    -0.136     (0)  
+   CaHSO4+         4.384e-11   3.204e-11   -10.358   -10.494    -0.136     (0)  
+Cl            2.930e-01
+   Cl-             2.930e-01   1.975e-01    -0.533    -0.704    -0.171     18.59
+   HCl             4.816e-10   6.804e-10    -9.317    -9.167     0.150     20.36
+H(0)          1.300e-27
+   H2              6.501e-28   7.079e-28   -27.187   -27.150     0.037     14.99
+K             4.959e-03
+   K+              4.853e-03   3.245e-03    -2.314    -2.489    -0.175      9.46
+   KSO4-           1.069e-04   8.881e-05    -3.971    -4.052    -0.081     31.30
+Mg            2.806e-02
+   Mg+2            2.493e-02   7.636e-03    -1.603    -2.117    -0.514    -20.71
+   MgSO4           3.057e-03   3.596e-03    -2.515    -2.444     0.071     -0.40
+   Mg(SO4)2-2      6.668e-05   2.130e-05    -4.176    -4.672    -0.496     46.73
+   MgOH+           3.733e-06   2.745e-06    -5.428    -5.562    -0.134     (0)  
+Na            2.544e-01
+   Na+             2.504e-01   1.815e-01    -0.601    -0.741    -0.140     -0.76
+   NaSO4-          3.978e-03   2.868e-03    -2.400    -2.542    -0.142     20.16
+   Na2SO4          2.362e-07   2.538e-07    -6.627    -6.596     0.031     47.96
+O(0)          1.565e-38
+   O2              7.823e-39   8.484e-39   -38.107   -38.071     0.035     30.40
+S(6)          1.527e-02
+   SO4-2           7.626e-03   1.799e-03    -2.118    -2.745    -0.627     16.07
+   NaSO4-          3.978e-03   2.868e-03    -2.400    -2.542    -0.142     20.16
+   MgSO4           3.057e-03   3.596e-03    -2.515    -2.444     0.071     -0.40
+   CaSO4           3.688e-04   3.824e-04    -3.433    -3.417     0.016      7.22
+   KSO4-           1.069e-04   8.881e-05    -3.971    -4.052    -0.081     31.30
+   Mg(SO4)2-2      6.668e-05   2.130e-05    -4.176    -4.672    -0.496     46.73
+   Na2SO4          2.362e-07   2.538e-07    -6.627    -6.596     0.031     47.96
+   HSO4-           2.392e-09   1.749e-09    -8.621    -8.757    -0.136     40.78
+   CaHSO4+         4.384e-11   3.204e-11   -10.358   -10.494    -0.136     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Anhydrite        -1.25     -5.56   -4.31  CaSO4
+  Arcanite         -5.84     -7.72   -1.88  K2SO4
+  Epsomite         -3.15     -4.89   -1.74  MgSO4:7H2O
+  Gypsum           -1.02     -5.57   -4.55  CaSO4:2H2O
+  H2(g)           -24.05    -27.15   -3.10  H2
+  H2O(g)           -1.51     -0.00    1.50  H2O
+  Halite           -3.02     -1.45    1.57  NaCl
+  Hexahydrite      -3.32     -4.89   -1.57  MgSO4:6H2O
+  Kieserite        -3.71     -4.87   -1.16  MgSO4:H2O
+  Mirabilite       -3.57     -4.27   -0.71  Na2SO4:10H2O
+  O2(g)           -35.18    -38.07   -2.89  O2
+  Sylvite          -4.09     -3.19    0.90  KCl
+  Thenardite       -4.88     -4.23    0.65  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 2.	Composition during halite precipitation
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Br                3.785e-02   3.785e-02
+	Cl                6.004e+00   6.004e+00
+	K                 4.578e-01   4.578e-01
+	Mg                2.353e+00   2.353e+00
+	Na                2.720e+00   2.720e+00
+	S(6)              8.986e-01   8.986e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   8.000    
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 111863
+                          Density (g/cm³)  =   1.27490
+                               Volume (L)  =   1.12947
+                        Viscosity (mPa s)  =   5.87654
+                        Activity of water  =   0.802
+                 Ionic strength (mol/kgw)  =   9.110e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   6.480e-03
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   3.842e-02
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.28
+                               Iterations  =  13 (18 overall)
+                                  Total H  = 1.110189e+02
+                                  Total O  = 5.910710e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.794e-06   8.116e-07    -5.746    -6.091    -0.344      8.64
+   H+              1.429e-08   1.000e-08    -7.845    -8.000    -0.155      0.00
+   H2O             5.551e+01   8.019e-01     1.744    -0.096     0.000     18.07
+Br            3.785e-02
+   Br-             3.785e-02   3.988e-02    -1.422    -1.399     0.023     26.43
+Cl            6.004e+00
+   Cl-             6.004e+00   3.968e+00     0.778     0.599    -0.180     20.50
+   HCl             1.813e-12   1.367e-08   -11.742    -7.864     3.877     20.36
+H(0)          1.565e-28
+   H2              7.824e-29   7.079e-28   -28.107   -27.150     0.957     14.99
+K             4.578e-01
+   K+              4.573e-01   2.834e-01    -0.340    -0.548    -0.208     13.47
+   KSO4-           4.644e-04   1.431e-02    -3.333    -1.844     1.489     63.81
+Mg            2.353e+00
+   Mg+2            1.874e+00   1.382e+01     0.273     1.141     0.868    -16.44
+   Mg(SO4)2-2      2.920e-01   1.312e-01    -0.535    -0.882    -0.347     57.79
+   MgSO4           1.809e-01   1.201e+01    -0.743     1.079     1.822     -0.40
+   MgOH+           6.478e-03   4.024e-03    -2.189    -2.395    -0.207     (0)  
+Na            2.720e+00
+   Na+             2.670e+00   7.385e+00     0.426     0.868     0.442      1.87
+   NaSO4-          5.020e-02   2.153e-01    -1.299    -0.667     0.632     38.15
+   Na2SO4          1.211e-04   7.752e-04    -3.917    -3.111     0.806     47.96
+O(0)          1.367e-39
+   O2              6.833e-40   5.567e-39   -39.165   -38.254     0.911     30.40
+S(6)          8.986e-01
+   Mg(SO4)2-2      2.920e-01   1.312e-01    -0.535    -0.882    -0.347     57.79
+   MgSO4           1.809e-01   1.201e+01    -0.743     1.079     1.822     -0.40
+   SO4-2           8.297e-02   3.318e-03    -1.081    -2.479    -1.398     40.18
+   NaSO4-          5.020e-02   2.153e-01    -1.299    -0.667     0.632     38.15
+   KSO4-           4.644e-04   1.431e-02    -3.333    -1.844     1.489     63.81
+   Na2SO4          1.211e-04   7.752e-04    -3.917    -3.111     0.806     47.96
+   HSO4-           3.146e-10   3.226e-09    -9.502    -8.491     1.011     42.31
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.69     -3.57   -1.88  K2SO4
+  Epsomite         -0.27     -2.01   -1.74  MgSO4:7H2O
+  H2(g)           -24.05    -27.15   -3.10  H2
+  H2O(g)           -1.60     -0.10    1.50  H2O
+  Halite           -0.10      1.47    1.57  NaCl
+  Hexahydrite      -0.35     -1.91   -1.57  MgSO4:6H2O
+  Kieserite        -0.27     -1.43   -1.16  MgSO4:H2O
+  Mirabilite       -1.00     -1.70   -0.71  Na2SO4:10H2O
+  O2(g)           -35.36    -38.25   -2.89  O2
+  Sylvite          -0.85      0.05    0.90  KCl
+  Thenardite       -1.39     -0.74    0.65  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+
+	SELECTED_OUTPUT 101
+			active false        
+	INVERSE_MODELING
+	        solutions 1 2
+	        uncertainties .025
+	        phases
+	                H2O     pre
+	                gypsum  pre
+	                halite  pre
+	        balances 
+	                Alkalinity 1.0
+	                Br
+	                K
+	                Mg
+	PHASES
+	H2O
+	        H2O = H2O
+	        log_k   0.0
+	Halite
+	        NaCl = Na+ + Cl- 
+	        log_k   1.582
+	END
+---------------------------------------------
+Beginning of inverse modeling 1 calculations.
+---------------------------------------------
+
+Using Cl1 standard precision optimization routine.
+
+Solution 1: Black Sea water
+
+                         Input          Delta    Input+Delta
+     Alkalinity      5.268e-06  +   0.000e+00  =   5.268e-06
+             Br      4.401e-04  +   0.000e+00  =   4.401e-04
+             Ca      5.841e-03  +  -1.272e-04  =   5.714e-03
+             Cl      2.930e-01  +   7.791e-04  =   2.938e-01
+           H(0)      0.000e+00  +   0.000e+00  =   0.000e+00
+              K      4.959e-03  +   1.034e-04  =   5.063e-03
+             Mg      2.806e-02  +  -7.016e-04  =   2.736e-02
+             Na      2.544e-01  +   0.000e+00  =   2.544e-01
+           O(0)      0.000e+00  +   0.000e+00  =   0.000e+00
+          S(-2)      0.000e+00  +   0.000e+00  =   0.000e+00
+           S(6)      1.527e-02  +   3.818e-04  =   1.565e-02
+
+Solution 2: Composition during halite precipitation
+
+                         Input          Delta    Input+Delta
+     Alkalinity      6.480e-03  +  -6.016e-03  =   4.644e-04
+             Br      3.785e-02  +   9.440e-04  =   3.880e-02
+             Ca      0.000e+00  +   0.000e+00  =   0.000e+00
+             Cl      6.004e+00  +   1.501e-01  =   6.154e+00
+           H(0)      0.000e+00  +   0.000e+00  =   0.000e+00
+              K      4.578e-01  +  -1.144e-02  =   4.463e-01
+             Mg      2.353e+00  +   5.883e-02  =   2.412e+00
+             Na      2.720e+00  +  -4.453e-02  =   2.676e+00
+           O(0)      0.000e+00  +   0.000e+00  =   0.000e+00
+          S(-2)      0.000e+00  +   0.000e+00  =   0.000e+00
+           S(6)      8.986e-01  +  -2.247e-02  =   8.761e-01
+
+Solution fractions:                   Minimum        Maximum
+   Solution   1      8.815e+01      0.000e+00      0.000e+00
+   Solution   2      1.000e+00      0.000e+00      0.000e+00
+
+Phase mole transfers:                 Minimum        Maximum   Formula             (Approximate SI in solution 1, 2 at 298 K,   1 atm)
+            H2O     -4.837e+03      0.000e+00      0.000e+00   H2O                        ( -0.00, -0.10)
+         Gypsum     -5.037e-01      0.000e+00      0.000e+00   CaSO4:2H2O                 ( -1.02,      )
+         Halite     -1.975e+01      0.000e+00      0.000e+00   NaCl                       ( -3.03, -0.12)
+
+Redox mole transfers:    
+
+Sum of residuals (epsilons in documentation):         3.426e+02
+Sum of delta/uncertainty limit:                       1.039e+01
+Maximum fractional error in element concentration:    9.283e-01
+
+Model contains minimum number of phases.
+===============================================================================
+
+
+Summary of inverse modeling:
+
+	Number of models found: 1
+	Number of minimal models found: 1
+	Number of infeasible sets of phases saved: 4
+	Number of calls to cl1: 8
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 3.
+------------------------------------
+

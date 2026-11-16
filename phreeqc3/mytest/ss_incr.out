@@ -1,0 +1,822 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: ss_incr
+  Output file: ss_incr.out
+Database file: ../database/phreeqc.dat
+
+------------------
+Reading data base.
+------------------
+
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	RATES
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	database ../database/phreeqc.dat
+	SELECTED_OUTPUT 101
+	    file                 ss_incr_101.sel
+	USER_PUNCH 101
+	    headings Mu SC
+	    start
+	10 PUNCH STR_e$(MU, 10, 5)
+	20 PUNCH STR_e$(SC, 10, 5) #: put(iterations + get(10201), 10201) : if (get(10200) = 1) then punch str_f$(get(10201), 10, 0)
+	    end
+	PHASES
+	AFm_1
+	 Ca2Al(SO4)0.5        (OH)6:3H2O = 2 Ca+2 + Al(OH)4- + 0.5 SO4-2 +            2 OH- + 3 H2O
+	 log_k -14.77
+	NO3_OH_AFm_1
+	 Ca2Al(NO3)0.5 (OH)0.5(OH)6:3H2O = 2 Ca+2 + Al(OH)4- + 0.5 NO3- + 0.5 OH- + 2 OH- + 3 H2O
+	 log_k  -14.0
+	SOLUTION 1
+	pH 7 charge
+	REACTION 1
+	AFm_1 12.000001e-3
+	SAVE solution 1
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Pure water     
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.997      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 0
+                          Density (g/cm³)  =   0.99704
+                               Volume (L)  =   1.00297
+                        Viscosity (mPa s)  =   0.89002
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   1.006e-07
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   3.040e-17
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -3.040e-17
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   2
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.006e-07   1.006e-07    -6.997    -6.997    -0.000     -4.14
+   H+              1.006e-07   1.006e-07    -6.997    -6.997    -0.000      0.00
+   H2O             5.551e+01   1.000e+00     1.744    -0.000     0.000     18.07
+H(0)          1.433e-25
+   H2              7.166e-26   7.166e-26   -25.145   -25.145     0.000     14.99
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -42.073   -42.073     0.000     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  H2(g)           -22.05    -25.14   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  O2(g)           -39.18    -42.07   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+Using solution 1.	
+Using reaction 1.	
+
+Reaction 1.	
+
+	  1.000e+00 moles of the following reaction have been added:
+
+	                 Relative
+	Reactant            moles
+
+	AFm_1                0.01200
+
+	                 Relative
+	Element             moles
+	Al                   0.01200
+	Ca                   0.02400
+	H                    0.14400
+	O                    0.13200
+	S                    0.00600
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Al                1.199e-02   1.200e-02
+	Ca                2.398e-02   2.400e-02
+	S                 5.996e-03   6.000e-03
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =  12.220      Charge balance
+                                       pe  =  -6.271      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 6024
+                          Density (g/cm³)  =   1.00046
+                               Volume (L)  =   1.00327
+                        Viscosity (mPa s)  =   0.90348
+                        Activity of water  =   0.999
+                 Ionic strength (mol/kgw)  =   6.418e-02
+                       Mass of water (kg)  =   1.001e+00
+                 Total alkalinity (eq/kg)  =   7.195e-02
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   1.054e-10
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =  17
+                                  Total H  = 1.111564e+02
+                                  Total O  = 5.563822e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.111e-02   1.676e-02    -1.676    -1.776    -0.100     -3.83
+   H+              7.150e-13   6.032e-13   -12.146   -12.220    -0.074      0.00
+   H2O             5.551e+01   9.990e-01     1.744    -0.000     0.000     18.07
+Al            1.199e-02
+   Al(OH)4-        1.199e-02   9.658e-03    -1.921    -2.015    -0.094     (0)  
+   Al(OH)3         3.049e-09   3.094e-09    -8.516    -8.509     0.006     (0)  
+   Al(OH)2+        1.557e-14   1.268e-14   -13.808   -13.897    -0.089     (0)  
+   AlOH+2          2.220e-21   9.768e-22   -20.654   -21.010    -0.357    -27.21
+   AlSO4+          3.992e-28   3.215e-28   -27.399   -27.493    -0.094     (0)  
+   Al+3            2.745e-28   5.938e-29   -27.562   -28.226    -0.665    -41.28
+   Al(SO4)2-       2.162e-29   1.741e-29   -28.665   -28.759    -0.094     (0)  
+   AlHSO4+2        0.000e+00   0.000e+00   -40.391   -40.765    -0.373     (0)  
+Ca            2.398e-02
+   Ca+2            1.910e-02   8.447e-03    -1.719    -2.073    -0.354    -17.56
+   CaOH+           2.878e-03   2.322e-03    -2.541    -2.634    -0.093     (0)  
+   CaSO4           2.004e-03   2.018e-03    -2.698    -2.695     0.003      7.22
+   CaHSO4+         1.264e-14   1.020e-14   -13.898   -13.991    -0.093     (0)  
+H(0)          1.763e-15
+   H2              8.816e-16   8.954e-16   -15.055   -15.048     0.007     14.99
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -62.274   -62.268     0.006     30.40
+S(-2)         2.043e-29
+   HS-             1.493e-29   1.186e-29   -28.826   -28.926    -0.100     20.81
+   S-2             5.502e-30   2.374e-30   -29.260   -29.624    -0.365     (0)  
+   H2S             6.161e-35   6.253e-35   -34.210   -34.204     0.006     36.27
+   (H2S)2          0.000e+00   0.000e+00   -69.692   -69.686     0.006     30.09
+S(6)          5.996e-03
+   SO4-2           3.992e-03   1.712e-03    -2.399    -2.766    -0.368     15.00
+   CaSO4           2.004e-03   2.018e-03    -2.698    -2.695     0.003      7.22
+   HSO4-           1.245e-13   1.004e-13   -12.905   -12.998    -0.093     40.48
+   CaHSO4+         1.264e-14   1.020e-14   -13.898   -13.991    -0.093     (0)  
+   AlSO4+          3.992e-28   3.215e-28   -27.399   -27.493    -0.094     (0)  
+   Al(SO4)2-       2.162e-29   1.741e-29   -28.665   -28.759    -0.094     (0)  
+   AlHSO4+2        0.000e+00   0.000e+00   -40.391   -40.765    -0.373     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  AFm_1             3.67    -11.10  -14.77  Ca2Al(SO4)0.5(OH)6:3H2O
+  Al(OH)3(a)       -2.37      8.43   10.80  Al(OH)3
+  Anhydrite        -0.53     -4.84   -4.31  CaSO4
+  Gibbsite          0.32      8.43    8.11  Al(OH)3
+  Gypsum           -0.29     -4.84   -4.55  CaSO4:2H2O
+  H2(g)           -11.95    -15.05   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)          -33.21    -41.15   -7.94  H2S
+  O2(g)           -59.38    -62.27   -2.89  O2
+  Sulfur          -27.19    -22.31    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+
+	USE solution 1
+	knobs
+	step_size 10
+	pe_step_size 2
+	SOLID_SOLUTIONS 1
+	nn
+	 component NO3_OH_AFm_1 0
+	   component AFm_1 0
+	REACTION 
+	SO4 -0.5 NO3 1
+	 0e-5 12e-3
+	INCREMENTAL_REACTIONS true
+	USER_GRAPH 
+	-headings x Ca Al NO3
+	10 graph_x sys("N") / 12e-3
+	20 graph_y tot("Ca"), tot("Al"), tot("N")
+	SAVE solid_solutions 1
+	END
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+WARNING: Element N is contained in solid solution NO3_OH_AFm_1 (which has 0.0 mass),
+but is not in solution or other phases.
+Using solution 1.	Solution after simulation 1.
+Using solid solution assemblage 1.	
+Using reaction 1.	
+
+Reaction 1.	
+
+	  0.000e+00 moles of the following reaction have been added:
+
+	                 Relative
+	Reactant            moles
+
+	NO3                  1.00000
+	SO4                 -0.50000
+
+	                 Relative
+	Element             moles
+	N                    1.00000
+	O                    1.00000
+	S                   -0.50000
+
+--------------------------------Solid solutions--------------------------------
+
+
+Solid solution                Component        Moles  Delta moles   Mole fract
+
+nn                                          1.02e-02
+                           NO3_OH_AFm_1     1.00e-27     0.00e+00     9.81e-26
+                                  AFm_1     1.02e-02     1.02e-02     1.00e+00
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Al                1.803e-03   1.803e-03
+	Ca                3.606e-03   3.607e-03
+	S                 9.015e-04   9.016e-04
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =  11.489      Charge balance
+                                       pe  =   6.244      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 1107
+                          Density (g/cm³)  =   0.99757
+                               Volume (L)  =   1.00300
+                        Viscosity (mPa s)  =   0.89301
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   1.086e-02
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.082e-02
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   1.134e-10
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =  36
+                                  Total H  = 1.110341e+02
+                                  Total O  = 5.552605e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             3.481e-03   3.120e-03    -2.458    -2.506    -0.047     -4.03
+   H+              3.561e-12   3.243e-12   -11.448   -11.489    -0.041      0.00
+   H2O             5.551e+01   9.998e-01     1.744    -0.000     0.000     18.07
+Al            1.803e-03
+   Al(OH)4-        1.803e-03   1.622e-03    -2.744    -2.790    -0.046     (0)  
+   Al(OH)3         2.784e-09   2.791e-09    -8.555    -8.554     0.001     (0)  
+   Al(OH)2+        6.813e-14   6.144e-14   -13.167   -13.212    -0.045     (0)  
+   AlOH+2          3.844e-20   2.543e-20   -19.415   -19.595    -0.179    -27.54
+   Al+3            1.927e-26   8.303e-27   -25.715   -26.081    -0.366    -41.85
+   AlSO4+          1.440e-26   1.296e-26   -25.841   -25.888    -0.046     (0)  
+   Al(SO4)2-       2.248e-28   2.021e-28   -27.648   -27.694    -0.046     (0)  
+   AlHSO4+2        5.716e-39   3.725e-39   -38.243   -38.429    -0.186     (0)  
+Ca            3.606e-03
+   Ca+2            3.330e-03   2.201e-03    -2.478    -2.657    -0.180    -17.92
+   CaSO4           1.513e-04   1.515e-04    -3.820    -3.820     0.000      7.22
+   CaOH+           1.253e-04   1.126e-04    -3.902    -3.948    -0.046     (0)  
+   CaHSO4+         4.582e-15   4.117e-15   -14.339   -14.385    -0.046     (0)  
+H(0)          4.832e-39
+   H2              2.416e-39   2.423e-39   -38.617   -38.616     0.001     14.99
+O(0)          1.475e-15
+   O2              7.374e-16   7.392e-16   -15.132   -15.131     0.001     30.40
+S(-2)         0.000e+00
+   HS-             0.000e+00   0.000e+00  -122.961  -123.008    -0.047     20.67
+   S-2             0.000e+00   0.000e+00  -124.256  -124.437    -0.182     (0)  
+   H2S             0.000e+00   0.000e+00  -127.557  -127.556     0.001     36.27
+   (H2S)2          0.000e+00   0.000e+00  -256.391  -256.390     0.001     30.09
+S(6)          9.015e-04
+   SO4-2           7.502e-04   4.934e-04    -3.125    -3.307    -0.182     14.69
+   CaSO4           1.513e-04   1.515e-04    -3.820    -3.820     0.000      7.22
+   HSO4-           1.731e-13   1.556e-13   -12.762   -12.808    -0.046     40.34
+   CaHSO4+         4.582e-15   4.117e-15   -14.339   -14.385    -0.046     (0)  
+   AlSO4+          1.440e-26   1.296e-26   -25.841   -25.888    -0.046     (0)  
+   Al(SO4)2-       2.248e-28   2.021e-28   -27.648   -27.694    -0.046     (0)  
+   AlHSO4+2        5.716e-39   3.725e-39   -38.243   -38.429    -0.186     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  AFm_1            -0.00    -14.77  -14.77  Ca2Al(SO4)0.5(OH)6:3H2O
+  Al(OH)3(a)       -2.41      8.39   10.80  Al(OH)3
+  Anhydrite        -1.65     -5.96   -4.31  CaSO4
+  Gibbsite          0.28      8.39    8.11  Al(OH)3
+  Gypsum           -1.42     -5.96   -4.55  CaSO4:2H2O
+  H2(g)           -35.52    -38.62   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -126.56   -134.50   -7.94  H2S
+  O2(g)           -12.24    -15.13   -2.89  O2
+  Sulfur          -96.97    -92.09    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Reaction step 2.
+
+Using solution 1.	Solution after simulation 1.
+Using solid solution assemblage 1.	
+Using reaction 1.	
+
+Reaction 1.	
+
+	  1.200e-02 moles of the following reaction have been added:
+
+	                 Relative
+	Reactant            moles
+
+	NO3                  1.00000
+	SO4                 -0.50000
+
+	                 Relative
+	Element             moles
+	N                    1.00000
+	O                    1.00000
+	S                   -0.50000
+
+--------------------------------Solid solutions--------------------------------
+
+
+Solid solution                Component        Moles  Delta moles   Mole fract
+
+nn                                          7.37e-03
+                           NO3_OH_AFm_1     7.37e-03     7.37e-03     1.00e+00
+                                  AFm_1     9.60e-10    -1.02e-02     1.30e-07
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Al                4.625e-03   4.626e-03
+	Ca                9.250e-03   9.252e-03
+	N                 8.311e-03   8.313e-03
+	S                 3.798e-20   3.799e-20
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =  11.637      Charge balance
+                                       pe  =   7.361      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 2473
+                          Density (g/cm³)  =   0.99839
+                               Volume (L)  =   1.00329
+                        Viscosity (mPa s)  =   0.89441
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   2.693e-02
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.406e-02
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   1.133e-10
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =  55
+                                  Total H  = 1.110643e+02
+                                  Total O  = 5.556910e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             5.155e-03   4.384e-03    -2.288    -2.358    -0.070     -3.95
+   H+              2.628e-12   2.308e-12   -11.580   -11.637    -0.056      0.00
+   H2O             5.551e+01   9.995e-01     1.744    -0.000     0.000     18.07
+Al            4.625e-03
+   Al(OH)4-        4.625e-03   3.961e-03    -2.335    -2.402    -0.067     (0)  
+   Al(OH)3         4.822e-09   4.852e-09    -8.317    -8.314     0.003     (0)  
+   Al(OH)2+        8.828e-14   7.603e-14   -13.054   -13.119    -0.065     (0)  
+   AlOH+2          4.070e-20   2.240e-20   -19.390   -19.650    -0.259    -27.39
+   Al+3            1.674e-26   5.207e-27   -25.776   -26.283    -0.507    -41.59
+   AlSO4+          0.000e+00   0.000e+00   -42.537   -42.605    -0.067     (0)  
+   AlHSO4+2        0.000e+00   0.000e+00   -55.023   -55.294    -0.271     (0)  
+   Al(SO4)2-       0.000e+00   0.000e+00   -60.859   -60.926    -0.067     (0)  
+Ca            9.250e-03
+   Ca+2            8.841e-03   4.867e-03    -2.053    -2.313    -0.259    -17.76
+   CaOH+           4.089e-04   3.498e-04    -3.388    -3.456    -0.068     (0)  
+   CaSO4           1.021e-20   1.024e-20   -19.991   -19.990     0.001      7.22
+   CaHSO4+         2.316e-31   1.981e-31   -30.635   -30.703    -0.068     (0)  
+H(0)          0.000e+00
+   H2              0.000e+00   0.000e+00   -41.149   -41.146     0.003     14.99
+N(-3)         0.000e+00
+   NH3             0.000e+00   0.000e+00   -55.942   -55.940     0.003     24.42
+   NH4+            0.000e+00   0.000e+00   -58.259   -58.332    -0.074     18.02
+   NH4SO4-         0.000e+00   0.000e+00   -76.738   -76.801    -0.063     34.38
+N(0)          6.627e-11
+   N2              3.313e-11   3.334e-11   -10.480   -10.477     0.003     29.29
+N(3)          3.118e-12
+   NO2-            3.118e-12   2.641e-12   -11.506   -11.578    -0.072     25.09
+N(5)          8.311e-03
+   NO3-            8.311e-03   7.041e-03    -2.080    -2.152    -0.072     29.62
+O(0)          1.688e-10
+   O2              8.439e-11   8.492e-11   -10.074   -10.071     0.003     30.40
+S(-2)         0.000e+00
+   HS-             0.000e+00   0.000e+00  -149.721  -149.791    -0.070     20.73
+   S-2             0.000e+00   0.000e+00  -150.809  -151.072    -0.264     (0)  
+   H2S             0.000e+00   0.000e+00  -154.489  -154.486     0.003     36.27
+   (H2S)2          0.000e+00   0.000e+00  -310.254  -310.251     0.003     30.09
+S(6)          3.798e-20
+   SO4-2           2.776e-20   1.509e-20   -19.557   -19.821    -0.265     14.81
+   CaSO4           1.021e-20   1.024e-20   -19.991   -19.990     0.001      7.22
+   HSO4-           3.957e-30   3.386e-30   -29.403   -29.470    -0.068     40.40
+   CaHSO4+         2.316e-31   1.981e-31   -30.635   -30.703    -0.068     (0)  
+   AlSO4+          0.000e+00   0.000e+00   -42.537   -42.605    -0.067     (0)  
+   AlHSO4+2        0.000e+00   0.000e+00   -55.023   -55.294    -0.271     (0)  
+   Al(SO4)2-       0.000e+00   0.000e+00   -60.859   -60.926    -0.067     (0)  
+   NH4SO4-         0.000e+00   0.000e+00   -76.738   -76.801    -0.063     34.38
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  AFm_1            -6.89    -21.66  -14.77  Ca2Al(SO4)0.5(OH)6:3H2O
+  Al(OH)3(a)       -2.17      8.63   10.80  Al(OH)3
+  Anhydrite       -17.82    -22.13   -4.31  CaSO4
+  Gibbsite          0.52      8.63    8.11  Al(OH)3
+  Gypsum          -17.59    -22.13   -4.55  CaSO4:2H2O
+  H2(g)           -38.05    -41.15   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -153.49   -161.43   -7.94  H2S
+  N2(g)            -7.30    -10.48   -3.18  N2
+  NH3(g)          -57.74    -55.94    1.80  NH3
+  NO3_OH_AFm_1     -0.00    -14.00  -14.00  Ca2Al(NO3)0.5(OH)0.5(OH)6:3H2O
+  O2(g)            -7.18    -10.07   -2.89  O2
+  Sulfur         -121.37   -116.49    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 3.
+------------------------------------
+
+	USE solid_solutions 1
+	SOLUTION 2
+	Cl 25
+	 pH 2 charge
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 2.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                2.500e-02   2.500e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   1.660      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 10099
+                          Density (g/cm³)  =   0.99750
+                               Volume (L)  =   1.00342
+                        Viscosity (mPa s)  =   0.89144
+                        Activity of water  =   0.999
+                 Ionic strength (mol/kgw)  =   2.484e-02
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -2.500e-02
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   1.241e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   5
+                                  Total H  = 1.110374e+02
+                                  Total O  = 5.550622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              2.484e-02   2.190e-02    -1.605    -1.660    -0.055      0.00
+   OH-             5.402e-13   4.619e-13   -12.267   -12.335    -0.068     -3.96
+   H2O             5.551e+01   9.992e-01     1.744    -0.000     0.000     18.07
+Cl            2.500e-02
+   Cl-             2.484e-02   2.128e-02    -1.605    -1.672    -0.067     18.19
+   HCl             1.567e-04   1.605e-04    -3.805    -3.794     0.011     20.36
+H(0)          6.748e-15
+   H2              3.374e-15   3.394e-15   -14.472   -14.469     0.003     14.99
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -63.427   -63.425     0.002     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  H2(g)           -11.37    -14.47   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  O2(g)           -60.53    -63.42   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+WARNING: Maximum iterations exceeded, 100
+
+WARNING: Numerical method failed with this set of convergence parameters.
+
+WARNING: Trying reduced tolerance 1e-16 ...
+
+Using solution 2.	
+Using solid solution assemblage 1.	Solid solution assemblage after simulation 2
+
+--------------------------------Solid solutions--------------------------------
+
+
+Solid solution                Component        Moles  Delta moles   Mole fract
+
+nn                                          0.00e+00
+                           NO3_OH_AFm_1     0.00e+00    -7.37e-03     0.00e+00
+                                  AFm_1     0.00e+00    -9.60e-10     0.00e+00
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Al                7.368e-03   7.374e-03
+	Ca                1.474e-02   1.475e-02
+	Cl                2.498e-02   2.500e-02
+	N                 3.684e-03   3.687e-03
+	S                 4.796e-10   4.800e-10
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.370      Charge balance
+                                       pe  =  13.327      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 3381
+                          Density (g/cm³)  =   0.99903
+                               Volume (L)  =   1.00412
+                        Viscosity (mPa s)  =   0.89627
+                        Activity of water  =   0.999
+                 Ionic strength (mol/kgw)  =   4.757e-02
+                       Mass of water (kg)  =   1.001e+00
+                 Total alkalinity (eq/kg)  =   2.291e-02
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   1.240e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  = 106 (207 overall)
+                                  Total H  = 1.111296e+02
+                                  Total O  = 5.558733e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              4.990e-07   4.270e-07    -6.302    -6.370    -0.068      0.00
+   OH-             2.906e-08   2.368e-08    -7.537    -7.626    -0.089     -3.88
+   H2O             5.551e+01   9.991e-01     1.744    -0.000     0.000     18.07
+Al            7.368e-03
+   Al(OH)4-        3.870e-03   3.189e-03    -2.412    -2.496    -0.084     (0)  
+   Al(OH)2+        2.523e-03   2.098e-03    -2.598    -2.678    -0.080     (0)  
+   Al(OH)3         7.152e-04   7.231e-04    -3.146    -3.141     0.005     (0)  
+   AlOH+2          2.394e-04   1.144e-04    -3.621    -3.942    -0.321    -27.28
+   Al+3            1.999e-05   4.922e-06    -4.699    -5.308    -0.609    -41.39
+   AlSO4+          2.891e-12   2.382e-12   -11.539   -11.623    -0.084     (0)  
+   AlHSO4+2        1.956e-19   9.019e-20   -18.709   -19.045    -0.336     (0)  
+   Al(SO4)2-       1.399e-20   1.153e-20   -19.854   -19.938    -0.084     (0)  
+Ca            1.474e-02
+   Ca+2            1.474e-02   7.057e-03    -1.832    -2.151    -0.320    -17.63
+   CaOH+           3.325e-09   2.740e-09    -8.478    -8.562    -0.084     (0)  
+   CaSO4           1.499e-10   1.506e-10    -9.824    -9.822     0.002      7.22
+   CaHSO4+         6.542e-16   5.391e-16   -15.184   -15.268    -0.084     (0)  
+Cl            2.498e-02
+   Cl-             2.498e-02   2.042e-02    -1.602    -1.690    -0.087     18.25
+   HCl             2.867e-09   3.004e-09    -8.543    -8.522     0.020     20.36
+H(0)          0.000e+00
+   H2              0.000e+00   0.000e+00   -42.548   -42.543     0.005     14.99
+N(-3)         0.000e+00
+   NH4+            0.000e+00   0.000e+00   -53.666   -53.760    -0.094     18.07
+   NH3             0.000e+00   0.000e+00   -56.639   -56.635     0.005     24.42
+   NH4SO4-         0.000e+00   0.000e+00   -62.144   -62.222    -0.078     34.82
+N(0)          4.187e-08
+   N2              2.093e-08   2.116e-08    -7.679    -7.674     0.005     29.29
+N(3)          5.537e-14
+   NO2-            5.537e-14   4.484e-14   -13.257   -13.348    -0.092     25.14
+N(5)          3.684e-03
+   NO3-            3.684e-03   2.984e-03    -2.434    -2.525    -0.092     29.67
+O(0)          1.047e-07
+   O2              5.233e-08   5.291e-08    -7.281    -7.276     0.005     30.40
+S(-2)         0.000e+00
+   H2S             0.000e+00   0.000e+00  -139.539  -139.535     0.005     36.27
+   HS-             0.000e+00   0.000e+00  -140.018  -140.107    -0.089     20.78
+   S-2             0.000e+00   0.000e+00  -146.328  -146.655    -0.328     (0)  
+   (H2S)2          0.000e+00   0.000e+00  -280.352  -280.348     0.005     30.09
+S(6)          4.796e-10
+   SO4-2           3.268e-10   1.530e-10    -9.486    -9.815    -0.329     14.93
+   CaSO4           1.499e-10   1.506e-10    -9.824    -9.822     0.002      7.22
+   AlSO4+          2.891e-12   2.382e-12   -11.539   -11.623    -0.084     (0)  
+   HSO4-           7.711e-15   6.354e-15   -14.113   -14.197    -0.084     40.45
+   CaHSO4+         6.542e-16   5.391e-16   -15.184   -15.268    -0.084     (0)  
+   AlHSO4+2        1.956e-19   9.019e-20   -18.709   -19.045    -0.336     (0)  
+   Al(SO4)2-       1.399e-20   1.153e-20   -19.854   -19.938    -0.084     (0)  
+   NH4SO4-         0.000e+00   0.000e+00   -62.144   -62.222    -0.078     34.82
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  AFm_1           -12.19    -26.96  -14.77  Ca2Al(SO4)0.5(OH)6:3H2O
+  Al(OH)3(a)        3.00     13.80   10.80  Al(OH)3
+  Anhydrite        -7.65    -11.97   -4.31  CaSO4
+  Gibbsite          5.69     13.80    8.11  Al(OH)3
+  Gypsum           -7.42    -11.97   -4.55  CaSO4:2H2O
+  H2(g)           -39.44    -42.54   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)         -138.54   -146.48   -7.94  H2S
+  N2(g)            -4.50     -7.67   -3.18  N2
+  NH3(g)          -58.43    -56.63    1.80  NH3
+  NO3_OH_AFm_1    -13.13    -27.13  -14.00  Ca2Al(NO3)0.5(OH)0.5(OH)6:3H2O
+  O2(g)            -4.38     -7.28   -2.89  O2
+  Sulfur         -105.02   -100.14    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 4.
+------------------------------------
+
+	USE solution 1
+	 REACTION 1
+	 H2O 0
+	 1
+	 SELECTED_OUTPUT 100
+	 USER_PUNCH 100
+	 10 put(1, 10200)
+	 END
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+Using solution 1.	Solution after simulation 1.
+Using reaction 1.	
+
+Reaction 1.	
+
+	  1.000e+00 moles of the following reaction have been added:
+
+	                 Relative
+	Reactant            moles
+
+	H2O                  0.00000
+
+	                 Relative
+	Element             moles
+	H                    0.00000
+	O                    0.00000
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Al                1.199e-02   1.200e-02
+	Ca                2.398e-02   2.400e-02
+	S                 5.996e-03   6.000e-03
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =  12.220      Charge balance
+                                       pe  =  -6.271      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 6024
+                          Density (g/cm³)  =   1.00046
+                               Volume (L)  =   1.00327
+                        Viscosity (mPa s)  =   0.90348
+                        Activity of water  =   0.999
+                 Ionic strength (mol/kgw)  =   6.418e-02
+                       Mass of water (kg)  =   1.001e+00
+                 Total alkalinity (eq/kg)  =   7.195e-02
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   1.054e-10
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   0
+                                  Total H  = 1.111564e+02
+                                  Total O  = 5.563822e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.111e-02   1.676e-02    -1.676    -1.776    -0.100     -3.83
+   H+              7.150e-13   6.032e-13   -12.146   -12.220    -0.074      0.00
+   H2O             5.551e+01   9.990e-01     1.744    -0.000     0.000     18.07
+Al            1.199e-02
+   Al(OH)4-        1.199e-02   9.658e-03    -1.921    -2.015    -0.094     (0)  
+   Al(OH)3         3.049e-09   3.094e-09    -8.516    -8.509     0.006     (0)  
+   Al(OH)2+        1.557e-14   1.268e-14   -13.808   -13.897    -0.089     (0)  
+   AlOH+2          2.220e-21   9.768e-22   -20.654   -21.010    -0.357    -27.21
+   AlSO4+          3.992e-28   3.215e-28   -27.399   -27.493    -0.094     (0)  
+   Al+3            2.745e-28   5.938e-29   -27.562   -28.226    -0.665    -41.28
+   Al(SO4)2-       2.162e-29   1.741e-29   -28.665   -28.759    -0.094     (0)  
+   AlHSO4+2        0.000e+00   0.000e+00   -40.391   -40.765    -0.373     (0)  
+Ca            2.398e-02
+   Ca+2            1.910e-02   8.447e-03    -1.719    -2.073    -0.354    -17.56
+   CaOH+           2.878e-03   2.322e-03    -2.541    -2.634    -0.093     (0)  
+   CaSO4           2.004e-03   2.018e-03    -2.698    -2.695     0.003      7.22
+   CaHSO4+         1.264e-14   1.020e-14   -13.898   -13.991    -0.093     (0)  
+H(0)          1.763e-15
+   H2              8.816e-16   8.954e-16   -15.055   -15.048     0.007     14.99
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -62.274   -62.268     0.006     30.40
+S(-2)         2.043e-29
+   HS-             1.493e-29   1.186e-29   -28.826   -28.926    -0.100     20.81
+   S-2             5.502e-30   2.374e-30   -29.260   -29.624    -0.365     (0)  
+   H2S             6.161e-35   6.253e-35   -34.210   -34.204     0.006     36.27
+   (H2S)2          0.000e+00   0.000e+00   -69.692   -69.686     0.006     30.09
+S(6)          5.996e-03
+   SO4-2           3.992e-03   1.712e-03    -2.399    -2.766    -0.368     15.00
+   CaSO4           2.004e-03   2.018e-03    -2.698    -2.695     0.003      7.22
+   HSO4-           1.245e-13   1.004e-13   -12.905   -12.998    -0.093     40.48
+   CaHSO4+         1.264e-14   1.020e-14   -13.898   -13.991    -0.093     (0)  
+   AlSO4+          3.992e-28   3.215e-28   -27.399   -27.493    -0.094     (0)  
+   Al(SO4)2-       2.162e-29   1.741e-29   -28.665   -28.759    -0.094     (0)  
+   AlHSO4+2        0.000e+00   0.000e+00   -40.391   -40.765    -0.373     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  AFm_1             3.67    -11.10  -14.77  Ca2Al(SO4)0.5(OH)6:3H2O
+  Al(OH)3(a)       -2.37      8.43   10.80  Al(OH)3
+  Anhydrite        -0.53     -4.84   -4.31  CaSO4
+  Gibbsite          0.32      8.43    8.11  Al(OH)3
+  Gypsum           -0.29     -4.84   -4.55  CaSO4:2H2O
+  H2(g)           -11.95    -15.05   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)          -33.21    -41.15   -7.94  H2S
+  O2(g)           -59.38    -62.27   -2.89  O2
+  Sulfur          -27.19    -22.31    4.88  S
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 5.
+------------------------------------
+

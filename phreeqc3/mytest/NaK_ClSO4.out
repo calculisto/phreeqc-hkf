@@ -1,0 +1,2552 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: NaK_ClSO4
+  Output file: NaK_ClSO4.out
+Database file: ../database/pitzer.dat
+
+------------------
+Reading data base.
+------------------
+
+WARNING: Unknown input, no keyword has been specified.
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	PITZER
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	DATABASE ../database/pitzer.dat
+	SELECTED_OUTPUT 101
+	    file                 NaK_ClSO4_101.sel
+	USER_PUNCH 101
+	    headings Mu SC Viscosity
+	    start
+	10 PUNCH STR_F$(MU, 20, 12)
+	20 PUNCH STR_F$(SC, 20, 10)
+	30 PUNCH STR_F$(VISCOS, 20, 10)
+	    end
+	SOLUTION_SPREAD
+	units mol/kgw
+	Number	Na	K	Cl	S(6)	pH	# viscos
+	1	0.0684	0.0908	0.0685	0.0454	7 charge	# 0.9036
+	2	0.0795	0.0795	0.0686	0.0452	7 charge	# 0.9055
+	3	0.0928	0.0668	0.0673	0.0462	7 charge	# 0.9071
+	4	0.0652	0.1084	0.0436	0.0650	7 charge	# 0.9081
+	5	0.1079	0.0650	0.0437	0.0645	7 charge	# 0.9120
+	6	0.0933	0.0928	0.0208	0.0827	7 charge	# 0.9152
+	7	0.1340	0.1780	0.1349	0.0886	7 charge	# 0.9155
+	8	0.1564	0.1552	0.1348	0.0884	7 charge	# 0.9200
+	9	0.1786	0.1327	0.1344	0.0884	7 charge	# 0.9245
+	10	0.1292	0.2135	0.0868	0.1279	7 charge	# 0.9246
+	11	0.1985	0.2635	0.2003	0.1308	7 charge	# 0.9286
+	12	0.2314	0.2295	0.2002	0.1304	7 charge	# 0.9328
+	13	0.2138	0.1281	0.0865	0.1277	7 charge	# 0.9334
+	14	0.2642	0.1957	0.1999	0.1300	7 charge	# 0.9361
+	15	0.1858	0.1848	0.0418	0.1644	7 charge	# 0.9380
+	16	0.1925	0.3170	0.1298	0.1898	7 charge	# 0.9398
+	17	0.2618	0.3471	0.2651	0.1719	7 charge	# 0.9426
+	18	0.3054	0.3021	0.2647	0.1714	7 charge	# 0.9463
+	19	0.3483	0.2576	0.2644	0.1707	7 charge	# 0.9496
+	20	0.3184	0.1906	0.1296	0.1897	7 charge	# 0.9535
+	21	0.2553	0.4187	0.1729	0.2506	7 charge	# 0.9581
+	22	0.3237	0.4289	0.3298	0.2114	7 charge	# 0.9589
+	23	0.3776	0.3728	0.3292	0.2106	7 charge	# 0.9599
+	24	0.2783	0.2760	0.0630	0.2457	7 charge	# 0.9626
+	25	0.4315	0.3172	0.3281	0.2103	7 charge	# 0.9685
+	26	0.3846	0.5100	0.3932	0.2507	7 charge	# 0.9698
+	27	0.4487	0.4433	0.3922	0.2499	7 charge	# 0.9781
+	28	0.3173	0.5193	0.2156	0.3105	7 charge	# 0.9788
+	29	0.4223	0.2525	0.1728	0.2510	7 charge	# 0.9789
+	30	0.5127	0.3761	0.3916	0.2486	7 charge	# 0.9829
+	31	0.3712	0.3664	0.0844	0.3266	7 charge	# 0.9889
+	32	0.3778	0.6183	0.2597	0.3682	7 charge	# 0.9932
+	33	0.5253	0.3130	0.2159	0.3112	7 charge	# 0.9976
+	34	0.4634	0.4564	0.1058	0.4070	7 charge	# 1.0080
+	35	0.6256	0.3740	0.2594	0.3701	7 charge	# 1.0208
+	36	0.5548	0.5462	0.1272	0.4869	7 charge	# 1.0396
+	USER_GRAPH
+	-chart_title "Viscosity of mixed NaK_ClSO4 solutions"
+	-initial_solutions true
+	-axis_titles 'viscosity / (mPa�s)' 'calculated'
+	-axis_scale x_axis 0.9 1.045
+	-axis_scale y_axis 0.9 1.045
+	10 DATA 0.9036, 0.9055, 0.9071, 0.9081, 0.9120, 0.9152, 0.9155, 0.9200, 0.9245, 0.9246, 0.9286, 0.9328, 0.9334, 0.9361, 0.9380, 0.9398, 0.9426, 0.9463, 0.9496, 0.9535, 0.9581, 0.9589, 0.9599, 0.9626, 0.9685, 0.9698, 0.9781, 0.9788, 0.9789, 0.9829, 0.9889, 0.9932, 0.9976, 1.0080, 1.0208, 1.0396
+	20 restore 10 : erase v : dim v(50) : for i = 1 to cell_no : read v(i) : next i
+	30 plot_xy  v(cell_no), viscos, line_width = 0
+	40 if cell_no = 1 then xy = 0.903 else xy = 1.04
+	42 if cell_no < 3 then plot_xy xy, xy, symbol = None , color = Black 
+	50 dif = viscos - v(cell_no) 
+	51 if cell_no = 1 then print "calculated - measured viscosity / (mPa s)"
+	52 print dif
+	54 put(get(1) + abs(dif), 1)
+	60 if cell_no < 36 then end 
+	70 print 'standard deviation', get(1) / 36 * 100, '%'
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                6.850e-02   6.850e-02
+	K                 9.080e-02   9.080e-02
+	Na                6.840e-02   6.840e-02
+	S(6)              4.540e-02   4.540e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   4.470      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 16590
+                          Density (g/cm³)  =   1.00610
+                               Volume (L)  =   1.00577
+                        Viscosity (mPa s)  =   0.90337
+                        Activity of water  =   0.996
+                 Ionic strength (mol/kgw)  =   2.046e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -7.175e-14
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  11
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.85666
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.568782e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              4.930e-05   3.388e-05    -4.307    -4.470    -0.163      0.00
+   OH-             4.101e-10   2.974e-10    -9.387    -9.527    -0.139     -3.49
+   H2O             5.551e+01   9.958e-01     1.744    -0.002     0.000     18.07
+Cl            6.850e-02
+   Cl-             6.850e-02   4.899e-02    -1.164    -1.310    -0.146     18.46
+K             9.080e-02
+   K+              9.080e-02   6.281e-02    -1.042    -1.202    -0.160      9.35
+Na            6.840e-02
+   Na+             6.840e-02   4.815e-02    -1.165    -1.317    -0.152     -0.93
+S(6)          4.540e-02
+   SO4-2           4.535e-02   1.088e-02    -1.343    -1.964    -0.620     16.66
+   HSO4-           5.070e-05   3.583e-05    -4.295    -4.446    -0.151     40.66
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -2.49     -4.37   -1.88  K2SO4
+  Glaserite        -5.05     -8.85   -3.80  NaK3(SO4)2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  Halite           -4.21     -2.63    1.58  NaCl
+  Mirabilite       -3.38     -4.62   -1.24  Na2SO4:10H2O
+  Misenite        -39.37    -50.18  -10.81  K8H6(SO4)7
+  Sylvite          -3.41     -2.51    0.90  KCl
+  Thenardite       -4.30     -4.60   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 2.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                6.860e-02   6.860e-02
+	K                 7.950e-02   7.950e-02
+	Na                7.950e-02   7.950e-02
+	S(6)              4.520e-02   4.520e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.162      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 16297
+                          Density (g/cm³)  =   1.00602
+                               Volume (L)  =   1.00565
+                        Viscosity (mPa s)  =   0.90455
+                        Activity of water  =   0.996
+                 Ionic strength (mol/kgw)  =   2.042e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.249e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -2.182e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   7 (18 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.85741
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.568702e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.024e-07   1.464e-07    -6.694    -6.835    -0.141     -3.49
+   H+              9.998e-08   6.886e-08    -7.000    -7.162    -0.162      0.00
+   H2O             5.551e+01   9.958e-01     1.744    -0.002     0.000     18.07
+Cl            6.860e-02
+   Cl-             6.860e-02   4.907e-02    -1.164    -1.309    -0.146     18.46
+K             7.950e-02
+   K+              7.950e-02   5.505e-02    -1.100    -1.259    -0.160      9.35
+Na            7.950e-02
+   Na+             7.950e-02   5.606e-02    -1.100    -1.251    -0.152     -0.93
+S(6)          4.520e-02
+   SO4-2           4.520e-02   1.084e-02    -1.345    -1.965    -0.620     16.65
+   HSO4-           1.024e-07   7.259e-08    -6.990    -7.139    -0.150     40.66
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -2.60     -4.48   -1.88  K2SO4
+  Glaserite        -5.16     -8.96   -3.80  NaK3(SO4)2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  Halite           -4.14     -2.56    1.58  NaCl
+  Mirabilite       -3.25     -4.49   -1.24  Na2SO4:10H2O
+  Misenite        -55.99    -66.80  -10.81  K8H6(SO4)7
+  Sylvite          -3.47     -2.57    0.90  KCl
+  Thenardite       -4.17     -4.47   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 3.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                6.730e-02   6.730e-02
+	K                 6.680e-02   6.680e-02
+	Na                9.280e-02   9.280e-02
+	S(6)              4.620e-02   4.620e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   4.472      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 16034
+                          Density (g/cm³)  =   1.00602
+                               Volume (L)  =   1.00552
+                        Viscosity (mPa s)  =   0.90622
+                        Activity of water  =   0.996
+                 Ionic strength (mol/kgw)  =   2.058e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -7.380e-14
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  11 (29 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.85671
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.569102e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              4.902e-05   3.374e-05    -4.310    -4.472    -0.162      0.00
+   OH-             4.149e-10   2.987e-10    -9.382    -9.525    -0.143     -3.49
+   H2O             5.551e+01   9.958e-01     1.744    -0.002     0.000     18.07
+Cl            6.730e-02
+   Cl-             6.730e-02   4.810e-02    -1.172    -1.318    -0.146     18.46
+K             6.680e-02
+   K+              6.680e-02   4.623e-02    -1.175    -1.335    -0.160      9.35
+Na            9.280e-02
+   Na+             9.280e-02   6.544e-02    -1.032    -1.184    -0.152     -0.92
+S(6)          4.620e-02
+   SO4-2           4.615e-02   1.104e-02    -1.336    -1.957    -0.621     16.66
+   HSO4-           5.098e-05   3.620e-05    -4.293    -4.441    -0.149     40.66
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -2.75     -4.63   -1.88  K2SO4
+  Glaserite        -5.30     -9.10   -3.80  NaK3(SO4)2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  Halite           -4.08     -2.50    1.58  NaCl
+  Mirabilite       -3.10     -4.34   -1.24  Na2SO4:10H2O
+  Misenite        -40.41    -51.21  -10.81  K8H6(SO4)7
+  Sylvite          -3.55     -2.65    0.90  KCl
+  Thenardite       -4.03     -4.33   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 4.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                4.360e-02   4.360e-02
+	K                 1.084e-01   1.084e-01
+	Na                6.520e-02   6.520e-02
+	S(6)              6.500e-02   6.500e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.205      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 17525
+                          Density (g/cm³)  =   1.00766
+                               Volume (L)  =   1.00583
+                        Viscosity (mPa s)  =   0.90737
+                        Activity of water  =   0.996
+                 Ionic strength (mol/kgw)  =   2.386e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.420e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -3.399e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   7 (36 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.82848
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.576622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.255e-07   1.617e-07    -6.647    -6.791    -0.144     -3.42
+   H+              9.588e-08   6.232e-08    -7.018    -7.205    -0.187      0.00
+   H2O             5.551e+01   9.958e-01     1.744    -0.002     0.000     18.07
+Cl            4.360e-02
+   Cl-             4.360e-02   3.068e-02    -1.361    -1.513    -0.153     18.50
+K             1.084e-01
+   K+              1.084e-01   7.253e-02    -0.965    -1.139    -0.175      9.38
+Na            6.520e-02
+   Na+             6.520e-02   4.439e-02    -1.186    -1.353    -0.167     -0.88
+S(6)          6.500e-02
+   SO4-2           6.500e-02   1.481e-02    -1.187    -1.829    -0.642     16.83
+   HSO4-           1.296e-07   8.975e-08    -6.887    -7.047    -0.160     40.69
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -2.23     -4.11   -1.88  K2SO4
+  Glaserite        -4.63     -8.43   -3.80  NaK3(SO4)2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  Halite           -4.45     -2.87    1.58  NaCl
+  Mirabilite       -3.31     -4.55   -1.24  Na2SO4:10H2O
+  Misenite        -54.35    -65.15  -10.81  K8H6(SO4)7
+  Sylvite          -3.55     -2.65    0.90  KCl
+  Thenardite       -4.23     -4.53   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 5.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                4.370e-02   4.370e-02
+	K                 6.500e-02   6.500e-02
+	Na                1.079e-01   1.079e-01
+	S(6)              6.450e-02   6.450e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =  10.148      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 16468
+                          Density (g/cm³)  =   1.00736
+                               Volume (L)  =   1.00537
+                        Viscosity (mPa s)  =   0.91250
+                        Activity of water  =   0.996
+                 Ionic strength (mol/kgw)  =   2.374e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -9.348e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  12 (48 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.83112
+                         Density of water  =   0.99704
+                                  Total H  = 1.110126e+02
+                                  Total O  = 5.576442e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.000e-04   1.418e-04    -3.699    -3.848    -0.149     -3.42
+   H+              1.085e-10   7.106e-11    -9.965   -10.148    -0.184      0.00
+   H2O             5.551e+01   9.958e-01     1.744    -0.002     0.000     18.07
+Cl            4.370e-02
+   Cl-             4.370e-02   3.077e-02    -1.360    -1.512    -0.152     18.49
+K             6.500e-02
+   K+              6.500e-02   4.367e-02    -1.187    -1.360    -0.173      9.37
+Na            1.079e-01
+   Na+             1.079e-01   7.392e-02    -0.967    -1.131    -0.164     -0.88
+S(6)          6.450e-02
+   SO4-2           6.450e-02   1.470e-02    -1.190    -1.833    -0.642     16.83
+   HSO4-           1.452e-10   1.015e-10    -9.838    -9.993    -0.155     40.69
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -2.67     -4.55   -1.88  K2SO4
+  Glaserite        -5.07     -8.88   -3.80  NaK3(SO4)2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  Halite           -4.22     -2.64    1.58  NaCl
+  Mirabilite       -2.87     -4.11   -1.24  Na2SO4:10H2O
+  Misenite        -73.79    -84.60  -10.81  K8H6(SO4)7
+  Sylvite          -3.77     -2.87    0.90  KCl
+  Thenardite       -3.79     -4.10   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 6.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                2.080e-02   2.080e-02
+	K                 9.280e-02   9.280e-02
+	Na                9.330e-02   9.330e-02
+	S(6)              8.270e-02   8.270e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   4.619      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 17573
+                          Density (g/cm³)  =   1.00886
+                               Volume (L)  =   1.00555
+                        Viscosity (mPa s)  =   0.91577
+                        Activity of water  =   0.996
+                 Ionic strength (mol/kgw)  =   2.688e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.660e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  10 (58 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.80512
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.583702e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              3.857e-05   2.403e-05    -4.414    -4.619    -0.205      0.00
+   OH-             5.945e-10   4.194e-10    -9.226    -9.377    -0.152     -3.36
+   H2O             5.551e+01   9.958e-01     1.744    -0.002     0.000     18.07
+Cl            2.080e-02
+   Cl-             2.080e-02   1.445e-02    -1.682    -1.840    -0.158     18.52
+K             9.280e-02
+   K+              9.280e-02   6.055e-02    -1.032    -1.218    -0.185      9.40
+Na            9.330e-02
+   Na+             9.330e-02   6.203e-02    -1.030    -1.207    -0.177     -0.85
+S(6)          8.270e-02
+   SO4-2           8.264e-02   1.803e-02    -1.083    -1.744    -0.661     16.98
+   HSO4-           6.143e-05   4.214e-05    -4.212    -4.375    -0.164     40.71
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -2.30     -4.18   -1.88  K2SO4
+  Glaserite        -4.55     -8.35   -3.80  NaK3(SO4)2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  Halite           -4.63     -3.05    1.58  NaCl
+  Mirabilite       -2.94     -4.18   -1.24  Na2SO4:10H2O
+  Misenite        -38.86    -49.67  -10.81  K8H6(SO4)7
+  Sylvite          -3.96     -3.06    0.90  KCl
+  Thenardite       -3.86     -4.16   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 7.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.349e-01   1.349e-01
+	K                 1.780e-01   1.780e-01
+	Na                1.340e-01   1.340e-01
+	S(6)              8.860e-02   8.860e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   4.578      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 30244
+                          Density (g/cm³)  =   1.01458
+                               Volume (L)  =   1.00863
+                        Viscosity (mPa s)  =   0.91467
+                        Activity of water  =   0.992
+                 Ionic strength (mol/kgw)  =   4.006e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.547e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (67 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.83210
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.586062e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              4.175e-05   2.642e-05    -4.379    -4.578    -0.199      0.00
+   OH-             5.578e-10   3.801e-10    -9.254    -9.420    -0.167     -3.10
+   H2O             5.551e+01   9.920e-01     1.744    -0.003     0.000     18.07
+Cl            1.349e-01
+   Cl-             1.349e-01   8.975e-02    -0.870    -1.047    -0.177     18.62
+K             1.780e-01
+   K+              1.780e-01   1.124e-01    -0.750    -0.949    -0.200      9.49
+Na            1.340e-01
+   Na+             1.340e-01   8.709e-02    -0.873    -1.060    -0.187     -0.72
+S(6)          8.860e-02
+   SO4-2           8.854e-02   1.470e-02    -1.053    -1.833    -0.780     17.55
+   HSO4-           5.825e-05   3.777e-05    -4.235    -4.423    -0.188     40.81
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.85     -3.73   -1.88  K2SO4
+  Glaserite        -3.77     -7.57   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.00    1.50  H2O
+  Halite           -3.69     -2.11    1.58  NaCl
+  Mirabilite       -2.75     -3.99   -1.24  Na2SO4:10H2O
+  Misenite        -37.08    -47.89  -10.81  K8H6(SO4)7
+  Sylvite          -2.90     -2.00    0.90  KCl
+  Thenardite       -3.65     -3.95   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 8.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.348e-01   1.348e-01
+	K                 1.552e-01   1.552e-01
+	Na                1.564e-01   1.564e-01
+	S(6)              8.840e-02   8.840e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.203      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 29654
+                          Density (g/cm³)  =   1.01442
+                               Volume (L)  =   1.00839
+                        Viscosity (mPa s)  =   0.91708
+                        Activity of water  =   0.992
+                 Ionic strength (mol/kgw)  =   4.000e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   8.841e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -6.919e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   7 (74 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.83304
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.585982e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.362e-07   1.601e-07    -6.627    -6.796    -0.169     -3.11
+   H+              9.882e-08   6.273e-08    -7.005    -7.203    -0.197      0.00
+   H2O             5.551e+01   9.920e-01     1.744    -0.003     0.000     18.07
+Cl            1.348e-01
+   Cl-             1.348e-01   8.970e-02    -0.870    -1.047    -0.177     18.62
+K             1.552e-01
+   K+              1.552e-01   9.816e-02    -0.809    -1.008    -0.199      9.49
+Na            1.564e-01
+   Na+             1.564e-01   1.019e-01    -0.806    -0.992    -0.186     -0.72
+S(6)          8.840e-02
+   SO4-2           8.840e-02   1.467e-02    -1.054    -1.834    -0.780     17.54
+   HSO4-           1.374e-07   8.948e-08    -6.862    -7.048    -0.186     40.81
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.97     -3.85   -1.88  K2SO4
+  Glaserite        -3.88     -7.68   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.00    1.50  H2O
+  Halite           -3.62     -2.04    1.58  NaCl
+  Mirabilite       -2.61     -3.85   -1.24  Na2SO4:10H2O
+  Misenite        -53.31    -64.11  -10.81  K8H6(SO4)7
+  Sylvite          -2.96     -2.06    0.90  KCl
+  Thenardite       -3.52     -3.82   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 9.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.344e-01   1.344e-01
+	K                 1.327e-01   1.327e-01
+	Na                1.786e-01   1.786e-01
+	S(6)              8.840e-02   8.840e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   9.827      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 29092
+                          Density (g/cm³)  =   1.01429
+                               Volume (L)  =   1.00815
+                        Viscosity (mPa s)  =   0.91952
+                        Activity of water  =   0.992
+                 Ionic strength (mol/kgw)  =   3.997e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -2.702e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (83 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.83390
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.585992e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.000e-04   6.739e-05    -4.000    -4.171    -0.171     -3.11
+   H+              2.341e-10   1.490e-10    -9.631    -9.827    -0.196      0.00
+   H2O             5.551e+01   9.920e-01     1.744    -0.003     0.000     18.07
+Cl            1.344e-01
+   Cl-             1.344e-01   8.944e-02    -0.872    -1.048    -0.177     18.62
+K             1.327e-01
+   K+              1.327e-01   8.405e-02    -0.877    -1.075    -0.198      9.49
+Na            1.786e-01
+   Na+             1.786e-01   1.167e-01    -0.748    -0.933    -0.185     -0.72
+S(6)          8.840e-02
+   SO4-2           8.840e-02   1.466e-02    -1.054    -1.834    -0.780     17.54
+   HSO4-           3.246e-10   2.123e-10    -9.489    -9.673    -0.184     40.81
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -2.11     -3.98   -1.88  K2SO4
+  Glaserite        -4.02     -7.83   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.00    1.50  H2O
+  Halite           -3.56     -1.98    1.58  NaCl
+  Mirabilite       -2.49     -3.73   -1.24  Na2SO4:10H2O
+  Misenite        -69.60    -80.40  -10.81  K8H6(SO4)7
+  Sylvite          -3.03     -2.12    0.90  KCl
+  Thenardite       -3.40     -3.70   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 10.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                8.680e-02   8.680e-02
+	K                 2.135e-01   2.135e-01
+	Na                1.292e-01   1.292e-01
+	S(6)              1.279e-01   1.279e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   9.828      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 32067
+                          Density (g/cm³)  =   1.01771
+                               Volume (L)  =   1.00882
+                        Viscosity (mPa s)  =   0.92245
+                        Activity of water  =   0.992
+                 Ionic strength (mol/kgw)  =   4.706e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -3.906e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (92 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.79768
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.601792e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.000e-04   6.756e-05    -4.000    -4.170    -0.170     -2.98
+   H+              2.544e-10   1.486e-10    -9.595    -9.828    -0.233      0.00
+   H2O             5.551e+01   9.920e-01     1.744    -0.003     0.000     18.07
+Cl            8.680e-02
+   Cl-             8.680e-02   5.674e-02    -1.061    -1.246    -0.185     18.67
+K             2.135e-01
+   K+              2.135e-01   1.290e-01    -0.671    -0.890    -0.219      9.54
+Na            1.292e-01
+   Na+             1.292e-01   8.021e-02    -0.889    -1.096    -0.207     -0.65
+S(6)          1.279e-01
+   SO4-2           1.279e-01   2.006e-02    -0.893    -1.698    -0.805     17.81
+   HSO4-           4.585e-10   2.898e-10    -9.339    -9.538    -0.199     40.85
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.60     -3.48   -1.88  K2SO4
+  Glaserite        -3.36     -7.16   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.00    1.50  H2O
+  Halite           -3.92     -2.34    1.58  NaCl
+  Mirabilite       -2.68     -3.92   -1.24  Na2SO4:10H2O
+  Misenite        -67.16    -77.97  -10.81  K8H6(SO4)7
+  Sylvite          -3.04     -2.14    0.90  KCl
+  Thenardite       -3.59     -3.89   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 11.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                2.003e-01   2.003e-01
+	K                 2.635e-01   2.635e-01
+	Na                1.985e-01   1.985e-01
+	S(6)              1.308e-01   1.308e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   9.818      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 42997
+                          Density (g/cm³)  =   1.02275
+                               Volume (L)  =   1.01153
+                        Viscosity (mPa s)  =   0.92585
+                        Activity of water  =   0.988
+                 Ionic strength (mol/kgw)  =   5.928e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -6.410e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (101 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.81805
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.602952e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.000e-04   6.583e-05    -4.000    -4.182    -0.182     -2.77
+   H+              2.509e-10   1.520e-10    -9.601    -9.818    -0.218      0.00
+   H2O             5.551e+01   9.884e-01     1.744    -0.005     0.000     18.07
+Cl            2.003e-01
+   Cl-             2.003e-01   1.277e-01    -0.698    -0.894    -0.195     18.75
+K             2.635e-01
+   K+              2.635e-01   1.569e-01    -0.579    -0.804    -0.225      9.62
+Na            1.985e-01
+   Na+             1.985e-01   1.227e-01    -0.702    -0.911    -0.209     -0.56
+S(6)          1.308e-01
+   SO4-2           1.308e-01   1.703e-02    -0.883    -1.769    -0.885     18.22
+   HSO4-           4.111e-10   2.517e-10    -9.386    -9.599    -0.213     40.92
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.50     -3.38   -1.88  K2SO4
+  Glaserite        -3.06     -6.86   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.39     -1.80    1.58  NaCl
+  Mirabilite       -2.40     -3.64   -1.24  Na2SO4:10H2O
+  Misenite        -66.92    -77.72  -10.81  K8H6(SO4)7
+  Sylvite          -2.60     -1.70    0.90  KCl
+  Thenardite       -3.29     -3.59   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 12.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                2.002e-01   2.002e-01
+	K                 2.295e-01   2.295e-01
+	Na                2.314e-01   2.314e-01
+	S(6)              1.304e-01   1.304e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   4.635      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 42090
+                          Density (g/cm³)  =   1.02249
+                               Volume (L)  =   1.01117
+                        Viscosity (mPa s)  =   0.92934
+                        Activity of water  =   0.988
+                 Ionic strength (mol/kgw)  =   5.913e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.877e-09
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (110 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.81932
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.602782e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              3.804e-05   2.315e-05    -4.420    -4.635    -0.216      0.00
+   OH-             6.614e-10   4.321e-10    -9.180    -9.364    -0.185     -2.77
+   H2O             5.551e+01   9.884e-01     1.744    -0.005     0.000     18.07
+Cl            2.002e-01
+   Cl-             2.002e-01   1.277e-01    -0.699    -0.894    -0.195     18.74
+K             2.295e-01
+   K+              2.295e-01   1.370e-01    -0.639    -0.863    -0.224      9.61
+Na            2.314e-01
+   Na+             2.314e-01   1.437e-01    -0.636    -0.843    -0.207     -0.56
+S(6)          1.304e-01
+   SO4-2           1.303e-01   1.695e-02    -0.885    -1.771    -0.886     18.21
+   HSO4-           6.196e-05   3.816e-05    -4.208    -4.418    -0.211     40.92
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.62     -3.50   -1.88  K2SO4
+  Glaserite        -3.17     -6.97   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.32     -1.74    1.58  NaCl
+  Mirabilite       -2.27     -3.51   -1.24  Na2SO4:10H2O
+  Misenite        -36.31    -47.11  -10.81  K8H6(SO4)7
+  Sylvite          -2.66     -1.76    0.90  KCl
+  Thenardite       -3.16     -3.46   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 13.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                8.650e-02   8.650e-02
+	K                 1.281e-01   1.281e-01
+	Na                2.138e-01   2.138e-01
+	S(6)              1.277e-01   1.277e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.246      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 29900
+                          Density (g/cm³)  =   1.01719
+                               Volume (L)  =   1.00794
+                        Viscosity (mPa s)  =   0.93273
+                        Activity of water  =   0.992
+                 Ionic strength (mol/kgw)  =   4.696e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.014e-15
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.204e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   7 (117 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.80060
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.601702e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.673e-07   1.769e-07    -6.573    -6.752    -0.179     -2.98
+   H+              9.611e-08   5.675e-08    -7.017    -7.246    -0.229      0.00
+   H2O             5.551e+01   9.920e-01     1.744    -0.003     0.000     18.07
+Cl            8.650e-02
+   Cl-             8.650e-02   5.656e-02    -1.063    -1.247    -0.185     18.67
+K             1.281e-01
+   K+              1.281e-01   7.778e-02    -0.892    -1.109    -0.217      9.54
+Na            2.138e-01
+   Na+             2.138e-01   1.340e-01    -0.670    -0.873    -0.203     -0.66
+S(6)          1.277e-01
+   SO4-2           1.277e-01   1.992e-02    -0.894    -1.701    -0.807     17.80
+   HSO4-           1.712e-07   1.099e-07    -6.766    -6.959    -0.192     40.85
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -2.04     -3.92   -1.88  K2SO4
+  Glaserite        -3.80     -7.60   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.00    1.50  H2O
+  Halite           -3.70     -2.12    1.58  NaCl
+  Mirabilite       -2.24     -3.48   -1.24  Na2SO4:10H2O
+  Misenite        -53.45    -64.25  -10.81  K8H6(SO4)7
+  Sylvite          -3.26     -2.36    0.90  KCl
+  Thenardite       -3.15     -3.45   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 14.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.999e-01   1.999e-01
+	K                 1.957e-01   1.957e-01
+	Na                2.642e-01   2.642e-01
+	S(6)              1.300e-01   1.300e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.222      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 41169
+                          Density (g/cm³)  =   1.02225
+                               Volume (L)  =   1.01081
+                        Viscosity (mPa s)  =   0.93289
+                        Activity of water  =   0.988
+                 Ionic strength (mol/kgw)  =   5.899e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.107e-15
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.557e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   7 (124 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.82058
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.602622e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.572e-07   1.667e-07    -6.590    -6.778    -0.188     -2.77
+   H+              9.818e-08   6.000e-08    -7.008    -7.222    -0.214      0.00
+   H2O             5.551e+01   9.884e-01     1.744    -0.005     0.000     18.07
+Cl            1.999e-01
+   Cl-             1.999e-01   1.275e-01    -0.699    -0.894    -0.195     18.74
+K             1.957e-01
+   K+              1.957e-01   1.171e-01    -0.708    -0.931    -0.223      9.61
+Na            2.642e-01
+   Na+             2.642e-01   1.647e-01    -0.578    -0.783    -0.205     -0.56
+S(6)          1.300e-01
+   SO4-2           1.300e-01   1.689e-02    -0.886    -1.772    -0.886     18.21
+   HSO4-           1.590e-07   9.851e-08    -6.799    -7.007    -0.208     40.92
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.76     -3.64   -1.88  K2SO4
+  Glaserite        -3.32     -7.12   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.26     -1.68    1.58  NaCl
+  Mirabilite       -2.15     -3.39   -1.24  Na2SO4:10H2O
+  Misenite        -52.38    -63.19  -10.81  K8H6(SO4)7
+  Sylvite          -2.73     -1.83    0.90  KCl
+  Thenardite       -3.04     -3.34   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 15.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                4.180e-02   4.180e-02
+	K                 1.848e-01   1.848e-01
+	Na                1.858e-01   1.858e-01
+	S(6)              1.644e-01   1.644e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.284      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 32160
+                          Density (g/cm³)  =   1.02023
+                               Volume (L)  =   1.00837
+                        Viscosity (mPa s)  =   0.93906
+                        Activity of water  =   0.992
+                 Ionic strength (mol/kgw)  =   5.350e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.080e-15
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.692e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   7 (131 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.76860
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.616382e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.919e-07   1.932e-07    -6.535    -6.714    -0.179     -2.86
+   H+              9.451e-08   5.196e-08    -7.025    -7.284    -0.260      0.00
+   H2O             5.551e+01   9.920e-01     1.744    -0.003     0.000     18.07
+Cl            4.180e-02
+   Cl-             4.180e-02   2.695e-02    -1.379    -1.569    -0.191     18.71
+K             1.848e-01
+   K+              1.848e-01   1.078e-01    -0.733    -0.967    -0.234      9.58
+Na            1.858e-01
+   Na+             1.858e-01   1.116e-01    -0.731    -0.952    -0.221     -0.60
+S(6)          1.644e-01
+   SO4-2           1.644e-01   2.444e-02    -0.784    -1.612    -0.828     18.03
+   HSO4-           1.974e-07   1.235e-07    -6.705    -6.908    -0.204     40.89
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.67     -3.55   -1.88  K2SO4
+  Glaserite        -3.27     -7.08   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.00    1.50  H2O
+  Halite           -4.10     -2.52    1.58  NaCl
+  Mirabilite       -2.31     -3.55   -1.24  Na2SO4:10H2O
+  Misenite        -51.92    -62.73  -10.81  K8H6(SO4)7
+  Sylvite          -3.44     -2.54    0.90  KCl
+  Thenardite       -3.22     -3.52   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 16.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.298e-01   1.298e-01
+	K                 3.170e-01   3.170e-01
+	Na                1.925e-01   1.925e-01
+	S(6)              1.898e-01   1.898e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   9.816      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 45785
+                          Density (g/cm³)  =   1.02743
+                               Volume (L)  =   1.01190
+                        Viscosity (mPa s)  =   0.93745
+                        Activity of water  =   0.988
+                 Ionic strength (mol/kgw)  =   6.993e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -2.478e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  10 (141 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.77924
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.626552e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.000e-04   6.549e-05    -4.000    -4.184    -0.184     -2.59
+   H+              2.776e-10   1.528e-10    -9.557    -9.816    -0.259      0.00
+   H2O             5.551e+01   9.884e-01     1.744    -0.005     0.000     18.07
+Cl            1.298e-01
+   Cl-             1.298e-01   8.132e-02    -0.887    -1.090    -0.203     18.80
+K             3.170e-01
+   K+              3.170e-01   1.791e-01    -0.499    -0.747    -0.248      9.68
+Na            1.925e-01
+   Na+             1.925e-01   1.126e-01    -0.716    -0.949    -0.233     -0.49
+S(6)          1.898e-01
+   SO4-2           1.898e-01   2.327e-02    -0.722    -1.633    -0.911     18.54
+   HSO4-           5.816e-10   3.456e-10    -9.235    -9.461    -0.226     40.98
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.25     -3.13   -1.88  K2SO4
+  Glaserite        -2.65     -6.46   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.62     -2.04    1.58  NaCl
+  Mirabilite       -2.34     -3.58   -1.24  Na2SO4:10H2O
+  Misenite        -65.50    -76.30  -10.81  K8H6(SO4)7
+  Sylvite          -2.74     -1.84    0.90  KCl
+  Thenardite       -3.23     -3.53   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 17.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                2.651e-01   2.651e-01
+	K                 3.471e-01   3.471e-01
+	Na                2.618e-01   2.618e-01
+	S(6)              1.719e-01   1.719e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.245      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 55134
+                          Density (g/cm³)  =   1.03061
+                               Volume (L)  =   1.01445
+                        Viscosity (mPa s)  =   0.93695
+                        Activity of water  =   0.985
+                 Ionic strength (mol/kgw)  =   7.808e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.203e-17
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -8.247e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (150 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.80864
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.619382e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.720e-07   1.751e-07    -6.565    -6.757    -0.191     -2.45
+   H+              9.619e-08   5.693e-08    -7.017    -7.245    -0.228      0.00
+   H2O             5.551e+01   9.849e-01     1.744    -0.007     0.000     18.07
+Cl            2.651e-01
+   Cl-             2.651e-01   1.642e-01    -0.577    -0.785    -0.208     18.84
+K             3.471e-01
+   K+              3.471e-01   1.980e-01    -0.460    -0.703    -0.244      9.72
+Na            2.618e-01
+   Na+             2.618e-01   1.562e-01    -0.582    -0.806    -0.224     -0.43
+S(6)          1.719e-01
+   SO4-2           1.719e-01   1.860e-02    -0.765    -1.730    -0.966     18.78
+   HSO4-           1.759e-07   1.030e-07    -6.755    -6.987    -0.232     41.01
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.26     -3.14   -1.88  K2SO4
+  Glaserite        -2.57     -6.38   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.17     -1.59    1.58  NaCl
+  Mirabilite       -2.17     -3.41   -1.24  Na2SO4:10H2O
+  Misenite        -50.40    -61.21  -10.81  K8H6(SO4)7
+  Sylvite          -2.39     -1.49    0.90  KCl
+  Thenardite       -3.04     -3.34   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 18.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                2.647e-01   2.647e-01
+	K                 3.021e-01   3.021e-01
+	Na                3.054e-01   3.054e-01
+	S(6)              1.714e-01   1.714e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.240      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 53897
+                          Density (g/cm³)  =   1.03028
+                               Volume (L)  =   1.01397
+                        Viscosity (mPa s)  =   0.94164
+                        Activity of water  =   0.985
+                 Ionic strength (mol/kgw)  =   7.789e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   6.605e-17
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -9.814e-13
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (159 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.81002
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.619182e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.720e-07   1.734e-07    -6.565    -6.761    -0.195     -2.46
+   H+              9.665e-08   5.749e-08    -7.015    -7.240    -0.226      0.00
+   H2O             5.551e+01   9.849e-01     1.744    -0.007     0.000     18.07
+Cl            2.647e-01
+   Cl-             2.647e-01   1.640e-01    -0.577    -0.785    -0.208     18.84
+K             3.021e-01
+   K+              3.021e-01   1.728e-01    -0.520    -0.762    -0.243      9.72
+Na            3.054e-01
+   Na+             3.054e-01   1.831e-01    -0.515    -0.737    -0.222     -0.44
+S(6)          1.714e-01
+   SO4-2           1.714e-01   1.850e-02    -0.766    -1.733    -0.967     18.77
+   HSO4-           1.754e-07   1.034e-07    -6.756    -6.985    -0.229     41.01
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.38     -3.26   -1.88  K2SO4
+  Glaserite        -2.69     -6.49   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.10     -1.52    1.58  NaCl
+  Mirabilite       -2.03     -3.27   -1.24  Na2SO4:10H2O
+  Misenite        -50.87    -61.67  -10.81  K8H6(SO4)7
+  Sylvite          -2.45     -1.55    0.90  KCl
+  Thenardite       -2.91     -3.21   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 19.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                2.644e-01   2.644e-01
+	K                 2.576e-01   2.576e-01
+	Na                3.483e-01   3.483e-01
+	S(6)              1.707e-01   1.707e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   9.802      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 52663
+                          Density (g/cm³)  =   1.02995
+                               Volume (L)  =   1.01350
+                        Viscosity (mPa s)  =   0.94628
+                        Activity of water  =   0.985
+                 Ionic strength (mol/kgw)  =   7.766e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.085e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  11 (170 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.81159
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.618912e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.000e-04   6.315e-05    -4.000    -4.200    -0.200     -2.46
+   H+              2.640e-10   1.578e-10    -9.578    -9.802    -0.223      0.00
+   H2O             5.551e+01   9.849e-01     1.744    -0.007     0.000     18.07
+Cl            2.644e-01
+   Cl-             2.644e-01   1.638e-01    -0.578    -0.786    -0.208     18.84
+K             2.576e-01
+   K+              2.576e-01   1.478e-01    -0.589    -0.830    -0.241      9.72
+Na            3.483e-01
+   Na+             3.483e-01   2.099e-01    -0.458    -0.678    -0.220     -0.44
+S(6)          1.707e-01
+   SO4-2           1.707e-01   1.839e-02    -0.768    -1.735    -0.968     18.76
+   HSO4-           4.751e-10   2.822e-10    -9.323    -9.549    -0.226     41.01
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.52     -3.40   -1.88  K2SO4
+  Glaserite        -2.84     -6.64   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.05     -1.46    1.58  NaCl
+  Mirabilite       -1.92     -3.16   -1.24  Na2SO4:10H2O
+  Misenite        -66.80    -77.60  -10.81  K8H6(SO4)7
+  Sylvite          -2.52     -1.62    0.90  KCl
+  Thenardite       -2.79     -3.09   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 20.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.296e-01   1.296e-01
+	K                 1.906e-01   1.906e-01
+	Na                3.184e-01   3.184e-01
+	S(6)              1.897e-01   1.897e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.271      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 42506
+                          Density (g/cm³)  =   1.02670
+                               Volume (L)  =   1.01061
+                        Viscosity (mPa s)  =   0.95284
+                        Activity of water  =   0.988
+                 Ionic strength (mol/kgw)  =   6.987e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -7.374e-17
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.034e-10
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   8 (178 overall)
+                         Gamma iterations  =   3
+                      Osmotic coefficient  =   0.78261
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.626502e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.935e-07   1.868e-07    -6.532    -6.729    -0.196     -2.59
+   H+              9.604e-08   5.354e-08    -7.018    -7.271    -0.254      0.00
+   H2O             5.551e+01   9.884e-01     1.744    -0.005     0.000     18.07
+Cl            1.296e-01
+   Cl-             1.296e-01   8.120e-02    -0.887    -1.090    -0.203     18.80
+K             1.906e-01
+   K+              1.906e-01   1.084e-01    -0.720    -0.965    -0.245      9.68
+Na            3.184e-01
+   Na+             3.184e-01   1.887e-01    -0.497    -0.724    -0.227     -0.49
+S(6)          1.897e-01
+   SO4-2           1.897e-01   2.302e-02    -0.722    -1.638    -0.916     18.54
+   HSO4-           1.975e-07   1.198e-07    -6.704    -6.921    -0.217     40.98
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.69     -3.57   -1.88  K2SO4
+  Glaserite        -3.09     -6.90   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.40     -1.81    1.58  NaCl
+  Mirabilite       -1.90     -3.14   -1.24  Na2SO4:10H2O
+  Misenite        -52.01    -62.81  -10.81  K8H6(SO4)7
+  Sylvite          -2.96     -2.06    0.90  KCl
+  Thenardite       -2.79     -3.09   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 21.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.729e-01   1.729e-01
+	K                 4.187e-01   4.187e-01
+	Na                2.553e-01   2.553e-01
+	S(6)              2.506e-01   2.506e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   4.796      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 58971
+                          Density (g/cm³)  =   1.03684
+                               Volume (L)  =   1.01505
+                        Viscosity (mPa s)  =   0.95254
+                        Activity of water  =   0.985
+                 Ionic strength (mol/kgw)  =   9.246e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -3.411e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  12 (190 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.76631
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.650862e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              3.008e-05   1.598e-05    -4.522    -4.796    -0.275      0.00
+   OH-             9.708e-10   6.238e-10    -9.013    -9.205    -0.192     -2.22
+   H2O             5.551e+01   9.850e-01     1.744    -0.007     0.000     18.07
+Cl            1.729e-01
+   Cl-             1.729e-01   1.053e-01    -0.762    -0.978    -0.215     18.91
+K             4.187e-01
+   K+              4.187e-01   2.250e-01    -0.378    -0.648    -0.270      9.80
+Na            2.553e-01
+   Na+             2.553e-01   1.428e-01    -0.593    -0.845    -0.252     -0.35
+S(6)          2.506e-01
+   SO4-2           2.505e-01   2.548e-02    -0.601    -1.594    -0.993     19.16
+   HSO4-           6.992e-05   3.959e-05    -4.155    -4.402    -0.247     41.07
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.01     -2.89   -1.88  K2SO4
+  Glaserite        -2.17     -5.98   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.40     -1.82    1.58  NaCl
+  Mirabilite       -2.11     -3.35   -1.24  Na2SO4:10H2O
+  Misenite        -34.31    -45.12  -10.81  K8H6(SO4)7
+  Sylvite          -2.53     -1.63    0.90  KCl
+  Thenardite       -2.98     -3.28   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 22.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                3.298e-01   3.298e-01
+	K                 4.289e-01   4.289e-01
+	Na                3.237e-01   3.237e-01
+	S(6)              2.114e-01   2.114e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.256      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 66765
+                          Density (g/cm³)  =   1.03816
+                               Volume (L)  =   1.01739
+                        Viscosity (mPa s)  =   0.94796
+                        Activity of water  =   0.981
+                 Ionic strength (mol/kgw)  =   9.640e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.629e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -3.214e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (199 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.80215
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.635182e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.827e-07   1.792e-07    -6.549    -6.747    -0.198     -2.16
+   H+              9.465e-08   5.544e-08    -7.024    -7.256    -0.232      0.00
+   H2O             5.551e+01   9.815e-01     1.744    -0.008     0.000     18.07
+Cl            3.298e-01
+   Cl-             3.298e-01   2.000e-01    -0.482    -0.699    -0.217     18.93
+K             4.289e-01
+   K+              4.289e-01   2.366e-01    -0.368    -0.626    -0.258      9.82
+Na            3.237e-01
+   Na+             3.237e-01   1.879e-01    -0.490    -0.726    -0.236     -0.33
+S(6)          2.114e-01
+   SO4-2           2.114e-01   1.969e-02    -0.675    -1.706    -1.031     19.25
+   HSO4-           1.881e-07   1.061e-07    -6.726    -6.974    -0.249     41.09
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.08     -2.96   -1.88  K2SO4
+  Glaserite        -2.21     -6.02   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.01     -1.42    1.58  NaCl
+  Mirabilite       -2.00     -3.24   -1.24  Na2SO4:10H2O
+  Misenite        -49.68    -60.49  -10.81  K8H6(SO4)7
+  Sylvite          -2.23     -1.32    0.90  KCl
+  Thenardite       -2.86     -3.16   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 23.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                3.292e-01   3.292e-01
+	K                 3.728e-01   3.728e-01
+	Na                3.776e-01   3.776e-01
+	S(6)              2.106e-01   2.106e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.251      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 65159
+                          Density (g/cm³)  =   1.03774
+                               Volume (L)  =   1.01679
+                        Viscosity (mPa s)  =   0.95376
+                        Activity of water  =   0.981
+                 Ionic strength (mol/kgw)  =   9.610e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.585e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -3.812e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (208 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.80372
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.634862e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.826e-07   1.771e-07    -6.549    -6.752    -0.203     -2.17
+   H+              9.523e-08   5.610e-08    -7.021    -7.251    -0.230      0.00
+   H2O             5.551e+01   9.815e-01     1.744    -0.008     0.000     18.07
+Cl            3.292e-01
+   Cl-             3.292e-01   1.997e-01    -0.483    -0.700    -0.217     18.93
+K             3.728e-01
+   K+              3.728e-01   2.063e-01    -0.429    -0.685    -0.257      9.82
+Na            3.776e-01
+   Na+             3.776e-01   2.205e-01    -0.423    -0.656    -0.234     -0.33
+S(6)          2.106e-01
+   SO4-2           2.106e-01   1.955e-02    -0.677    -1.709    -1.032     19.25
+   HSO4-           1.874e-07   1.066e-07    -6.727    -6.972    -0.245     41.09
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.20     -3.08   -1.88  K2SO4
+  Glaserite        -2.33     -6.13   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -2.94     -1.36    1.58  NaCl
+  Mirabilite       -1.86     -3.10   -1.24  Na2SO4:10H2O
+  Misenite        -50.15    -60.95  -10.81  K8H6(SO4)7
+  Sylvite          -2.29     -1.39    0.90  KCl
+  Thenardite       -2.72     -3.02   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 24.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                6.300e-02   6.300e-02
+	K                 2.760e-01   2.760e-01
+	Na                2.783e-01   2.783e-01
+	S(6)              2.457e-01   2.457e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   4.822      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 46036
+                          Density (g/cm³)  =   1.03132
+                               Volume (L)  =   1.01135
+                        Viscosity (mPa s)  =   0.96255
+                        Activity of water  =   0.988
+                 Ionic strength (mol/kgw)  =   8.000e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -1.000e-04
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -5.043e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  12 (220 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.74596
+                         Density of water  =   0.99704
+                                  Total H  = 1.110125e+02
+                                  Total O  = 5.648902e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              2.945e-05   1.506e-05    -4.531    -4.822    -0.291      0.00
+   OH-             1.038e-09   6.645e-10    -8.984    -9.177    -0.194     -2.42
+   H2O             5.551e+01   9.885e-01     1.744    -0.005     0.000     18.07
+Cl            6.300e-02
+   Cl-             6.300e-02   3.892e-02    -1.201    -1.410    -0.209     18.85
+K             2.760e-01
+   K+              2.760e-01   1.496e-01    -0.559    -0.825    -0.266      9.73
+Na            2.783e-01
+   Na+             2.783e-01   1.564e-01    -0.555    -0.806    -0.250     -0.42
+S(6)          2.457e-01
+   SO4-2           2.456e-01   2.834e-02    -0.610    -1.548    -0.938     18.83
+   HSO4-           7.056e-05   4.148e-05    -4.151    -4.382    -0.231     41.02
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.32     -3.20   -1.88  K2SO4
+  Glaserite        -2.57     -6.38   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.80     -2.22    1.58  NaCl
+  Mirabilite       -1.97     -3.21   -1.24  Na2SO4:10H2O
+  Misenite        -35.56    -46.37  -10.81  K8H6(SO4)7
+  Sylvite          -3.14     -2.23    0.90  KCl
+  Thenardite       -2.86     -3.16   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 25.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                3.281e-01   3.281e-01
+	K                 3.172e-01   3.172e-01
+	Na                4.315e-01   4.315e-01
+	S(6)              2.103e-01   2.103e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.246      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 63574
+                          Density (g/cm³)  =   1.03736
+                               Volume (L)  =   1.01619
+                        Viscosity (mPa s)  =   0.95974
+                        Activity of water  =   0.982
+                 Ionic strength (mol/kgw)  =   9.590e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   1.510e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -4.371e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (229 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.80519
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.634742e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.827e-07   1.752e-07    -6.549    -6.757    -0.208     -2.17
+   H+              9.580e-08   5.671e-08    -7.019    -7.246    -0.228      0.00
+   H2O             5.551e+01   9.815e-01     1.744    -0.008     0.000     18.07
+Cl            3.281e-01
+   Cl-             3.281e-01   1.991e-01    -0.484    -0.701    -0.217     18.93
+K             3.172e-01
+   K+              3.172e-01   1.760e-01    -0.499    -0.754    -0.256      9.82
+Na            4.315e-01
+   Na+             4.315e-01   2.534e-01    -0.365    -0.596    -0.231     -0.33
+S(6)          2.103e-01
+   SO4-2           2.103e-01   1.945e-02    -0.677    -1.711    -1.034     19.24
+   HSO4-           1.869e-07   1.073e-07    -6.728    -6.970    -0.241     41.09
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.34     -3.22   -1.88  K2SO4
+  Glaserite        -2.48     -6.28   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -2.88     -1.30    1.58  NaCl
+  Mirabilite       -1.74     -2.98   -1.24  Na2SO4:10H2O
+  Misenite        -50.68    -61.49  -10.81  K8H6(SO4)7
+  Sylvite          -2.36     -1.46    0.90  KCl
+  Thenardite       -2.60     -2.90   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 26.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                3.932e-01   3.932e-01
+	K                 5.100e-01   5.100e-01
+	Na                3.846e-01   3.846e-01
+	S(6)              2.507e-01   2.507e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.266      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 77999
+                          Density (g/cm³)  =   1.04554
+                               Volume (L)  =   1.02034
+                        Viscosity (mPa s)  =   0.95919
+                        Activity of water  =   0.978
+                 Ionic strength (mol/kgw)  =   1.145e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   3.854e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -6.837e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  10 (239 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.79707
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.650902e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.912e-07   1.825e-07    -6.536    -6.739    -0.203     -1.88
+   H+              9.283e-08   5.424e-08    -7.032    -7.266    -0.233      0.00
+   H2O             5.551e+01   9.782e-01     1.744    -0.010     0.000     18.07
+Cl            3.932e-01
+   Cl-             3.932e-01   2.347e-01    -0.405    -0.630    -0.224     19.00
+K             5.100e-01
+   K+              5.100e-01   2.736e-01    -0.292    -0.563    -0.270      9.92
+Na            3.846e-01
+   Na+             3.846e-01   2.184e-01    -0.415    -0.661    -0.246     -0.23
+S(6)          2.507e-01
+   SO4-2           2.507e-01   2.054e-02    -0.601    -1.687    -1.086     19.68
+   HSO4-           1.984e-07   1.083e-07    -6.703    -6.965    -0.263     41.16
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -0.93     -2.81   -1.88  K2SO4
+  Glaserite        -1.92     -5.72   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -2.87     -1.29    1.58  NaCl
+  Mirabilite       -1.86     -3.10   -1.24  Na2SO4:10H2O
+  Misenite        -49.10    -59.91  -10.81  K8H6(SO4)7
+  Sylvite          -2.09     -1.19    0.90  KCl
+  Thenardite       -2.71     -3.01   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 27.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                3.922e-01   3.922e-01
+	K                 4.433e-01   4.433e-01
+	Na                4.487e-01   4.487e-01
+	S(6)              2.499e-01   2.499e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.260      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 76046
+                          Density (g/cm³)  =   1.04505
+                               Volume (L)  =   1.01963
+                        Viscosity (mPa s)  =   0.96617
+                        Activity of water  =   0.978
+                 Ionic strength (mol/kgw)  =   1.142e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.816e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -8.275e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  10 (249 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.79869
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.650582e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.911e-07   1.801e-07    -6.536    -6.744    -0.208     -1.89
+   H+              9.354e-08   5.496e-08    -7.029    -7.260    -0.231      0.00
+   H2O             5.551e+01   9.782e-01     1.744    -0.010     0.000     18.07
+Cl            3.922e-01
+   Cl-             3.922e-01   2.341e-01    -0.406    -0.631    -0.224     19.00
+K             4.433e-01
+   K+              4.433e-01   2.386e-01    -0.353    -0.622    -0.269      9.92
+Na            4.487e-01
+   Na+             4.487e-01   2.565e-01    -0.348    -0.591    -0.243     -0.23
+S(6)          2.499e-01
+   SO4-2           2.499e-01   2.039e-02    -0.602    -1.691    -1.088     19.68
+   HSO4-           1.976e-07   1.089e-07    -6.704    -6.963    -0.259     41.16
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.06     -2.94   -1.88  K2SO4
+  Glaserite        -2.04     -5.84   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -2.80     -1.22    1.58  NaCl
+  Mirabilite       -1.73     -2.97   -1.24  Na2SO4:10H2O
+  Misenite        -49.57    -60.37  -10.81  K8H6(SO4)7
+  Sylvite          -2.15     -1.25    0.90  KCl
+  Thenardite       -2.57     -2.87   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 28.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                2.156e-01   2.156e-01
+	K                 5.193e-01   5.193e-01
+	Na                3.173e-01   3.173e-01
+	S(6)              3.105e-01   3.105e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.318      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 71695
+                          Density (g/cm³)  =   1.04598
+                               Volume (L)  =   1.01825
+                        Viscosity (mPa s)  =   0.96790
+                        Activity of water  =   0.982
+                 Ionic strength (mol/kgw)  =   1.147e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.448e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -8.069e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  11 (260 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.75648
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.674822e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             3.256e-07   2.067e-07    -6.487    -6.685    -0.197     -1.88
+   H+              9.229e-08   4.806e-08    -7.035    -7.318    -0.283      0.00
+   H2O             5.551e+01   9.816e-01     1.744    -0.008     0.000     18.07
+Cl            2.156e-01
+   Cl-             2.156e-01   1.287e-01    -0.666    -0.891    -0.224     19.01
+K             5.193e-01
+   K+              5.193e-01   2.681e-01    -0.285    -0.572    -0.287      9.92
+Na            3.173e-01
+   Na+             3.173e-01   1.713e-01    -0.499    -0.766    -0.268     -0.23
+S(6)          3.105e-01
+   SO4-2           3.105e-01   2.713e-02    -0.508    -1.567    -1.059     19.69
+   HSO4-           2.333e-07   1.268e-07    -6.632    -6.897    -0.265     41.16
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -0.83     -2.71   -1.88  K2SO4
+  Glaserite        -1.81     -5.61   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.24     -1.66    1.58  NaCl
+  Mirabilite       -1.94     -3.18   -1.24  Na2SO4:10H2O
+  Misenite        -48.64    -59.45  -10.81  K8H6(SO4)7
+  Sylvite          -2.36     -1.46    0.90  KCl
+  Thenardite       -2.80     -3.10   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 29.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.728e-01   1.728e-01
+	K                 2.525e-01   2.525e-01
+	Na                4.223e-01   4.223e-01
+	S(6)              2.510e-01   2.510e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.288      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 54585
+                          Density (g/cm³)  =   1.03597
+                               Volume (L)  =   1.01337
+                        Viscosity (mPa s)  =   0.97323
+                        Activity of water  =   0.985
+                 Ionic strength (mol/kgw)  =   9.258e-01
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   5.793e-17
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -3.970e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =   9 (269 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.76985
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.651022e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             3.121e-07   1.936e-07    -6.506    -6.713    -0.207     -2.22
+   H+              9.559e-08   5.149e-08    -7.020    -7.288    -0.269      0.00
+   H2O             5.551e+01   9.849e-01     1.744    -0.007     0.000     18.07
+Cl            1.728e-01
+   Cl-             1.728e-01   1.052e-01    -0.762    -0.978    -0.215     18.91
+K             2.525e-01
+   K+              2.525e-01   1.367e-01    -0.598    -0.864    -0.267      9.80
+Na            4.223e-01
+   Na+             4.223e-01   2.401e-01    -0.374    -0.620    -0.245     -0.35
+S(6)          2.510e-01
+   SO4-2           2.510e-01   2.511e-02    -0.600    -1.600    -1.000     19.16
+   HSO4-           2.165e-07   1.257e-07    -6.665    -6.901    -0.236     41.08
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.45     -3.33   -1.88  K2SO4
+  Glaserite        -2.61     -6.41   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.18     -1.60    1.58  NaCl
+  Mirabilite       -1.67     -2.91   -1.24  Na2SO4:10H2O
+  Misenite        -51.04    -61.85  -10.81  K8H6(SO4)7
+  Sylvite          -2.74     -1.84    0.90  KCl
+  Thenardite       -2.54     -2.84   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 30.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                3.916e-01   3.916e-01
+	K                 3.761e-01   3.761e-01
+	Na                5.127e-01   5.127e-01
+	S(6)              2.486e-01   2.486e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.254      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 74041
+                          Density (g/cm³)  =   1.04451
+                               Volume (L)  =   1.01890
+                        Viscosity (mPa s)  =   0.97315
+                        Activity of water  =   0.978
+                 Ionic strength (mol/kgw)  =   1.137e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   4.126e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -9.511e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  10 (279 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.80067
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.650062e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             2.909e-07   1.776e-07    -6.536    -6.750    -0.214     -1.89
+   H+              9.427e-08   5.573e-08    -7.026    -7.254    -0.228      0.00
+   H2O             5.551e+01   9.782e-01     1.744    -0.010     0.000     18.07
+Cl            3.916e-01
+   Cl-             3.916e-01   2.339e-01    -0.407    -0.631    -0.224     19.00
+K             3.761e-01
+   K+              3.761e-01   2.032e-01    -0.425    -0.692    -0.267      9.91
+Na            5.127e-01
+   Na+             5.127e-01   2.952e-01    -0.290    -0.530    -0.240     -0.23
+S(6)          2.486e-01
+   SO4-2           2.486e-01   2.020e-02    -0.604    -1.695    -1.090     19.67
+   HSO4-           1.966e-07   1.095e-07    -6.706    -6.961    -0.254     41.16
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.20     -3.08   -1.88  K2SO4
+  Glaserite        -2.19     -6.00   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -2.74     -1.16    1.58  NaCl
+  Mirabilite       -1.61     -2.85   -1.24  Na2SO4:10H2O
+  Misenite        -50.12    -60.92  -10.81  K8H6(SO4)7
+  Sylvite          -2.22     -1.32    0.90  KCl
+  Thenardite       -2.45     -2.75   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 31.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                8.440e-02   8.440e-02
+	K                 3.664e-01   3.664e-01
+	Na                3.712e-01   3.712e-01
+	S(6)              3.266e-01   3.266e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.335      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 59416
+                          Density (g/cm³)  =   1.04217
+                               Volume (L)  =   1.01445
+                        Viscosity (mPa s)  =   0.98667
+                        Activity of water  =   0.985
+                 Ionic strength (mol/kgw)  =   1.064e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =  -1.220e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -7.926e-12
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  10 (289 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.72933
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.681262e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             3.438e-07   2.157e-07    -6.464    -6.666    -0.203     -2.00
+   H+              9.459e-08   4.623e-08    -7.024    -7.335    -0.311      0.00
+   H2O             5.551e+01   9.850e-01     1.744    -0.007     0.000     18.07
+Cl            8.440e-02
+   Cl-             8.440e-02   5.071e-02    -1.074    -1.295    -0.221     18.97
+K             3.664e-01
+   K+              3.664e-01   1.878e-01    -0.436    -0.726    -0.290      9.88
+Na            3.712e-01
+   Na+             3.712e-01   1.983e-01    -0.430    -0.703    -0.272     -0.27
+S(6)          3.266e-01
+   SO4-2           3.266e-01   3.103e-02    -0.486    -1.508    -1.022     19.50
+   HSO4-           2.492e-07   1.395e-07    -6.603    -6.855    -0.252     41.13
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.08     -2.96   -1.88  K2SO4
+  Glaserite        -2.10     -5.90   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.58     -2.00    1.58  NaCl
+  Mirabilite       -1.74     -2.98   -1.24  Na2SO4:10H2O
+  Misenite        -49.57    -60.38  -10.81  K8H6(SO4)7
+  Sylvite          -2.92     -2.02    0.90  KCl
+  Thenardite       -2.61     -2.91   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 32.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                2.597e-01   2.597e-01
+	K                 6.183e-01   6.183e-01
+	Na                3.778e-01   3.778e-01
+	S(6)              3.682e-01   3.682e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.330      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 83930
+                          Density (g/cm³)  =   1.05476
+                               Volume (L)  =   1.02150
+                        Viscosity (mPa s)  =   0.98312
+                        Activity of water  =   0.978
+                 Ionic strength (mol/kgw)  =   1.364e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   4.965e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.819e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  11 (300 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.74937
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.697902e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             3.360e-07   2.118e-07    -6.474    -6.674    -0.200     -1.55
+   H+              9.042e-08   4.675e-08    -7.044    -7.330    -0.286      0.00
+   H2O             5.551e+01   9.783e-01     1.744    -0.010     0.000     18.07
+Cl            2.597e-01
+   Cl-             2.597e-01   1.527e-01    -0.586    -0.816    -0.231     19.09
+K             6.183e-01
+   K+              6.183e-01   3.090e-01    -0.209    -0.510    -0.301     10.03
+Na            3.778e-01
+   Na+             3.778e-01   1.981e-01    -0.423    -0.703    -0.280     -0.12
+S(6)          3.682e-01
+   SO4-2           3.682e-01   2.832e-02    -0.434    -1.548    -1.114     20.16
+   HSO4-           2.456e-07   1.287e-07    -6.610    -6.890    -0.281     41.23
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -0.69     -2.57   -1.88  K2SO4
+  Glaserite        -1.53     -5.33   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.10     -1.52    1.58  NaCl
+  Mirabilite       -1.81     -3.05   -1.24  Na2SO4:10H2O
+  Misenite        -48.09    -58.90  -10.81  K8H6(SO4)7
+  Sylvite          -2.23     -1.33    0.90  KCl
+  Thenardite       -2.65     -2.95   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 33.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                2.159e-01   2.159e-01
+	K                 3.130e-01   3.130e-01
+	Na                5.253e-01   5.253e-01
+	S(6)              3.112e-01   3.112e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.301      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 66112
+                          Density (g/cm³)  =   1.04495
+                               Volume (L)  =   1.01618
+                        Viscosity (mPa s)  =   0.99392
+                        Activity of water  =   0.981
+                 Ionic strength (mol/kgw)  =   1.149e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.095e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -1.224e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  11 (311 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.76029
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.675102e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             3.259e-07   1.985e-07    -6.487    -6.702    -0.215     -1.87
+   H+              9.471e-08   5.004e-08    -7.024    -7.301    -0.277      0.00
+   H2O             5.551e+01   9.815e-01     1.744    -0.008     0.000     18.07
+Cl            2.159e-01
+   Cl-             2.159e-01   1.288e-01    -0.666    -0.890    -0.224     19.01
+K             3.130e-01
+   K+              3.130e-01   1.629e-01    -0.504    -0.788    -0.284      9.92
+Na            5.253e-01
+   Na+             5.253e-01   2.891e-01    -0.280    -0.539    -0.259     -0.23
+S(6)          3.112e-01
+   SO4-2           3.112e-01   2.658e-02    -0.507    -1.575    -1.068     19.69
+   HSO4-           2.312e-07   1.293e-07    -6.636    -6.888    -0.252     41.16
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.27     -3.15   -1.88  K2SO4
+  Glaserite        -2.25     -6.05   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.01     -1.43    1.58  NaCl
+  Mirabilite       -1.49     -2.73   -1.24  Na2SO4:10H2O
+  Misenite        -50.33    -61.14  -10.81  K8H6(SO4)7
+  Sylvite          -2.58     -1.68    0.90  KCl
+  Thenardite       -2.35     -2.65   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 34.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.058e-01   1.058e-01
+	K                 4.564e-01   4.564e-01
+	Na                4.634e-01   4.634e-01
+	S(6)              4.070e-01   4.070e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.351      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 72297
+                          Density (g/cm³)  =   1.05276
+                               Volume (L)  =   1.01766
+                        Viscosity (mPa s)  =   1.01139
+                        Activity of water  =   0.982
+                 Ionic strength (mol/kgw)  =   1.327e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   4.053e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -2.291e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  11 (322 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.71638
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.713422e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             3.601e-07   2.230e-07    -6.444    -6.652    -0.208     -1.61
+   H+              9.363e-08   4.455e-08    -7.029    -7.351    -0.323      0.00
+   H2O             5.551e+01   9.817e-01     1.744    -0.008     0.000     18.07
+Cl            1.058e-01
+   Cl-             1.058e-01   6.235e-02    -0.976    -1.205    -0.230     19.07
+K             4.564e-01
+   K+              4.564e-01   2.235e-01    -0.341    -0.651    -0.310     10.01
+Na            4.634e-01
+   Na+             4.634e-01   2.375e-01    -0.334    -0.624    -0.290     -0.14
+S(6)          4.070e-01
+   SO4-2           4.070e-01   3.302e-02    -0.390    -1.481    -1.091     20.08
+   HSO4-           2.665e-07   1.430e-07    -6.574    -6.845    -0.270     41.22
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -0.90     -2.78   -1.88  K2SO4
+  Glaserite        -1.74     -5.54   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.41     -1.83    1.58  NaCl
+  Mirabilite       -1.57     -2.81   -1.24  Na2SO4:10H2O
+  Misenite        -48.88    -59.68  -10.81  K8H6(SO4)7
+  Sylvite          -2.76     -1.86    0.90  KCl
+  Thenardite       -2.43     -2.73   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 35.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                2.594e-01   2.594e-01
+	K                 3.740e-01   3.740e-01
+	Na                6.256e-01   6.256e-01
+	S(6)              3.701e-01   3.701e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.310      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 77159
+                          Density (g/cm³)  =   1.05367
+                               Volume (L)  =   1.01906
+                        Viscosity (mPa s)  =   1.01465
+                        Activity of water  =   0.978
+                 Ionic strength (mol/kgw)  =   1.370e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   4.216e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -2.781e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  11 (333 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.75301
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.698662e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             3.365e-07   2.023e-07    -6.473    -6.694    -0.221     -1.54
+   H+              9.341e-08   4.894e-08    -7.030    -7.310    -0.281      0.00
+   H2O             5.551e+01   9.781e-01     1.744    -0.010     0.000     18.07
+Cl            2.594e-01
+   Cl-             2.594e-01   1.525e-01    -0.586    -0.817    -0.231     19.09
+K             3.740e-01
+   K+              3.740e-01   1.885e-01    -0.427    -0.725    -0.298     10.03
+Na            6.256e-01
+   Na+             6.256e-01   3.354e-01    -0.204    -0.474    -0.271     -0.12
+S(6)          3.701e-01
+   SO4-2           3.701e-01   2.766e-02    -0.432    -1.558    -1.127     20.17
+   HSO4-           2.430e-07   1.316e-07    -6.614    -6.881    -0.266     41.23
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -1.13     -3.01   -1.88  K2SO4
+  Glaserite        -1.96     -5.76   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -2.87     -1.29    1.58  NaCl
+  Mirabilite       -1.36     -2.60   -1.24  Na2SO4:10H2O
+  Misenite        -49.76    -60.57  -10.81  K8H6(SO4)7
+  Sylvite          -2.44     -1.54    0.90  KCl
+  Thenardite       -2.21     -2.51   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+Initial solution 36.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                1.272e-01   1.272e-01
+	K                 5.462e-01   5.462e-01
+	Na                5.548e-01   5.548e-01
+	S(6)              4.869e-01   4.869e-01
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.364      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 84643
+                          Density (g/cm³)  =   1.06311
+                               Volume (L)  =   1.02096
+                        Viscosity (mPa s)  =   1.03683
+                        Activity of water  =   0.978
+                 Ionic strength (mol/kgw)  =   1.588e+00
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   6.277e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -5.114e-11
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =  -0.00
+                               Iterations  =  11 (344 overall)
+                         Gamma iterations  =   4
+                      Osmotic coefficient  =   0.70596
+                         Density of water  =   0.99704
+                                  Total H  = 1.110124e+02
+                                  Total O  = 5.745382e+01
+
+----------------------------Distribution of species----------------------------
+
+                                                    MacInnes  MacInnes
+                                MacInnes       Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             3.729e-07   2.292e-07    -6.428    -6.640    -0.211     -1.22
+   H+              9.203e-08   4.322e-08    -7.036    -7.364    -0.328      0.00
+   H2O             5.551e+01   9.784e-01     1.744    -0.009     0.000     18.07
+Cl            1.272e-01
+   Cl-             1.272e-01   7.396e-02    -0.896    -1.131    -0.235     19.16
+K             5.462e-01
+   K+              5.462e-01   2.575e-01    -0.263    -0.589    -0.327     10.14
+Na            5.548e-01
+   Na+             5.548e-01   2.747e-01    -0.256    -0.561    -0.305     -0.03
+S(6)          4.869e-01
+   SO4-2           4.869e-01   3.455e-02    -0.313    -1.462    -1.149     20.61
+   HSO4-           2.809e-07   1.452e-07    -6.551    -6.838    -0.287     41.30
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Arcanite         -0.76     -2.64   -1.88  K2SO4
+  Glaserite        -1.45     -5.25   -3.80  NaK3(SO4)2
+  H2O(g)           -1.51     -0.01    1.50  H2O
+  Halite           -3.27     -1.69    1.58  NaCl
+  Mirabilite       -1.44     -2.68   -1.24  Na2SO4:10H2O
+  Misenite        -48.32    -59.13  -10.81  K8H6(SO4)7
+  Sylvite          -2.62     -1.72    0.90  KCl
+  Thenardite       -2.28     -2.58   -0.30  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+
