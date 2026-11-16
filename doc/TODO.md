@@ -25,9 +25,12 @@ To decide:
 
 ### 2. Thermoddem entries whose ΔG and log K disagree
 
-About 40 entries (aqueous species and minerals) have a ΔG that does not
-reproduce their published log K at 25 °C (median deviation 1.9 log units,
-maximum 11). HKF computes log K from ΔG.
+16 minerals have a ΔG that does not reproduce their published log K at 25 °C,
+by 0.02 to 0.075 log units (see section 1.1 of
+[thermoddem_fixme.md](thermoddem_fixme.md)). HKF computes log K from ΔG.
+The report also lists other inconsistencies to discuss with the BRGM: Cp° of 185
+aqueous species that disagrees with their HKF parameters, 112 log K polynomials
+that depart from their log K points, and 20 implausible mineral Cp° values.
 
 - [ ] Decide with the BRGM, after they have reviewed the summary below, whether
       to compute log K from ΔG or keep Thermoddem's published log K.
@@ -53,14 +56,7 @@ maximum 11). HKF computes log K from ΔG.
 
 ## Things to do
 
-- [ ] Produce a summary of the missing and inconsistent Thermoddem entries, to
-      submit to the BRGM:
-  - [ ] aqueous species without HKF parameters, without S, without Cp or without
-        molar volume;
-  - [ ] minerals without Maier-Kelley Cp, without S or without molar volume;
-  - [ ] gases without molar volume;
-  - [ ] entries whose ΔG does not reproduce the published log K at 25 °C, with
-        both values and the deviation;
-  - [ ] the reaction conventions observed (formation reactions for aqueous species,
-        dissolution reactions for minerals and gases), so that they can confirm them.
+- [x] Produce a summary of the missing and inconsistent Thermoddem entries:
+      [thermoddem_fixme.md](thermoddem_fixme.md).
+- [ ] Submit it to the BRGM.
 - [ ] Complete the Thermoddem section of `plan.md` once the activity model is chosen.
