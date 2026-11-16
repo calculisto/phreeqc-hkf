@@ -1,0 +1,18 @@
+[submodule "external/calculisto/array"]
+	path = external/calculisto/array
+	url = https://github.com/calculisto/array
+[submodule "external/calculisto/auto_diff"]
+	path = external/calculisto/auto_diff
+	url = https://github.com/calculisto/auto_diff
+[submodule "external/calculisto/finite_difference"]
+	path = external/calculisto/finite_difference
+	url = https://github.com/calculisto/finite_difference
+[submodule "external/calculisto/root_finding"]
+	path = external/calculisto/root_finding
+	url = https://github.com/calculisto/root_finding
+[submodule "external/calculisto/iapws"]
+	path = external/calculisto/iapws
+	url = https://github.com/calculisto/iapws
+[submodule "external/calculisto/hkf"]
+	path = external/calculisto/hkf
+	url = https://github.com/calculisto/hkf
