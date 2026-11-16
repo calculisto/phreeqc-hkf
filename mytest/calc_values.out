@@ -1,0 +1,142 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: calc_values
+  Output file: calc_values.out
+Database file: ../database/phreeqc.dat
+
+------------------
+Reading data base.
+------------------
+
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	RATES
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	database ../database/phreeqc.dat
+	SELECTED_OUTPUT 101
+	    file                 calc_values_101.sel
+	USER_PUNCH 101
+	    headings Mu SC
+	    start
+	10 PUNCH STR_F$(MU, 20, 12)
+	20 PUNCH STR_F$(SC, 20, 10)
+	    end
+	SOLUTION
+	 Ca 1
+	 C(4) 45.14
+	 pH 7 charge
+	CALCULATE_VALUES
+	    calc1
+	    start 
+	    10  c2 = calc_value("calc2")
+	    20  c1 = get(1)
+	    30 save c1 + c2 
+	    40 print "calc1 ", c1
+	    end 
+	    calc2
+	    start 
+	    20  c2 = get(2)
+	    30 save c2 
+	    40 print "calc2 ", c2
+	    end     
+	USER_PRINT
+	10 put(2, 1)
+	20 put(3, 2)
+	30 print calc_value("calc1"), get(1), get(2)
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+----------------------------------User print-----------------------------------
+
+calc2             3 
+calc1             2 
+           5            2            3 
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	C(4)              4.514e-02   4.514e-02
+	Ca                1.000e-03   1.000e-03
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   4.996      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 194
+                          Density (g/cm³)  =   0.99757
+                               Volume (L)  =   1.00450
+                        Viscosity (mPa s)  =   0.89434
+                        Activity of water  =   0.999
+                 Ionic strength (mol/kgw)  =   3.011e-03
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   2.000e-03
+                       Total CO2 (mol/kg)  =   4.514e-02
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   1.227e-17
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   8
+                                  Total H  = 1.110145e+02
+                                  Total O  = 5.559851e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   H+              1.068e-05   1.010e-05    -4.972    -4.996    -0.024      0.00
+   OH-             1.064e-09   1.001e-09    -8.973    -8.999    -0.026     -4.08
+   H2O             5.551e+01   9.992e-01     1.744    -0.000     0.000     18.07
+C(4)          4.514e-02
+   CO2             4.307e-02   4.309e-02    -1.366    -1.366     0.000     34.79
+   HCO3-           2.011e-03   1.896e-03    -2.697    -2.722    -0.025     24.60
+   (CO2)2          3.017e-05   3.018e-05    -4.520    -4.520     0.000     68.75
+   CaCO3           1.168e-08   1.169e-08    -7.933    -7.932     0.000    -14.60
+   CO3-2           1.114e-08   8.804e-09    -7.953    -8.055    -0.102     -4.57
+   CaHCO3+         1.392e-10   1.314e-10    -9.856    -9.881    -0.025      9.69
+Ca            1.000e-03
+   Ca+2            1.000e-03   7.903e-04    -3.000    -3.102    -0.102    -18.06
+   CaCO3           1.168e-08   1.169e-08    -7.933    -7.932     0.000    -14.60
+   CaHCO3+         1.392e-10   1.314e-10    -9.856    -9.881    -0.025      9.69
+   CaOH+           1.378e-11   1.298e-11   -10.861   -10.887    -0.026     (0)  
+H(0)          1.443e-21
+   H2              7.216e-22   7.221e-22   -21.142   -21.141     0.000     14.99
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -50.081   -50.080     0.000     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Aragonite        -2.82    -11.16   -8.34  CaCO3
+  Calcite          -2.71    -11.16   -8.45  CaCO3
+  CO2(g)            0.10     -1.37   -1.47  CO2
+  H2(g)           -18.04    -21.14   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  O2(g)           -47.19    -50.08   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+

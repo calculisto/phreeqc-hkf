@@ -1,0 +1,529 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: species_formula
+  Output file: species_formula.out
+Database file: ../database/phreeqc.dat
+
+------------------
+Reading data base.
+------------------
+
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	RATES
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	DATABASE ../database/phreeqc.dat
+	SELECTED_OUTPUT 101
+	    file                 species_formula_101.sel
+	USER_PUNCH 101
+	    headings Mu SC
+	    start
+	10 PUNCH STR_F$(MU, 20, 12)
+	20 PUNCH STR_F$(SC, 20, 10)
+	    end
+	SOLUTION 1
+		Na	1
+		Cl	1
+		Al	2
+		S(6)	3
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Al                2.000e-03   2.000e-03
+	Cl                1.000e-03   1.000e-03
+	Na                1.000e-03   1.000e-03
+	S(6)              3.000e-03   3.000e-03
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.000    
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 661
+                          Density (g/cm³)  =   0.99751
+                               Volume (L)  =   1.00303
+                        Viscosity (mPa s)  =   0.89120
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   7.921e-03
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   7.775e-03
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -7.775e-03
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  = -78.72
+                               Iterations  =   8
+                                  Total H  = 1.110202e+02
+                                  Total O  = 5.552599e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.113e-07   1.012e-07    -6.954    -6.995    -0.041     -4.05
+   H+              1.086e-07   1.000e-07    -6.964    -7.000    -0.036      0.00
+   H2O             5.551e+01   9.999e-01     1.744    -0.000     0.000     18.07
+Al            2.000e-03
+   Al(OH)4-        1.844e-03   1.681e-03    -2.734    -2.774    -0.040     (0)  
+   Al(OH)3         8.903e-05   8.919e-05    -4.050    -4.050     0.001     (0)  
+   Al(OH)2+        6.626e-05   6.054e-05    -4.179    -4.218    -0.039     (0)  
+   AlOH+2          1.109e-06   7.725e-07    -5.955    -6.112    -0.157    -27.58
+   AlSO4+          5.582e-08   5.089e-08    -7.253    -7.293    -0.040     (0)  
+   Al+3            1.638e-08   7.778e-09    -7.786    -8.109    -0.323    -41.93
+   Al(SO4)2-       3.652e-09   3.330e-09    -8.437    -8.478    -0.040     (0)  
+   AlHSO4+2        6.551e-16   4.513e-16   -15.184   -15.346    -0.162     (0)  
+Cl            1.000e-03
+   Cl-             1.000e-03   9.101e-04    -3.000    -3.041    -0.041     18.13
+   HCl             3.111e-11   3.135e-11   -10.507   -10.504     0.003     20.36
+H(0)          1.413e-25
+   H2              7.066e-26   7.079e-26   -25.151   -25.150     0.001     14.99
+Na            1.000e-03
+   Na+             9.821e-04   8.959e-04    -3.008    -3.048    -0.040     -1.39
+   NaSO4-          1.787e-05   1.628e-05    -4.748    -4.788    -0.040     16.92
+   Na2SO4          7.102e-12   7.113e-12   -11.149   -11.148     0.001     47.96
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -42.063   -42.063     0.001     30.40
+S(6)          3.000e-03
+   SO4-2           2.982e-03   2.069e-03    -2.525    -2.684    -0.159     14.66
+   NaSO4-          1.787e-05   1.628e-05    -4.748    -4.788    -0.040     16.92
+   AlSO4+          5.582e-08   5.089e-08    -7.253    -7.293    -0.040     (0)  
+   HSO4-           2.208e-08   2.012e-08    -7.656    -7.696    -0.040     40.33
+   Al(SO4)2-       3.652e-09   3.330e-09    -8.437    -8.478    -0.040     (0)  
+   Na2SO4          7.102e-12   7.113e-12   -11.149   -11.148     0.001     47.96
+   AlHSO4+2        6.551e-16   4.513e-16   -15.184   -15.346    -0.162     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Al(OH)3(a)        2.09     12.89   10.80  Al(OH)3
+  Gibbsite          4.78     12.89    8.11  Al(OH)3
+  H2(g)           -22.05    -25.15   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  Halite           -7.66     -6.09    1.57  NaCl
+  Mirabilite       -8.07     -8.78   -0.71  Na2SO4:10H2O
+  O2(g)           -39.17    -42.06   -2.89  O2
+  Thenardite       -9.43     -8.78    0.65  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+
+	EXCHANGE 1
+		CaX2 0.5
+	END
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 3.
+------------------------------------
+
+	SURFACE 1
+		Hfo_wOH  .01 600 1
+	END
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 4.
+------------------------------------
+
+	USE solution 1
+	USE exchange 1
+	USE surface 1
+	USER_PRINT
+	10 t = SYS("aq", count, name$, type$, moles)
+	20 for i = 1 to count
+	30   ty$ = SPECIES_FORMULA(name$(i), count_s, elt$, coef)
+	40   print pad(name$(i), 15), pad(type$(i), 5), str_e$(moles(i), 15,2), "   ", ty$
+	50   for j = 1 to count_s
+	60     print pad(blank$, 5), pad(elt$(j),5), str_f$(coef(j), 5, 0)
+	70   next j
+	80 next i
+	110 t = SYS("ex", count, name$, type$, moles)
+	120 for i = 1 to count
+	130   ty$ = SPECIES_FORMULA(name$(i), count_s, elt$, coef)
+	140   PRINT pad(name$(i), 15), pad(type$(i), 5), str_e$(moles(i), 15,2), "   ", ty$
+	145   f = EQ_FRAC(name$(i), equiv, ex_name$)
+	147   PRINT "      equivalent fraction:", f, MOL(name$(i))*equiv/TOT(ex_name$), ex_name$, equiv, MOL(name$(i)), TOT(ex_name$)
+	150   for j = 1 to count_s
+	160     PRINT PAD(blank$, 5), PAD(elt$(j),5), STR_F$(coef(j), 5, 0)
+	170   next j
+	180 next i
+	210 t = SYS("surf", count, name$, type$, moles)
+	220 for i = 1 to count
+	230   ty$ = SPECIES_FORMULA(name$(i), count_s, elt$, coef)
+	240   PRINT pad(name$(i), 15), pad(type$(i), 5), str_e$(moles(i), 15,2), "   ", ty$
+	245   f = EQ_FRAC(name$(i), equiv, ex_name$)
+	247   PRINT "      equivalent fraction:", f, MOL(name$(i))*equiv/TOT(ex_name$), ex_name$, equiv, MOL(name$(i)), TOT(ex_name$)
+	250   for j = 1 to count_s
+	260     PRINT PAD(blank$, 5), PAD(elt$(j),5), STR_F$(coef(j), 5, 0)
+	270   next j
+	280 next i
+	300 n$ = "AbX4"
+	310 ty$ = SPECIES_FORMULA$(n$, count_s, elt$, coef)
+	320 PRINT n$, ty$, count_s
+	400 f = EQ_FRAC(n$, equiv, ex_name$)
+	410 PRINT n$, f, equiv, ex_name$
+	420 n$ = "AlOH4-"
+	430 f = EQ_FRAC(n$, equiv, ex_name$)
+	440 PRINT n$, f, equiv, "/" + ex_name$ + "/"
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+Using solution 1.	
+Using exchange 1.	
+Using surface 1.	
+
+----------------------------------User print-----------------------------------
+
+SO4-2           aq           2.73e-03     aq 
+      O         4 
+      S         1 
+      charge    -2 
+Al(OH)4-        aq           1.98e-03     aq 
+      Al        1 
+      H         4 
+      O         4 
+      charge    -1 
+Cl-             aq           1.00e-03     aq 
+      Cl        1 
+      charge    -1 
+Ca+2            aq           3.09e-04     aq 
+      Ca        1 
+      charge     2 
+CaSO4           aq           5.76e-05     aq 
+      Ca        1 
+      O         4 
+      S         1 
+      charge     0 
+Na+             aq           4.23e-05     aq 
+      Na        1 
+      charge     1 
+Al(OH)3         aq           1.26e-05     aq 
+      Al        1 
+      H         3 
+      O         3 
+      charge     0 
+Al(OH)2+        aq           1.24e-06     aq 
+      Al        1 
+      H         2 
+      O         2 
+      charge     1 
+OH-             aq           8.43e-07     aq 
+      H         1 
+      O         1 
+      charge    -1 
+NaSO4-          aq           7.09e-07     aq 
+      Na        1 
+      O         4 
+      S         1 
+      charge    -1 
+H+              aq           1.43e-08     aq 
+      H         1 
+      charge     1 
+CaOH+           aq           2.99e-09     aq 
+      Ca        1 
+      H         1 
+      O         1 
+      charge     1 
+AlOH+2          aq           2.72e-09     aq 
+      Al        1 
+      H         1 
+      O         1 
+      charge     2 
+HSO4-           aq           2.68e-09     aq 
+      H         1 
+      O         4 
+      S         1 
+      charge    -1 
+AlSO4+          aq           1.67e-11     aq 
+      Al        1 
+      O         4 
+      S         1 
+      charge     1 
+CaHSO4+         aq           6.98e-12     aq 
+      Ca        1 
+      H         1 
+      O         4 
+      S         1 
+      charge     1 
+Al+3            aq           5.26e-12     aq 
+      Al        1 
+      charge     3 
+HCl             aq           4.11e-12     aq 
+      Cl        1 
+      H         1 
+      charge     0 
+Al(SO4)2-       aq           1.01e-12     aq 
+      Al        1 
+      O         8 
+      S         2 
+      charge    -1 
+Na2SO4          aq           1.22e-14     aq 
+      Na        2 
+      O         4 
+      S         1 
+      charge     0 
+H2              aq           9.13e-16     aq 
+      H         2 
+      charge     0 
+AlHSO4+2        aq           2.57e-20     aq 
+      Al        1 
+      H         1 
+      O         4 
+      S         1 
+      charge     2 
+HS-             aq           3.43e-25     aq 
+      H         1 
+      S         1 
+      charge    -1 
+H2S             aq           3.60e-26     aq 
+      H         2 
+      S         1 
+      charge     0 
+S-2             aq           4.10e-30     aq 
+      S         1 
+      charge    -2 
+(H2S)2          aq           0.00e+00     aq 
+      H         4 
+      S         2 
+      charge     0 
+O2              aq           0.00e+00     aq 
+      O         2 
+      charge     0 
+CaX2            ex           5.00e-01     ex 
+      equivalent fraction:   9.9904e-01   9.9904e-01 X            2   4.9952e-01   1.0000e+00 
+      Ca        1 
+      X         2 
+      charge     0 
+NaX             ex           9.57e-04     ex 
+      equivalent fraction:   9.5703e-04   9.5703e-04 X            1   9.5703e-04   1.0000e+00 
+      Na        1 
+      X         1 
+      charge     0 
+AlOHX2          ex           3.46e-06     ex 
+      equivalent fraction:   6.9229e-06   6.9229e-06 X            2   3.4615e-06   1.0000e+00 
+      Al        1 
+      H         1 
+      O         1 
+      X         2 
+      charge     0 
+AlX3            ex           5.23e-08     ex 
+      equivalent fraction:   1.5703e-07   1.5703e-07 X            3   5.2343e-08   1.0000e+00 
+      Al        1 
+      X         3 
+      charge     0 
+Hfo_wOH         surf         7.41e-03     surf 
+      equivalent fraction:   7.4115e-01   7.4115e-01 Hfo_w            1   7.4115e-03   1.0000e-02 
+      H         1 
+      Hfo_w     1 
+      O         1 
+      charge     0 
+Hfo_wOH2+       surf         1.28e-03     surf 
+      equivalent fraction:   1.2813e-01   1.2813e-01 Hfo_w            1   1.2813e-03   1.0000e-02 
+      H         2 
+      Hfo_w     1 
+      O         1 
+      charge     1 
+Hfo_wO-         surf         9.82e-04     surf 
+      equivalent fraction:   9.8208e-02   9.8208e-02 Hfo_w            1   9.8208e-04   1.0000e-02 
+      Hfo_w     1 
+      O         1 
+      charge    -1 
+Hfo_wOHSO4-2    surf         1.93e-04     surf 
+      equivalent fraction:   1.9276e-02   1.9276e-02 Hfo_w            1   1.9276e-04   1.0000e-02 
+      H         1 
+      Hfo_w     1 
+      O         5 
+      S         1 
+      charge    -2 
+Hfo_wOCa+       surf         1.16e-04     surf 
+      equivalent fraction:   1.1565e-02   1.1565e-02 Hfo_w            1   1.1565e-04   1.0000e-02 
+      Ca        1 
+      Hfo_w     1 
+      O         1 
+      charge     1 
+Hfo_wSO4-       surf         1.67e-05     surf 
+      equivalent fraction:   1.6704e-03   1.6704e-03 Hfo_w            1   1.6704e-05   1.0000e-02 
+      Hfo_w     1 
+      O         4 
+      S         1 
+      charge    -1 
+AbX4 none            0 
+AbX4            0            0  
+AlOH4-            0            0 // 
+
+------------------------------Surface composition------------------------------
+
+Diffuse Double Layer Surface-Complexation Model
+
+Hfo           
+	  1.269e-05  Surface charge, eq
+	  2.041e-03  sigma, C/m²
+	  1.019e-02  psi, V
+	 -3.965e-01  -F*psi/RT
+	  6.726e-01  exp(-F*psi/RT)
+	  6.000e+02  specific area, m²/g
+	  6.000e+02  m² for   1.000e+00 g
+
+
+Hfo_w         
+	  1.000e-02  moles
+	                                   Mole                     Log
+	Species               Moles    Fraction    Molality    Molality
+
+	Hfo_wOH           7.411e-03       0.741   7.412e-03      -2.130
+	Hfo_wOH2+         1.281e-03       0.128   1.281e-03      -2.892
+	Hfo_wO-           9.821e-04       0.098   9.821e-04      -3.008
+	Hfo_wOHSO4-2      1.928e-04       0.019   1.928e-04      -3.715
+	Hfo_wOCa+         1.156e-04       0.012   1.156e-04      -3.937
+	Hfo_wSO4-         1.670e-05       0.002   1.670e-05      -4.777
+
+-----------------------------Exchange composition------------------------------
+
+X                1.000e+00 mol
+
+	                               Equiv-    Equivalent      Log 
+	Species             Moles      alents      Fraction     Gamma
+
+	CaX2              4.995e-01   9.990e-01   9.990e-01    -0.154
+	NaX               9.570e-04   9.570e-04   9.570e-04    -0.039
+	AlOHX2            3.461e-06   6.923e-06   6.923e-06     0.040
+	AlX3              5.234e-08   1.570e-07   1.570e-07    -0.318
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Al                1.996e-03   1.996e-03
+	Ca                3.664e-04   3.664e-04
+	Cl                1.000e-03   1.000e-03
+	Na                4.297e-05   4.297e-05
+	S                 2.791e-03   2.791e-03
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   7.880      Charge balance
+                                       pe  =  -1.936      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 611
+                          Density (g/cm³)  =   0.99750
+                               Volume (L)  =   1.00302
+                        Viscosity (mPa s)  =   0.89162
+                        Activity of water  =   1.000
+                 Ionic strength (mol/kgw)  =   7.596e-03
+                       Mass of water (kg)  =   1.000e+00
+                 Total alkalinity (eq/kg)  =   7.972e-03
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =  -7.787e-03
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  = -85.48
+                               Iterations  =  25
+                                  Total H  = 1.110200e+02
+                                  Total O  = 5.552517e+01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             8.426e-07   7.678e-07    -6.074    -6.115    -0.040     -4.05
+   H+              1.430e-08   1.318e-08    -7.845    -7.880    -0.035      0.00
+   H2O             5.551e+01   9.999e-01     1.744    -0.000     0.000     18.07
+Al            1.996e-03
+   Al(OH)4-        1.983e-03   1.811e-03    -2.703    -2.742    -0.039     (0)  
+   Al(OH)3         1.264e-05   1.267e-05    -4.898    -4.897     0.001     (0)  
+   Al(OH)2+        1.238e-06   1.133e-06    -5.907    -5.946    -0.038     (0)  
+   AlOH+2          2.717e-09   1.906e-09    -8.566    -8.720    -0.154    -27.59
+   AlSO4+          1.672e-11   1.527e-11   -10.777   -10.816    -0.039     (0)  
+   Al+3            5.262e-12   2.530e-12   -11.279   -11.597    -0.318    -41.94
+   Al(SO4)2-       1.009e-12   9.213e-13   -11.996   -12.036    -0.039     (0)  
+   AlHSO4+2        2.573e-20   1.784e-20   -19.590   -19.749    -0.159     (0)  
+Ca            3.664e-04
+   Ca+2            3.088e-04   2.165e-04    -3.510    -3.665    -0.154    -17.96
+   CaSO4           5.758e-05   5.763e-05    -4.240    -4.239     0.000      7.22
+   CaOH+           2.986e-09   2.725e-09    -8.525    -8.565    -0.040     (0)  
+   CaHSO4+         6.975e-12   6.366e-12   -11.156   -11.196    -0.040     (0)  
+Cl            1.000e-03
+   Cl-             1.000e-03   9.117e-04    -3.000    -3.040    -0.040     18.13
+   HCl             4.109e-12   4.140e-12   -11.386   -11.383     0.003     20.36
+H(0)          1.825e-15
+   H2              9.126e-16   9.143e-16   -15.040   -15.039     0.001     14.99
+Na            4.297e-05
+   Na+             4.227e-05   3.862e-05    -4.374    -4.413    -0.039     -1.40
+   NaSO4-          7.092e-07   6.475e-07    -6.149    -6.189    -0.040     16.91
+   Na2SO4          1.217e-14   1.219e-14   -13.915   -13.914     0.001     47.96
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -62.286   -62.285     0.001     30.40
+S(-2)         3.792e-25
+   HS-             3.432e-25   3.127e-25   -24.464   -24.505    -0.040     20.66
+   H2S             3.598e-26   3.604e-26   -25.444   -25.443     0.001     36.27
+   S-2             4.099e-30   2.865e-30   -29.387   -29.543    -0.156     (0)  
+   (H2S)2          0.000e+00   0.000e+00   -52.165   -52.165     0.001     30.09
+S(6)          2.791e-03
+   SO4-2           2.732e-03   1.908e-03    -2.563    -2.719    -0.156     14.66
+   CaSO4           5.758e-05   5.763e-05    -4.240    -4.239     0.000      7.22
+   NaSO4-          7.092e-07   6.475e-07    -6.149    -6.189    -0.040     16.91
+   HSO4-           2.680e-09   2.446e-09    -8.572    -8.612    -0.040     40.33
+   AlSO4+          1.672e-11   1.527e-11   -10.777   -10.816    -0.039     (0)  
+   CaHSO4+         6.975e-12   6.366e-12   -11.156   -11.196    -0.040     (0)  
+   Al(SO4)2-       1.009e-12   9.213e-13   -11.996   -12.036    -0.039     (0)  
+   Na2SO4          1.217e-14   1.219e-14   -13.915   -13.914     0.001     47.96
+   AlHSO4+2        2.573e-20   1.784e-20   -19.590   -19.749    -0.159     (0)  
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  Al(OH)3(a)        1.24     12.04   10.80  Al(OH)3
+  Anhydrite        -2.07     -6.38   -4.31  CaSO4
+  Gibbsite          3.93     12.04    8.11  Al(OH)3
+  Gypsum           -1.84     -6.38   -4.55  CaSO4:2H2O
+  H2(g)           -11.94    -15.04   -3.10  H2
+  H2O(g)           -1.50     -0.00    1.50  H2O
+  H2S(g)          -24.45    -32.38   -7.94  H2S
+  Halite           -9.02     -7.45    1.57  NaCl
+  Mirabilite      -10.84    -11.55   -0.71  Na2SO4:10H2O
+  O2(g)           -59.39    -62.28   -2.89  O2
+  Sulfur          -18.44    -13.55    4.88  S
+  Thenardite      -12.20    -11.55    0.65  Na2SO4
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 5.
+------------------------------------
+

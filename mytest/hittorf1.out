@@ -1,0 +1,692 @@
+WARNING: Database file from DATABASE keyword is used; command line argument ignored.
+   Input file: hittorf1
+  Output file: hittorf1.out
+Database file: ../database/phreeqc.dat
+
+------------------
+Reading data base.
+------------------
+
+	SOLUTION_MASTER_SPECIES
+	SOLUTION_SPECIES
+	PHASES
+	GAS_BINARY_PARAMETERS
+	EXCHANGE_MASTER_SPECIES
+	EXCHANGE_SPECIES
+	SURFACE_MASTER_SPECIES
+	SURFACE_SPECIES
+	MEAN_GAMMAS
+	RATES
+	END
+------------------------------------
+Reading input data for simulation 1.
+------------------------------------
+
+	database ../database/phreeqc.dat
+	SELECTED_OUTPUT 101
+	    file                 hittorf1_101.sel
+	USER_PUNCH 101
+	    headings Mu SC
+	    start
+	10 PUNCH STR_F$(MU, 20, 12)
+	20 PUNCH STR_F$(SC, 20, 10)
+	    end
+	SOLUTION_MASTER_SPECIES
+	Ag Ag+ 0 Ag 1
+	SOLUTION_SPECIES
+	Ag+ = Ag+
+	PHASES
+	AgMetal             437
+	        Ag = Ag+ + e- 
+	        log_k           -13.510
+	        delta_h 25.234 kcal
+	Cerargyrite         439
+	        AgCl = Ag+ + Cl- 
+	        log_k           -9.750
+	        delta_h 15.652 kcal
+	EQUILIBRIUM_PHASES 0
+	 AgMetal
+	 Cerargyrite
+	SOLUTION 0 cathode
+	water 18e-3
+	pH 7 charge
+	 Cl 592
+	 Na 592
+	pH 7 charge
+	 Cl 3660
+	 Na 3660
+	SAVE solution 0
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 0.	cathode
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                3.660e+00   6.588e-02
+	Na                3.660e+00   6.588e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.950      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 210850
+                          Density (g/cm³)  =   1.12659
+                               Volume (L)  =   0.01940
+                        Viscosity (mPa s)  =   1.30116
+                        Activity of water  =   0.876
+                 Ionic strength (mol/kgw)  =   3.660e+00
+                       Mass of water (kg)  =   1.800e-02
+                 Total alkalinity (eq/kg)  =  -2.679e-16
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   2.354e-17
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   4
+                                  Total H  = 1.998224e+00
+                                  Total O  = 9.991119e-01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.595e-07   7.901e-08    -6.797    -7.102    -0.305      1.66
+   H+              1.572e-07   1.122e-07    -6.804    -6.950    -0.147      0.00
+   H2O             5.551e+01   8.756e-01     1.744    -0.058     0.000     18.07
+Cl            3.660e+00
+   Cl-             3.660e+00   2.130e+00     0.563     0.328    -0.235     19.69
+   HCl             2.278e-09   8.229e-08    -8.642    -7.085     1.558     20.36
+H(0)          7.352e-26
+   H2              3.676e-26   8.905e-26   -25.435   -25.050     0.384     14.99
+Na            3.660e+00
+   Na+             3.660e+00   3.889e+00     0.563     0.590     0.026      0.67
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -42.743   -42.377     0.366     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  H2(g)           -21.95    -25.05   -3.10  H2
+  H2O(g)           -1.56     -0.06    1.50  H2O
+  Halite           -0.65      0.92    1.57  NaCl
+  O2(g)           -39.48    -42.38   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+Using solution 0.	cathode
+Using pure phase assemblage 0.	
+
+-------------------------------Phase assemblage--------------------------------
+
+                                                      Moles in assemblage
+Phase               SI  log IAP  log K(T, P)   Initial       Final       Delta
+
+AgMetal           0.00   -13.51    -13.51    1.000e+01   1.000e+01   8.274e-18
+Cerargyrite       0.00    -9.75     -9.75    1.000e+01   1.000e+01  -8.953e-13
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Ag                4.973e-11   8.951e-13
+	Cl                3.660e+00   6.588e-02
+	Na                3.660e+00   6.588e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.950      Charge balance
+                                       pe  =   3.432      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 210850
+                          Density (g/cm³)  =   1.12659
+                               Volume (L)  =   0.01940
+                        Viscosity (mPa s)  =   1.30116
+                        Activity of water  =   0.876
+                 Ionic strength (mol/kgw)  =   3.660e+00
+                       Mass of water (kg)  =   1.800e-02
+                 Total alkalinity (eq/kg)  =  -1.234e-14
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   3.500e-17
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   3
+                                  Total H  = 1.998224e+00
+                                  Total O  = 9.991119e-01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.595e-07   7.901e-08    -6.797    -7.102    -0.305      1.66
+   H+              1.572e-07   1.122e-07    -6.804    -6.950    -0.147      0.00
+   H2O             5.551e+01   8.756e-01     1.744    -0.058     0.000     18.07
+Ag            4.973e-11
+   Ag+             4.973e-11   8.350e-11   -10.303   -10.078     0.225     (0)  
+Cl            3.660e+00
+   Cl-             3.660e+00   2.130e+00     0.563     0.328    -0.235     19.69
+   HCl             2.278e-09   8.229e-08    -8.642    -7.085     1.558     20.36
+H(0)          1.007e-24
+   H2              5.035e-25   1.220e-24   -24.298   -23.914     0.384     14.99
+Na            3.660e+00
+   Na+             3.660e+00   3.889e+00     0.563     0.590     0.026      0.67
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -45.017   -44.651     0.366     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  AgMetal           0.00    -13.51  -13.51  Ag
+  Cerargyrite       0.00     -9.75   -9.75  AgCl
+  H2(g)           -20.81    -23.91   -3.10  H2
+  H2O(g)           -1.56     -0.06    1.50  H2O
+  Halite           -0.65      0.92    1.57  NaCl
+  O2(g)           -41.76    -44.65   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 2.
+------------------------------------
+
+	SOLUTION 1-100
+	water 1e-3
+	pH 7 charge
+	 Cl 592
+	 Na 592
+	pH 7 charge
+	 Cl 3660
+	 Na 3660
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 1.	
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                3.660e+00   3.660e-03
+	Na                3.660e+00   3.660e-03
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.950      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 210850
+                          Density (g/cm³)  =   1.12659
+                               Volume (L)  =   0.00108
+                        Viscosity (mPa s)  =   1.30116
+                        Activity of water  =   0.876
+                 Ionic strength (mol/kgw)  =   3.660e+00
+                       Mass of water (kg)  =   1.000e-03
+                 Total alkalinity (eq/kg)  =   6.052e-17
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   1.770e-18
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   4
+                                  Total H  = 1.110124e-01
+                                  Total O  = 5.550622e-02
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.595e-07   7.901e-08    -6.797    -7.102    -0.305      1.66
+   H+              1.572e-07   1.122e-07    -6.804    -6.950    -0.147      0.00
+   H2O             5.551e+01   8.756e-01     1.744    -0.058     0.000     18.07
+Cl            3.660e+00
+   Cl-             3.660e+00   2.130e+00     0.563     0.328    -0.235     19.69
+   HCl             2.278e-09   8.229e-08    -8.642    -7.085     1.558     20.36
+H(0)          7.352e-26
+   H2              3.676e-26   8.905e-26   -25.435   -25.050     0.384     14.99
+Na            3.660e+00
+   Na+             3.660e+00   3.889e+00     0.563     0.590     0.026      0.67
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -42.743   -42.377     0.366     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  H2(g)           -21.95    -25.05   -3.10  H2
+  H2O(g)           -1.56     -0.06    1.50  H2O
+  Halite           -0.65      0.92    1.57  NaCl
+  O2(g)           -39.48    -42.38   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 3.
+------------------------------------
+
+	EQUILIBRIUM_PHASES 101
+	 AgMetal
+	 Cerargyrite
+	SOLUTION 101 anode
+	water 18e-3
+	pH 7 charge
+	 Cl 592
+	 Na 592
+	pH 7 charge
+	 Cl 3660
+	 Na 3660
+	potential 1.8
+	SAVE solution 101
+	END
+-------------------------------------------
+Beginning of initial solution calculations.
+-------------------------------------------
+
+Initial solution 101.	anode
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Cl                3.660e+00   6.588e-02
+	Na                3.660e+00   6.588e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.950      Charge balance
+                                       pe  =   4.000    
+      Specific Conductance (µS/cm,  25°C)  = 210850
+                          Density (g/cm³)  =   1.12659
+                               Volume (L)  =   0.01940
+                        Viscosity (mPa s)  =   1.30116
+                        Activity of water  =   0.876
+                 Ionic strength (mol/kgw)  =   3.660e+00
+                       Mass of water (kg)  =   1.800e-02
+                 Total alkalinity (eq/kg)  =  -1.811e-16
+                         Temperature (°C)  =  25.00
+              Electrical Potential (Volt)  =  1.80
+                  Electrical balance (eq)  =   3.663e-17
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   4
+                                  Total H  = 1.998224e+00
+                                  Total O  = 9.991119e-01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.595e-07   7.901e-08    -6.797    -7.102    -0.305      1.66
+   H+              1.572e-07   1.122e-07    -6.804    -6.950    -0.147      0.00
+   H2O             5.551e+01   8.756e-01     1.744    -0.058     0.000     18.07
+Cl            3.660e+00
+   Cl-             3.660e+00   2.130e+00     0.563     0.328    -0.235     19.69
+   HCl             2.278e-09   8.229e-08    -8.642    -7.085     1.558     20.36
+H(0)          7.352e-26
+   H2              3.676e-26   8.905e-26   -25.435   -25.050     0.384     14.99
+Na            3.660e+00
+   Na+             3.660e+00   3.889e+00     0.563     0.590     0.026      0.67
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -42.743   -42.377     0.366     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  H2(g)           -21.95    -25.05   -3.10  H2
+  H2O(g)           -1.56     -0.06    1.50  H2O
+  Halite           -0.65      0.92    1.57  NaCl
+  O2(g)           -39.48    -42.38   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+Using solution 101.	anode
+Using pure phase assemblage 101.	
+
+-------------------------------Phase assemblage--------------------------------
+
+                                                      Moles in assemblage
+Phase               SI  log IAP  log K(T, P)   Initial       Final       Delta
+
+AgMetal           0.00   -13.51    -13.51    1.000e+01   1.000e+01   8.274e-18
+Cerargyrite       0.00    -9.75     -9.75    1.000e+01   1.000e+01  -8.953e-13
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Ag                4.973e-11   8.951e-13
+	Cl                3.660e+00   6.588e-02
+	Na                3.660e+00   6.588e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.950      Charge balance
+                                       pe  =   3.432      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 210850
+                          Density (g/cm³)  =   1.12659
+                               Volume (L)  =   0.01940
+                        Viscosity (mPa s)  =   1.30116
+                        Activity of water  =   0.876
+                 Ionic strength (mol/kgw)  =   3.660e+00
+                       Mass of water (kg)  =   1.800e-02
+                 Total alkalinity (eq/kg)  =  -1.234e-14
+                         Temperature (°C)  =  25.00
+              Electrical Potential (Volt)  =  1.80
+                  Electrical balance (eq)  =   4.888e-17
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   3
+                                  Total H  = 1.998224e+00
+                                  Total O  = 9.991119e-01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.595e-07   7.901e-08    -6.797    -7.102    -0.305      1.66
+   H+              1.572e-07   1.122e-07    -6.804    -6.950    -0.147      0.00
+   H2O             5.551e+01   8.756e-01     1.744    -0.058     0.000     18.07
+Ag            4.973e-11
+   Ag+             4.973e-11   8.350e-11   -10.303   -10.078     0.225     (0)  
+Cl            3.660e+00
+   Cl-             3.660e+00   2.130e+00     0.563     0.328    -0.235     19.69
+   HCl             2.278e-09   8.229e-08    -8.642    -7.085     1.558     20.36
+H(0)          1.007e-24
+   H2              5.035e-25   1.220e-24   -24.298   -23.914     0.384     14.99
+Na            3.660e+00
+   Na+             3.660e+00   3.889e+00     0.563     0.590     0.026      0.67
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -45.017   -44.651     0.366     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  AgMetal           0.00    -13.51  -13.51  Ag
+  Cerargyrite       0.00     -9.75   -9.75  AgCl
+  H2(g)           -20.81    -23.91   -3.10  H2
+  H2O(g)           -1.56     -0.06    1.50  H2O
+  Halite           -0.65      0.92    1.57  NaCl
+  O2(g)           -41.76    -44.65   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 4.
+------------------------------------
+
+	MIX 1000 conc`s in the cathode cell
+	0  1
+	USER_PRINT
+	10 put(sys("Na"), 1) : put(sys("Cl"), 2) : put(10, 3)
+	END
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+Using mix 1000.	conc`s in the cathode cell
+
+Mixture 1000.	conc`s in the cathode cell
+
+	  1.000e+00 Solution 0	Solution after simulation 1.                           
+
+----------------------------------User print-----------------------------------
+
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Ag                4.973e-11   8.951e-13
+	Cl                3.660e+00   6.588e-02
+	Na                3.660e+00   6.588e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.950      Charge balance
+                                       pe  =   3.432      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 210850
+                          Density (g/cm³)  =   1.12659
+                               Volume (L)  =   0.01940
+                        Viscosity (mPa s)  =   1.30116
+                        Activity of water  =   0.876
+                 Ionic strength (mol/kgw)  =   3.660e+00
+                       Mass of water (kg)  =   1.800e-02
+                 Total alkalinity (eq/kg)  =  -1.234e-14
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   3.500e-17
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   0
+                                  Total H  = 1.998224e+00
+                                  Total O  = 9.991119e-01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.595e-07   7.901e-08    -6.797    -7.102    -0.305      1.66
+   H+              1.572e-07   1.122e-07    -6.804    -6.950    -0.147      0.00
+   H2O             5.551e+01   8.756e-01     1.744    -0.058     0.000     18.07
+Ag            4.973e-11
+   Ag+             4.973e-11   8.350e-11   -10.303   -10.078     0.225     (0)  
+Cl            3.660e+00
+   Cl-             3.660e+00   2.130e+00     0.563     0.328    -0.235     19.69
+   HCl             2.278e-09   8.229e-08    -8.642    -7.085     1.558     20.36
+H(0)          1.007e-24
+   H2              5.035e-25   1.220e-24   -24.298   -23.914     0.384     14.99
+Na            3.660e+00
+   Na+             3.660e+00   3.889e+00     0.563     0.590     0.026      0.67
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -45.017   -44.651     0.366     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  AgMetal           0.00    -13.51  -13.51  Ag
+  Cerargyrite       0.00     -9.75   -9.75  AgCl
+  H2(g)           -20.81    -23.91   -3.10  H2
+  H2O(g)           -1.56     -0.06    1.50  H2O
+  Halite           -0.65      0.92    1.57  NaCl
+  O2(g)           -41.76    -44.65   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 5.
+------------------------------------
+
+	MIX 1001 conc`s in the anode cell
+	101  1
+	USER_PRINT
+	10 put(sys("Na"), 11) : put(sys("Cl"), 21)
+	END
+-----------------------------------------
+Beginning of batch-reaction calculations.
+-----------------------------------------
+
+Reaction step 1.
+
+Using mix 1001.	conc`s in the anode cell
+
+Mixture 1001.	conc`s in the anode cell
+
+	  1.000e+00 Solution 101	Solution after simulation 3.                           
+
+----------------------------------User print-----------------------------------
+
+
+-----------------------------Solution composition------------------------------
+
+	Elements           Molality       Moles
+
+	Ag                4.973e-11   8.951e-13
+	Cl                3.660e+00   6.588e-02
+	Na                3.660e+00   6.588e-02
+
+----------------------------Description of solution----------------------------
+
+                                       pH  =   6.950      Charge balance
+                                       pe  =   3.432      Adjusted to redox equilibrium
+      Specific Conductance (µS/cm,  25°C)  = 210850
+                          Density (g/cm³)  =   1.12659
+                               Volume (L)  =   0.01940
+                        Viscosity (mPa s)  =   1.30116
+                        Activity of water  =   0.876
+                 Ionic strength (mol/kgw)  =   3.660e+00
+                       Mass of water (kg)  =   1.800e-02
+                 Total alkalinity (eq/kg)  =  -1.234e-14
+                         Temperature (°C)  =  25.00
+                  Electrical balance (eq)  =   4.888e-17
+ Percent error, 100*(Cat-|An|)/(Cat+|An|)  =   0.00
+                               Iterations  =   0
+                                  Total H  = 1.998224e+00
+                                  Total O  = 9.991119e-01
+
+----------------------------Distribution of species----------------------------
+
+                                               Log       Log       Log    mole V
+   Species          Molality    Activity  Molality  Activity     Gamma   cm³/mol
+
+   OH-             1.595e-07   7.901e-08    -6.797    -7.102    -0.305      1.66
+   H+              1.572e-07   1.122e-07    -6.804    -6.950    -0.147      0.00
+   H2O             5.551e+01   8.756e-01     1.744    -0.058     0.000     18.07
+Ag            4.973e-11
+   Ag+             4.973e-11   8.350e-11   -10.303   -10.078     0.225     (0)  
+Cl            3.660e+00
+   Cl-             3.660e+00   2.130e+00     0.563     0.328    -0.235     19.69
+   HCl             2.278e-09   8.229e-08    -8.642    -7.085     1.558     20.36
+H(0)          1.007e-24
+   H2              5.035e-25   1.220e-24   -24.298   -23.914     0.384     14.99
+Na            3.660e+00
+   Na+             3.660e+00   3.889e+00     0.563     0.590     0.026      0.67
+O(0)          0.000e+00
+   O2              0.000e+00   0.000e+00   -45.017   -44.651     0.366     30.40
+
+------------------------------Saturation indices-------------------------------
+
+  Phase               SI** log IAP   log K(298 K,   1 atm)
+
+  AgMetal           0.00    -13.51  -13.51  Ag
+  Cerargyrite       0.00     -9.75   -9.75  AgCl
+  H2(g)           -20.81    -23.91   -3.10  H2
+  H2O(g)           -1.56     -0.06    1.50  H2O
+  Halite           -0.65      0.92    1.57  NaCl
+  O2(g)           -41.76    -44.65   -2.89  O2
+
+**For a gas, SI = log10(fugacity). Fugacity = pressure * phi / 1 atm.
+  For ideal gases, phi = 1.
+
+------------------
+End of simulation.
+------------------
+
+------------------------------------
+Reading input data for simulation 6.
+------------------------------------
+
+	PRINT
+	 reset false
+WARNING: Cell-lengths were read for 1 cells. Last value is used till cell 100.
+WARNING: No dispersivities were read; disp = 0 assumed.
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 1 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
+WARNING: No porosities were read; used the value 1.00e+00 from -multi_D.
+
+Calculating transport: 100 (mobile) cells, 1 shifts, 17 mixruns...
+
