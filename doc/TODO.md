@@ -41,6 +41,50 @@ that depart from their log K points, and 20 implausible mineral Cp° values.
       `assets/xml_thermoddem_lvl2_no-org_10jul26.xml`, and the conditions for
       `assets/sprons92.dat`, before the repository is published.
 
+### 4. IAPWS hook and the LLNL shortcut
+
+`calc_rho_0`, `calc_dielectrics` and `calc_vm` return immediately when the database
+defines `LLNL_AQUEOUS_MODEL_PARAMETERS` (the B-dot setup used by Thermoddem),
+unless `-use_phreeqc_dha_dhb true` is set. Then the water density, the dielectric
+constant and the molar volumes are not computed at all.
+
+- [ ] Choose: place the IAPWS hook before the early return, so that IAPWS is always
+      used when selected (A and B of B-dot would still come from the tables unless
+      `-use_phreeqc_dha_dhb true` is set); or after it, so that selecting IAPWS with
+      such a database requires `-use_phreeqc_dha_dhb true`.
+
+### 5. Lifetime of the CALCULISTO_ settings
+
+- [ ] Confirm that the settings of the `CALCULISTO_` keywords persist across
+      simulations until changed (like `KNOBS`), and are reset when a new database
+      is loaded.
+
+### 6. Library use (IPhreeqc, PhreeqcRM)
+
+Only the `phreeqc` program is planned. Using the new models from other programs
+(IPhreeqc, PhreeqcRM, for example in a transport code) would require the separate
+IPhreeqc repository, which embeds PHREEQC's sources.
+
+- [ ] Decide whether library use is needed, and when.
+
+### 7. Molar volumes with HKF: keep PHREEQC's ionic-strength terms?
+
+HKF gives the standard molar volume V° (infinite dilution). PHREEQC adds
+ionic-strength terms to it: ½·z²·`DH_Av`·√I (or its extended form with `b_Av`) and
+the `vmi1`…`vmi4` terms.
+
+- [ ] Choose: V = V°(HKF) + PHREEQC's ionic-strength terms (when the database
+      provides them), or V = V°(HKF) only.
+
+### 8. Pitzer's A_φ with IAPWS
+
+When the Pitzer database defines `APHI`, PHREEQC takes A0 from that fit rather
+than from the dielectric constant.
+
+- [ ] Choose, when IAPWS is selected with a Pitzer database: keep the database's
+      `APHI` fit, or compute A_φ from IAPWS (the database's interaction parameters
+      were fitted with its own A_φ).
+
 ## Decisions taken
 
 - **Thermoddem entries without HKF or Cp data** (173 of 1076 aqueous species
@@ -59,4 +103,27 @@ that depart from their log K points, and 20 implausible mineral Cp° values.
 - [x] Produce a summary of the missing and inconsistent Thermoddem entries:
       [thermoddem_fixme.md](thermoddem_fixme.md).
 - [ ] Submit it to the BRGM.
+- [ ] Report upstream (USGS) that `calc_lk_phase` (`prep.cpp:5263`) calls
+      `calc_rho_0` without assigning the result, which leaves `rho_0` in kg/m³
+      instead of g/cm³ (see "Side effects of the hooked functions" in `plan.md`).
+      Check first with a test case that it has a visible effect.
 - [ ] Complete the Thermoddem section of `plan.md` once the activity model is chosen.
+- [ ] Write the validation tests (see the phases in `plan.md`):
+  - [ ] non-regression: the outputs of `phreeqc3/examples` and `phreeqc3/mytest`
+        stay byte-identical when no `CALCULISTO_` keyword is used;
+  - [ ] IAPWS water: density, compressibility, dielectric constant, Debye-Hückel
+        parameters and saturation pressure against IAPWS reference values, and
+        against PHREEQC's own fit within its range; consistency of `p_sat` with
+        the `H2O(g)` log K;
+  - [ ] HKF: standard properties of species and log K of reactions against SUPCRT92
+        reference values, with tolerances for the different water models;
+  - [ ] consistency: the equilibrium, the printed saturation indices, the Basic
+        `SI()` and `LK_PHASE()` functions, the solid-solution calculations and
+        inverse modeling all use the same log K;
+  - [ ] volumes: solution density and Basic `VM()` with HKF volumes;
+  - [ ] databases: `database/hkf.dat` against SUPCRT92 for a set of reactions,
+        `database/thermoddem.dat` against Thermoddem's log K points (0–300 °C, at
+        the pressures given with the points);
+  - [ ] warnings: each validity-range and fallback warning is issued when expected,
+        and only then;
+  - [ ] instances: copying, resetting and reloading the database behave as specified.
