@@ -17,9 +17,27 @@ alternatives available in PHREEQC are:
 | Pitzer | `PITZER` keyword | high salinity; needs its own interaction parameters, not provided by Thermoddem or SUPCRT92 |
 | SIT | `SIT` keyword | needs its own interaction parameters, not provided by Thermoddem or SUPCRT92 |
 
+With B-dot, the expert confirmed that A and B can be computed from the water
+model at T and P (`-use_phreeqc_dha_dhb true`) instead of being taken from the
+tables, which are given only along the saturation curve. When no pressure is
+given in the input, the pressure must default to the saturation pressure
+(1 bar below 100 °C, liquid-vapor equilibrium above). PHREEQC already does
+almost this (`calc_rho_0`, `utilities.cpp:161`): a solution's default pressure
+is 1 atm (1.01325 bar), raised to the saturation pressure whenever it is lower,
+so the switch occurs at 100 °C. Differences with the expert's convention:
+1 atm rather than 1 bar below 100 °C (a negligible effect on log K), and a
+saturation pressure multiplied by the water activity (the solution's vapor
+pressure rather than pure water's). With a gas phase, the gas phase sets the
+pressure. The IAPWS hook keeps this behavior, with the IAPWS saturation
+pressure.
+
 To decide:
 
 - [ ] Model to use with each database.
+- [ ] Whether `database/thermoddem.dat` sets `-use_phreeqc_dha_dhb true` (A and B
+      from the water model) by default.
+- [ ] Whether to default to 1 bar below 100 °C (the SUPCRT convention) when HKF
+      is selected, rather than PHREEQC's 1 atm.
 - [ ] Whether Ḃ must be extrapolated beyond 300 °C, or calculations above 300 °C
       must be refused or warned about.
 
@@ -43,44 +61,8 @@ that depart from their log K points, and 20 implausible mineral Cp° values.
 
 ### 4. IAPWS hook and the LLNL shortcut
 
-`calc_rho_0`, `calc_dielectrics`, `calc_vm` and `calc_vm0` return immediately when
-the database defines `LLNL_AQUEOUS_MODEL_PARAMETERS` (the B-dot setup used by
-Thermoddem), unless `-use_phreeqc_dha_dhb true` is set. The LLNL activity model
-takes A, B and Ḃ from tables in temperature (along the saturation curve) and log K
-from fits without volumes, so it needs neither the water properties nor the
-species volumes: the early returns reproduce an EQ3/6-like model without pressure
-effects.
-
-The rest of PHREEQC still reads these variables, and gets placeholder values:
-
-| Variable | Value in LLNL mode | Consequence |
-|---|---|---|
-| `rho_0` | 1 g/cm³, by accident: the early return returns `OK` (= 1), which `k_temp` assigns to `rho_0` | water density fixed at 1 at every T and P |
-| species volumes (`vm_tc`) | 0 | solutes take no volume: density = (1000 + solute mass per kg of water) / 1000; reaction ΔV = 0, so no pressure dependence of log K |
-| `eps_r` | 78.5 (constructor constant) | surface double layer (`integrate.cpp`) uses the 25 °C value at every T |
-| `DH_A`, `DH_B`, `DH_Av`, `kappa_0` | 0 | the `DH_B` terms of diffusion coefficients and specific conductance vanish (`basicsubs.cpp:343`); viscosity computed with `rho_0` = 1 |
-
-`model.cpp:610–617` sets the activity model's A and B (`a_llnl`, `b_llnl`) from the
-tables at every iteration, unless `-use_phreeqc_dha_dhb true` is set, in which case
-it calls `calc_dielectrics`.
-
-Consequences for the position of the hooks:
-
-- after the early return: selecting IAPWS with such a database silently does
-  nothing unless `-use_phreeqc_dha_dhb true` is also set; density, dielectric
-  constant, volumes and pressure effects keep the placeholder values above;
-- before the early return: selecting IAPWS always takes effect (`rho_0`, `eps_r`,
-  `kappa_0`, `DH_Av` and the HKF volumes get physical values, so density,
-  conductance, double layer and pressure effects become meaningful), while the
-  activity coefficients still use the tabulated A and B unless
-  `-use_phreeqc_dha_dhb true` is set, because `model.cpp` overwrites `a_llnl` and
-  `b_llnl` from the tables after the hook.
-
-Recommendation: place the hooks before the early return, in `calc_rho_0`,
-`calc_dielectrics`, `calc_vm` and `calc_vm0`. The choice of A and B for B-dot stays
-separate and explicit, through `-use_phreeqc_dha_dhb`.
-
-- [ ] Accept or amend the recommendation.
+Decided (see "Decisions taken"; the analysis is in "LLNL-type databases" in
+`plan.md`).
 
 ### 5. Lifetime of the CALCULISTO_ settings
 
@@ -131,31 +113,47 @@ Neither SUPCRT92 nor Thermoddem provides `vmi1`…`vmi4` or `b_Av`; the only
 ionic-strength term available for them without new fitted parameters is the
 Debye-Hückel limiting law, which needs only z and A_v.
 
-Possible double counting (to be confirmed by an expert): the partial molar
-volume of a species is Vᵢ = ∂μᵢ/∂P = V°ᵢ + RT·∂ln γᵢ/∂P, and the limiting-law
-term ½·z²·A_v·√I is exactly RT·∂ln γᵢ/∂P for the Debye-Hückel activity
-coefficient (A_v is proportional to ∂A/∂P). When the activity coefficients are
-computed with A and B at the actual T and P (PHREEQC's ion-association and
-Pitzer models, B-dot with `-use_phreeqc_dha_dhb true`), the ionic-strength
-effect on the pressure dependence of an equilibrium is already in γ; adding the
-ionic-strength terms to the ΔV correction of log K counts it a second time.
-If this is right, it also applies to upstream PHREEQC, at least for the
-limiting-law part (the fitted `vmi` terms may compensate). Conversely, with
+Possible double counting: the partial molar volume of a species is
+Vᵢ = ∂μᵢ/∂P = V°ᵢ + RT·∂ln γᵢ/∂P, and the limiting-law term ½·z²·A_v·√I is
+exactly RT·∂ln γᵢ/∂P for the Debye-Hückel activity coefficient (A_v is
+proportional to ∂A/∂P). When the activity coefficients are computed with A and B
+at the actual T and P (PHREEQC's ion-association and Pitzer models, B-dot with
+`-use_phreeqc_dha_dhb true`), the ionic-strength effect on the pressure
+dependence of an equilibrium is already in γ; adding the ionic-strength terms to
+the ΔV correction of log K would count it a second time. Conversely, with
 tabulated A and B (B-dot without `-use_phreeqc_dha_dhb`), γ does not depend on
-pressure, and dropping the ΔV terms removes that effect entirely.
+pressure.
 
-Recommendation:
+Expert opinion:
 
-- volumes and density: V = V°(HKF) + ½·z²·A_v·√I, plus the `b_Av` and `vmi` terms
-  whenever a database provides them;
-- log K: HKF's G only, with no ionic-strength ΔV term. Non-ideality belongs to the
-  activity model; when A and B are computed from IAPWS at T and P (B-dot with
-  `-use_phreeqc_dha_dhb true`), the activity coefficients already depend on
-  pressure, and adding the ΔV term would count that effect twice (see above).
+- With HKF, no V·dP correction of log K is needed: log K comes from G at T and
+  P, and the mass action law, through the activity coefficients, accounts for
+  their pressure dependence. Decided (see "Decisions taken").
+- PHREEQC's current treatment computes log K along the saturation curve, so the
+  pressure effect requires the V·dP correction, which in turn requires the
+  ionic-strength dependence of the molar volumes, Vᵢ = V°ᵢ + RT·∂ln γᵢ/∂P.
+- The question remains open for the density of concentrated solutions.
+- For the density, the limiting law is sufficient in the first place; the
+  additional terms (`b_Av`, `vmi1`…`vmi4`) can be kept in the equation, with
+  default values of 0, in case they prove useful later. Decided (see
+  "Decisions taken").
+- With B-dot and tabulated A and B (no pressure dependence of the activity
+  coefficients): no ionic-strength ΔV term in log K, since there is no pressure
+  effect to account for; and since ∂ln γᵢ/∂P cannot be calculated, the
+  ionic-strength terms are not used for the density either. Decided (see
+  "Decisions taken").
 
-- [ ] Get an expert opinion on the double counting.
-- [ ] Accept or amend the recommendation.
-- [ ] If the double counting is confirmed, report it upstream (USGS).
+Not settled: in PHREEQC, the activity coefficients also depend on pressure
+(`k_temp` calls `calc_dielectrics` at the actual pressure, `prep.cpp:5487`, so
+`DH_A` and `DH_B` are pressure-dependent), which the expert's answer does not
+address. Whether the ionic-strength part of the V·dP correction then counts
+the pressure effect twice in upstream PHREEQC remains to be clarified; it does
+not affect our HKF models.
+
+- [ ] Clarify with the expert whether upstream PHREEQC counts the pressure
+      dependence of the activity coefficients twice (pressure-dependent `DH_A`
+      and `DH_B`, plus the ionic-strength terms in ΔV); if so, report it
+      upstream (USGS).
 
 ### 8. Pitzer's A_φ with IAPWS
 
@@ -173,6 +171,33 @@ than from the dielectric constant.
   the following simulations of the run, until another `CALCULISTO_` block changes
   it, as for `KNOBS`. They are reset when a new database is loaded (including
   IPhreeqc's `LoadDatabase`).
+- **Position of the hooks relative to the LLNL shortcut** (confirmed by an
+  expert): the hooks in `calc_rho_0`, `calc_dielectrics`, `calc_vm` and
+  `calc_vm0` are placed before the early return taken with
+  `LLNL_AQUEOUS_MODEL_PARAMETERS` databases. Selecting IAPWS or HKF therefore
+  always takes effect, also with the B-dot setup used by Thermoddem: water
+  density, compressibility, dielectric constant, Debye-Hückel parameters and
+  species volumes get physical values instead of PHREEQC's placeholders. The A
+  and B of the B-dot activity coefficients still come from the database's tables
+  unless `-use_phreeqc_dha_dhb true` is set: that choice stays separate and
+  explicit. Without any `CALCULISTO_` keyword, the early returns are unchanged.
+  The expert also confirmed that nothing in the LLNL / EQ3/6 tradition requires
+  the water properties to stay "switched off" when a water model is explicitly
+  chosen: the calculated water properties can be used.
+- **Log K with HKF** (confirmed by an expert): log K comes from the HKF Gibbs
+  energies at T and P only, with no V·dP correction and no ionic-strength ΔV
+  term; the pressure dependence of the activity coefficients is accounted for by
+  the activity model, through the mass action law.
+- **Molar volumes with HKF** (confirmed by an expert): V = V°(HKF) +
+  ½·z²·A_v·√I, keeping PHREEQC's additional terms (the extended form with `b_Av`
+  and the `vmi1`…`vmi4` terms) in the equation, with default values of 0 when the
+  database does not provide them, which reduces it to the limiting law. No
+  fitting of these parameters is planned for the HKF databases. Exception: with
+  B-dot and tabulated A and B (an `LLNL_AQUEOUS_MODEL_PARAMETERS` database
+  without `-use_phreeqc_dha_dhb true`), the activity coefficients do not depend
+  on pressure, so ∂ln γᵢ/∂P = 0 and V = V°(HKF) alone. These volumes give the
+  solution density, `V_solutes` and the Basic `VM()` function; they do not enter
+  log K.
 
 - **Thermoddem entries without HKF or Cp data** (173 of 1076 aqueous species
   without HKF parameters, 73 of them also without S; 204 of 776 minerals without

@@ -23,6 +23,9 @@
 | Entries without HKF or Cp data (Thermoddem) | Use the database's log K polynomial, with warnings. |
 | Source databases | Kept for reference in `assets/` (Thermoddem XML, SUPCRT92 `sprons92.dat`). |
 | Lifetime of the `CALCULISTO_` settings | They persist across simulations until changed by another `CALCULISTO_` block; reset when a new database is loaded. |
+| Log K with HKF | From the HKF Gibbs energies at T and P only: no V·dP correction, no ionic-strength ΔV term. |
+| Molar volumes with HKF | V°(HKF) + ½·z²·A_v·√I, with PHREEQC's `b_Av` and `vmi1`…`vmi4` terms kept, defaulting to 0; V°(HKF) alone with B-dot and tabulated A and B (activity coefficients independent of pressure). Used for density, `V_solutes` and `VM()`, not for log K. |
+| Position of the hooks | Before the LLNL early return, in `calc_rho_0`, `calc_dielectrics`, `calc_vm` and `calc_vm0` (see "LLNL-type databases"). |
 
 Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
 
@@ -36,9 +39,10 @@ Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
   constant and the quantities derived from it.
 - Everything these functions write is listed in "Side effects of the hooked
   functions" below.
-- Both functions, and `calc_vm`, return immediately when the database defines
-  `LLNL_AQUEOUS_MODEL_PARAMETERS`, unless `-use_phreeqc_dha_dhb true` is set
-  (`if (llnl_temp.size() > 0 && !use_phreeqc_dha_dhb) return OK;`).
+- Both functions, `calc_vm` and `calc_vm0` return immediately when the database
+  defines `LLNL_AQUEOUS_MODEL_PARAMETERS`, unless `-use_phreeqc_dha_dhb true` is
+  set (`if (llnl_temp.size() > 0 && !use_phreeqc_dha_dhb) return OK;`); see
+  "LLNL-type databases" below.
 - All aqueous models call `calc_rho_0` and `calc_dielectrics`: ion association
   through `k_temp` (`prep.cpp:5484`), Pitzer (`pitzer.cpp:747`), SIT
   (`sit.cpp:1621`), and the Peng-Robinson gas calculation (`prep.cpp:4021`).
@@ -102,7 +106,8 @@ everything they write. Units are PHREEQC's (°C, atm).
 | `need_temp_msg` | incremented after the "above 350 °C" warning, so that it is issued once per run | itself |
 
 Behavior to reproduce: early return (no change at all) for LLNL-type databases
-without `-use_phreeqc_dha_dhb true`; temperature clamped to 350 °C with a single
+without `-use_phreeqc_dha_dhb true`, only when IAPWS is not selected (the hook
+comes before it, see "LLNL-type databases"); temperature clamped to 350 °C with a single
 warning (replaced by the IAPWS validity warnings); `rho_0` limited to at least
 0.01 (kg/m³).
 
@@ -131,18 +136,25 @@ Must be called after `calc_rho_0`: it reads `rho_0` (g/cm³) and `kappa_0`.
 
 Behavior to reproduce: early return for LLNL-type databases without
 `-use_phreeqc_dha_dhb true` (`model.cpp:612` calls it explicitly when that option
-is true); temperature clamped to 350 °C; warning and `eps_r` = 10 when the fit gives
+is true), only when IAPWS is not selected; temperature clamped to 350 °C; warning and `eps_r` = 10 when the fit gives
 a negative value.
 
 ### `calc_vm(tc, pa)` (`prep.cpp:5326`)
 
-Early return for LLNL-type databases without `-use_phreeqc_dha_dhb true`. For each
-species of `s_x`:
+Early return for LLNL-type databases without `-use_phreeqc_dha_dhb true`, only
+when neither IAPWS nor HKF is selected. For each species of `s_x`:
 
 | Written | Value |
 |---|---|
 | `s_h2o->logk[vm_tc]` | 18.016 / `rho_0` (`rxn_x.logk[vm_tc]` is not set for H₂O) |
 | `s_x[i]->rxn_x.logk[vm_tc]` and `s_x[i]->logk[vm_tc]` | molar volume at T, P and ionic strength: V° (SUPCRT parameters or Millero) + ½·z²·`DH_Av`·√I (or its extended form with `b_Av`·`DH_B`) + the ionic-strength terms `vmi1`…`vmi4` |
+
+With HKF, V° comes from HKF at T and P, and the ionic-strength terms are kept
+unchanged: the limiting law, plus the `b_Av` and `vmi` terms, which default to 0
+when the database does not give them (see "Decisions"). Exception: for
+LLNL-type databases without `-use_phreeqc_dha_dhb true`, A and B come from
+tables and the activity coefficients do not depend on pressure, so the
+ionic-strength terms are 0 and V = V°(HKF).
 
 Species without volume parameters are left untouched (they keep their previous
 values). These volumes are read by `calc_delta_v` (ΔV of reactions, hence
@@ -151,9 +163,46 @@ density and by `V_solutes`.
 
 ### `calc_vm0(name, tc, pa, mu)` (`prep.cpp:5412`)
 
-No side effects: returns the molar volume of one species. It uses the current
+No side effects: returns the molar volume of one species (or `OK`, that is 1,
+through the LLNL early return). It uses the current
 `DH_Av`, `DH_B` and `QBrn` (computed for the current T and P, not for the `tc` and
 `pa` arguments). Its HKF replacement computes V° at the given T and P.
+
+### LLNL-type databases
+
+`calc_rho_0`, `calc_dielectrics`, `calc_vm` and `calc_vm0` return immediately when
+the database defines `LLNL_AQUEOUS_MODEL_PARAMETERS` (the B-dot setup used by
+Thermoddem), unless `-use_phreeqc_dha_dhb true` is set. The LLNL activity model
+takes A, B and Ḃ from tables in temperature (along the saturation curve) and log K
+from fits without volumes, so it needs neither the water properties nor the
+species volumes: the early returns reproduce an EQ3/6-like model without pressure
+effects. The rest of PHREEQC still reads these variables, and gets placeholder
+values:
+
+| Variable | Value in LLNL mode | Consequence |
+|---|---|---|
+| `rho_0` | 1 g/cm³, by accident: the early return returns `OK` (= 1), which `k_temp` assigns to `rho_0` | water density fixed at 1 at every T and P |
+| species volumes (`vm_tc`) | 0 | solutes take no volume: density = (1000 + solute mass per kg of water) / 1000; reaction ΔV = 0, so no pressure dependence of log K |
+| `eps_r` | 78.5 (constructor constant) | surface double layer (`integrate.cpp`) uses the 25 °C value at every T |
+| `DH_A`, `DH_B`, `DH_Av`, `kappa_0` | 0 | the `DH_B` terms of diffusion coefficients and specific conductance vanish (`basicsubs.cpp:343`); viscosity computed with `rho_0` = 1 |
+
+`model.cpp:610–617` sets the activity model's A and B (`a_llnl`, `b_llnl`) from the
+tables at every iteration, unless `-use_phreeqc_dha_dhb true` is set, in which case
+it calls `calc_dielectrics`.
+
+Decision (confirmed by an expert): the hooks are placed **before** the early
+return. Selecting IAPWS or HKF therefore always takes effect: `rho_0`, `eps_r`,
+`kappa_0`, `DH_Av` and the HKF volumes get physical values, so density,
+conductance, double layer and pressure effects become meaningful. The activity
+coefficients still use the tabulated A and B unless `-use_phreeqc_dha_dhb true` is
+set, because `model.cpp` overwrites `a_llnl` and `b_llnl` from the tables after the
+hook: the choice of A and B for B-dot stays separate and explicit. Without any
+`CALCULISTO_` keyword, the early returns are unchanged. Nothing in the LLNL /
+EQ3/6 tradition requires the water properties to stay "switched off" when a water
+model is explicitly chosen: the calculated water properties can be used (expert
+opinion). (Placing the hooks after
+the early return would have made IAPWS silently ineffective with such databases
+unless `-use_phreeqc_dha_dhb true` was also set.)
 
 ### Functions that are not bypassed
 
@@ -228,8 +277,8 @@ Lifetime:
 | `Phreeqc.cpp` | create/copy/destroy the extension in the constructor, copy constructor, `InternalCopy`, `operator=` and destructor; reset it when a database is loaded |
 | `Keywords.h/.cpp` | new enum values and map entries for the `CALCULISTO_` keywords |
 | `read.cpp` | one `case` per new keyword, forwarding to the extension's parsers |
-| `utilities.cpp` | hooks in `calc_rho_0` and `calc_dielectrics` (position relative to the LLNL early return: see `TODO.md`) |
-| `prep.cpp` | a `k_calc` variant taking the reaction itself; hooks in `calc_vm` and `calc_vm0`; in `k_temp`, no skipping of species log K on pressure-only changes when HKF is active |
+| `utilities.cpp` | hooks in `calc_rho_0` and `calc_dielectrics`, before the LLNL early return |
+| `prep.cpp` | a `k_calc` variant taking the reaction itself; hooks in `calc_vm` and `calc_vm0`, before the LLNL early return; in `k_temp`, no skipping of species log K on pressure-only changes when HKF is active |
 | `prep.cpp`, `print.cpp`, `basicsubs.cpp`, `tidy.cpp`, `inverse.cpp` | the ~15 calls of `k_calc` on a species' or phase's reaction switched to the reaction-based variant (see the list above) |
 
 The reaction-based `k_calc` asks the extension first: if HKF data are available
@@ -302,7 +351,9 @@ alike.
 - H₂O comes from IAPWS through `hkf`.
 - e⁻ uses the standard hydrogen electrode convention (see Decisions).
 - HKF's G already includes pressure, so the ΔV·ΔP correction of `k_calc` is not
-  applied.
+  applied, including its ionic-strength terms: the pressure dependence of the
+  activity coefficients is accounted for by the activity model, through the mass
+  action law (confirmed by an expert; see question 7 of `TODO.md`).
 - Pressure: PHREEQC works in atm, HKF in Pa with a reference pressure of 1 bar.
   The pressure passed to HKF is the solution pressure (at least `p_sat`), converted
   exactly; PHREEQC's rule of applying pressure corrections only above 1 atm does
