@@ -108,6 +108,11 @@ than from the dielectric constant.
       instead of g/cm³ (see "Side effects of the hooked functions" in `plan.md`).
       Check first with a test case that it has a visible effect.
 - [ ] Complete the Thermoddem section of `plan.md` once the activity model is chosen.
+- [ ] Compare our Thermoddem conversion with the one shipped with PHREEQC,
+      `phreeqc3/database/PHREEQC_ThermoddemV1.10_15Dec2020.dat` (Thermoddem
+      MAJ2020, converted by the BRGM's ThermoBridge 1.0.3.4): choice of master
+      species, reaction writing (e⁻ versus O₂), activity model setup, and log K
+      values. Note that it is built from the 2020 release, ours from the 2026 one.
 - [ ] Write the validation tests (see the phases in `plan.md`):
   - [ ] non-regression: the outputs of `phreeqc3/examples` and `phreeqc3/mytest`
         stay byte-identical when no `CALCULISTO_` keyword is used;
