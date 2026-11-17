@@ -377,6 +377,11 @@ against a reference after every phase.
 
 0. **Build and baseline:** our CMake builds PHREEQC from the subtree. Record the
    outputs of `phreeqc3/examples` and `phreeqc3/mytest` as the reference.
+   Done: the top-level `CMakeLists.txt` uses `add_subdirectory(phreeqc3)`;
+   `tools/regression/regression.sh` builds the reference from the tree of the latest
+   subtree squash commit (not committed: about 150 MB of outputs) and compares the
+   outputs of both builds. Run-time lines and the `.log` screen outputs are
+   excluded; three reference runs are identical (see `documentation.md`).
 1. **Scaffolding and hooks, no behavior change:** the reference outputs must stay
    byte-identical.
 2. **IAPWS water (`CALCULISTO_WATER_MODEL`):** compare with PHREEQC's fit within

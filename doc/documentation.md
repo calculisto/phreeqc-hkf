@@ -45,3 +45,57 @@ The calculisto libraries also need these libraries installed on the system:
 
 - [fmt](https://github.com/fmtlib/fmt)
 - [Eigen 3](https://eigen.tuxfamily.org)
+
+## Building
+
+The top-level `CMakeLists.txt` builds PHREEQC from `phreeqc3/` with PHREEQC's own
+(unmodified) `CMakeLists.txt`, in the Release configuration by default:
+
+```sh
+cmake -S . -B build/current/build
+cmake --build build/current/build --parallel
+```
+
+The executable is `build/current/build/phreeqc3/phreeqc`. Requirements: CMake
+3.16 or later and a C++ compiler; the extension (in later phases) will require
+C++26.
+
+## Regression check
+
+`tools/regression/regression.sh` checks that our changes leave PHREEQC's results
+unchanged when the new keywords are not used. It runs PHREEQC's test cases
+(`phreeqc3/examples` and `phreeqc3/mytest`, 508 cases) for two builds, and
+compares their output files. Each build and run takes about one minute on 14 cores.
+
+- the reference: PHREEQC as imported, that is the tree of the latest
+  "Squashed 'phreeqc3/' content" commit made by `git subtree`, built with its own
+  `CMakeLists.txt`;
+- the current tree, built with the top-level `CMakeLists.txt`.
+
+```sh
+tools/regression/regression.sh all          # reference, current, compare
+tools/regression/regression.sh current      # rebuild and rerun the current tree only
+tools/regression/regression.sh compare      # compare the last two runs
+tools/regression/regression.sh --help
+```
+
+Results are written to `build/reference/` and `build/current/` (`ctest.log`,
+`failed.txt`, `diff-examples.txt`, `diff-mytest.txt`). The tests that take more
+than 600 s are skipped unless `--long` is given.
+
+What is compared, and why:
+
+- every output file of every test case, byte for byte, except:
+  - the line `End of Run after … Seconds.`, and differences made only of lines of
+    dashes (those around that line change length with the run time);
+  - the `.log` files: each test's `.log` is PHREEQC's screen output, whose
+    progress messages are refreshed on a timer and interleave with the other
+    messages in a timing-dependent order (its warnings and errors are also in the
+    `.out` file); `phreeqc.log` is written by several test cases at once;
+- the list of failed tests (upstream's CTest only checks that each case runs, some
+  being expected to fail).
+
+With these exclusions, three runs of the reference gave identical results. The
+output files committed by the USGS in `phreeqc3/mytest` cannot serve as reference:
+they were produced with other compilers, and 287 of 475 differ from ours (for
+example in the order of species with equal values).
