@@ -109,8 +109,13 @@ V = V°(T, P) + ½·z²·A_v·√I / (1 + b_Av·B·√I) + bᵢ(T)·I^b₄
 - bᵢ·I^b₄: an empirical correction, with parameters `vmi1`…`vmi4` fitted per
   species in `phreeqc.dat`.
 
-The last two terms are not small: for Na⁺ at I = 1 mol/kg and 25 °C, the
-limiting-law term alone is about +0.9 cm³/mol, against V° ≈ −1.2 cm³/mol.
+The last two terms are not small. For Na⁺ at 25 °C, V° = −1.52 cm³/mol and
+V = +1.21 cm³/mol at I = 1 mol/kg; the pure limiting law alone would add
++0.94 cm³/mol. For 1 mol/kgw NaCl, the density is 1.0382 g/cm³ with V° only,
+1.0363 with V° plus the limiting law, and 1.0361 with PHREEQC's full formula.
+The ionic-strength ΔV shifts halite's log K by about −0.04 at 1000 bar (−0.03
+for the limiting law alone). (Values computed with PHREEQC 3.9.0 and
+`phreeqc.dat`.)
 
 HKF only gives V°(T, P), more completely than PHREEQC's simplified formula.
 
@@ -126,6 +131,19 @@ Neither SUPCRT92 nor Thermoddem provides `vmi1`…`vmi4` or `b_Av`; the only
 ionic-strength term available for them without new fitted parameters is the
 Debye-Hückel limiting law, which needs only z and A_v.
 
+Possible double counting (to be confirmed by an expert): the partial molar
+volume of a species is Vᵢ = ∂μᵢ/∂P = V°ᵢ + RT·∂ln γᵢ/∂P, and the limiting-law
+term ½·z²·A_v·√I is exactly RT·∂ln γᵢ/∂P for the Debye-Hückel activity
+coefficient (A_v is proportional to ∂A/∂P). When the activity coefficients are
+computed with A and B at the actual T and P (PHREEQC's ion-association and
+Pitzer models, B-dot with `-use_phreeqc_dha_dhb true`), the ionic-strength
+effect on the pressure dependence of an equilibrium is already in γ; adding the
+ionic-strength terms to the ΔV correction of log K counts it a second time.
+If this is right, it also applies to upstream PHREEQC, at least for the
+limiting-law part (the fitted `vmi` terms may compensate). Conversely, with
+tabulated A and B (B-dot without `-use_phreeqc_dha_dhb`), γ does not depend on
+pressure, and dropping the ΔV terms removes that effect entirely.
+
 Recommendation:
 
 - volumes and density: V = V°(HKF) + ½·z²·A_v·√I, plus the `b_Av` and `vmi` terms
@@ -133,9 +151,11 @@ Recommendation:
 - log K: HKF's G only, with no ionic-strength ΔV term. Non-ideality belongs to the
   activity model; when A and B are computed from IAPWS at T and P (B-dot with
   `-use_phreeqc_dha_dhb true`), the activity coefficients already depend on
-  pressure, and adding the ΔV term would count that effect twice.
+  pressure, and adding the ΔV term would count that effect twice (see above).
 
+- [ ] Get an expert opinion on the double counting.
 - [ ] Accept or amend the recommendation.
+- [ ] If the double counting is confirmed, report it upstream (USGS).
 
 ### 8. Pitzer's A_φ with IAPWS
 
