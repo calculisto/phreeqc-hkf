@@ -6,3 +6,6 @@ tools/thermoddem/hkf25
 
 # Build folders (see tools/regression/regression.sh)
 /build/
+
+# Personal scratch space for temporary or unrelated files
+/sandbox/
