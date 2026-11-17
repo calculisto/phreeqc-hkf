@@ -43,21 +43,48 @@ that depart from their log K points, and 20 implausible mineral Cp° values.
 
 ### 4. IAPWS hook and the LLNL shortcut
 
-`calc_rho_0`, `calc_dielectrics` and `calc_vm` return immediately when the database
-defines `LLNL_AQUEOUS_MODEL_PARAMETERS` (the B-dot setup used by Thermoddem),
-unless `-use_phreeqc_dha_dhb true` is set. Then the water density, the dielectric
-constant and the molar volumes are not computed at all.
+`calc_rho_0`, `calc_dielectrics`, `calc_vm` and `calc_vm0` return immediately when
+the database defines `LLNL_AQUEOUS_MODEL_PARAMETERS` (the B-dot setup used by
+Thermoddem), unless `-use_phreeqc_dha_dhb true` is set. The LLNL activity model
+takes A, B and Ḃ from tables in temperature (along the saturation curve) and log K
+from fits without volumes, so it needs neither the water properties nor the
+species volumes: the early returns reproduce an EQ3/6-like model without pressure
+effects.
 
-- [ ] Choose: place the IAPWS hook before the early return, so that IAPWS is always
-      used when selected (A and B of B-dot would still come from the tables unless
-      `-use_phreeqc_dha_dhb true` is set); or after it, so that selecting IAPWS with
-      such a database requires `-use_phreeqc_dha_dhb true`.
+The rest of PHREEQC still reads these variables, and gets placeholder values:
+
+| Variable | Value in LLNL mode | Consequence |
+|---|---|---|
+| `rho_0` | 1 g/cm³, by accident: the early return returns `OK` (= 1), which `k_temp` assigns to `rho_0` | water density fixed at 1 at every T and P |
+| species volumes (`vm_tc`) | 0 | solutes take no volume: density = (1000 + solute mass per kg of water) / 1000; reaction ΔV = 0, so no pressure dependence of log K |
+| `eps_r` | 78.5 (constructor constant) | surface double layer (`integrate.cpp`) uses the 25 °C value at every T |
+| `DH_A`, `DH_B`, `DH_Av`, `kappa_0` | 0 | the `DH_B` terms of diffusion coefficients and specific conductance vanish (`basicsubs.cpp:343`); viscosity computed with `rho_0` = 1 |
+
+`model.cpp:610–617` sets the activity model's A and B (`a_llnl`, `b_llnl`) from the
+tables at every iteration, unless `-use_phreeqc_dha_dhb true` is set, in which case
+it calls `calc_dielectrics`.
+
+Consequences for the position of the hooks:
+
+- after the early return: selecting IAPWS with such a database silently does
+  nothing unless `-use_phreeqc_dha_dhb true` is also set; density, dielectric
+  constant, volumes and pressure effects keep the placeholder values above;
+- before the early return: selecting IAPWS always takes effect (`rho_0`, `eps_r`,
+  `kappa_0`, `DH_Av` and the HKF volumes get physical values, so density,
+  conductance, double layer and pressure effects become meaningful), while the
+  activity coefficients still use the tabulated A and B unless
+  `-use_phreeqc_dha_dhb true` is set, because `model.cpp` overwrites `a_llnl` and
+  `b_llnl` from the tables after the hook.
+
+Recommendation: place the hooks before the early return, in `calc_rho_0`,
+`calc_dielectrics`, `calc_vm` and `calc_vm0`. The choice of A and B for B-dot stays
+separate and explicit, through `-use_phreeqc_dha_dhb`.
+
+- [ ] Accept or amend the recommendation.
 
 ### 5. Lifetime of the CALCULISTO_ settings
 
-- [ ] Confirm that the settings of the `CALCULISTO_` keywords persist across
-      simulations until changed (like `KNOBS`), and are reset when a new database
-      is loaded.
+Decided (see "Decisions taken").
 
 ### 6. Library use (IPhreeqc, PhreeqcRM)
 
@@ -69,12 +96,46 @@ IPhreeqc repository, which embeds PHREEQC's sources.
 
 ### 7. Molar volumes with HKF: keep PHREEQC's ionic-strength terms?
 
-HKF gives the standard molar volume V° (infinite dilution). PHREEQC adds
-ionic-strength terms to it: ½·z²·`DH_Av`·√I (or its extended form with `b_Av`) and
-the `vmi1`…`vmi4` terms.
+PHREEQC computes the molar volume of each aqueous species in solution (`calc_vm`,
+`prep.cpp:5326`) as
 
-- [ ] Choose: V = V°(HKF) + PHREEQC's ionic-strength terms (when the database
-      provides them), or V = V°(HKF) only.
+V = V°(T, P) + ½·z²·A_v·√I / (1 + b_Av·B·√I) + bᵢ(T)·I^b₄
+
+- V°: the standard molar volume (infinite dilution), from the SUPCRT parameters of
+  `-Vm` (simplified HKF: constant ω, no ∂ω/∂P term) or from Millero's polynomial;
+- ½·z²·A_v·√I: the Debye-Hückel limiting law for volumes; A_v (`DH_Av`) comes
+  from the dielectric constant and the compressibility of water (from IAPWS when it
+  is selected); the extended form uses `b_Av` when the database gives it;
+- bᵢ·I^b₄: an empirical correction, with parameters `vmi1`…`vmi4` fitted per
+  species in `phreeqc.dat`.
+
+The last two terms are not small: for Na⁺ at I = 1 mol/kg and 25 °C, the
+limiting-law term alone is about +0.9 cm³/mol, against V° ≈ −1.2 cm³/mol.
+
+HKF only gives V°(T, P), more completely than PHREEQC's simplified formula.
+
+What depends on the choice:
+
+1. the solution density, `V_solutes` and the Basic `VM()` function;
+2. the pressure effect on log K: PHREEQC's reaction volume ΔV includes the
+   ionic-strength terms, which is how PHREEQC accounts for the pressure dependence
+   of activity coefficients (through log K, tracked by `mu_terms_in_logk`). With
+   HKF, log K comes from G and no longer uses ΔV.
+
+Neither SUPCRT92 nor Thermoddem provides `vmi1`…`vmi4` or `b_Av`; the only
+ionic-strength term available for them without new fitted parameters is the
+Debye-Hückel limiting law, which needs only z and A_v.
+
+Recommendation:
+
+- volumes and density: V = V°(HKF) + ½·z²·A_v·√I, plus the `b_Av` and `vmi` terms
+  whenever a database provides them;
+- log K: HKF's G only, with no ionic-strength ΔV term. Non-ideality belongs to the
+  activity model; when A and B are computed from IAPWS at T and P (B-dot with
+  `-use_phreeqc_dha_dhb true`), the activity coefficients already depend on
+  pressure, and adding the ΔV term would count that effect twice.
+
+- [ ] Accept or amend the recommendation.
 
 ### 8. Pitzer's A_φ with IAPWS
 
@@ -86,6 +147,12 @@ than from the dielectric constant.
       were fitted with its own A_φ).
 
 ## Decisions taken
+
+- **Lifetime of the `CALCULISTO_` settings:** they persist across simulations: a
+  setting given in one simulation (or in the database file) stays in effect for all
+  the following simulations of the run, until another `CALCULISTO_` block changes
+  it, as for `KNOBS`. They are reset when a new database is loaded (including
+  IPhreeqc's `LoadDatabase`).
 
 - **Thermoddem entries without HKF or Cp data** (173 of 1076 aqueous species
   without HKF parameters, 73 of them also without S; 204 of 776 minerals without

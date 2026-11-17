@@ -22,6 +22,7 @@
 | Keyword names | Common prefix `CALCULISTO_`. |
 | Entries without HKF or Cp data (Thermoddem) | Use the database's log K polynomial, with warnings. |
 | Source databases | Kept for reference in `assets/` (Thermoddem XML, SUPCRT92 `sprons92.dat`). |
+| Lifetime of the `CALCULISTO_` settings | They persist across simulations until changed by another `CALCULISTO_` block; reset when a new database is loaded. |
 
 Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
 
@@ -214,8 +215,10 @@ Lifetime:
 - created when the first `CALCULISTO_` keyword is read; null otherwise;
 - copied by the copy constructor, `operator=` and `InternalCopy`; destroyed by the
   destructor;
-- reset when a new database is loaded (including IPhreeqc's `LoadDatabase`);
-- settings persist across simulations until changed (see `TODO.md`).
+- settings persist across simulations: a setting given in one simulation (or in
+  the database file) stays in effect for all the following simulations of the run,
+  until another `CALCULISTO_` block changes it, as for `KNOBS`;
+- reset when a new database is loaded (including IPhreeqc's `LoadDatabase`).
 
 ### Patches to PHREEQC
 
