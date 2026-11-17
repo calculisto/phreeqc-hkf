@@ -3,3 +3,6 @@ assets/
 
 # Built by tools/thermoddem/Makefile
 tools/thermoddem/hkf25
+
+# Build folders (see tools/regression/regression.sh)
+/build/
