@@ -12,10 +12,13 @@ The project combines code from several sources:
 ### Clone, then fetch the submodules
 
 ```sh
-git clone <repository-url>
-cd <repository>
+git clone https://github.com/calculisto/phreeqc-hkf.git
+cd phreeqc-hkf
 git submodule update --init
 ```
+
+The repository is private for the moment: cloning it requires access granted on
+GitHub.
 
 ### Do not fetch the submodules recursively
 
