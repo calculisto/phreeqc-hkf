@@ -330,8 +330,13 @@ functions"): density, compressibility, saturation pressure and pressure,
 dielectric constant, Debye-Hückel parameters, Born functions, Pitzer's A0 and the
 LLNL A and B.
 
-- The saturation pressure `p_sat` comes from IAPWS (R7-97 saturation), still
-  multiplied by the water activity as PHREEQC does.
+- The saturation pressure `p_sat` is the liquid-vapor limit of the solution,
+  from the equality of the chemical potentials of water in the solution and in
+  the vapor, μ_l(T, P) + RT·ln a_w = μ_v(T, P), both from IAPWS-95 (expert
+  opinion; see question 1 of `TODO.md`). It replaces PHREEQC's Raoult-law
+  approximation (pure-water saturation pressure × `ah2o_x`), which is its limit
+  for an ideal vapor and an incompressible liquid. Below the saturation pressure
+  of pure water, the water properties are those of metastable liquid water.
 - The log K of `H2O(g)` must agree with the IAPWS saturation pressure; otherwise
   PHREEQC's equilibrium vapor pressure and IAPWS's would disagree.
 - The water viscosity needs no hook (see above).
@@ -440,7 +445,9 @@ against a reference after every phase.
    byte-identical.
 2. **IAPWS water (`CALCULISTO_WATER_MODEL`):** compare with PHREEQC's fit within
    its range (0–350 °C at saturation, 0–300 °C up to 1000 atm), then extend beyond
-   it. Below the saturation pressure, clamp to saturation as PHREEQC does now.
+   it. Below the saturation pressure, clamp to saturation as PHREEQC does now,
+   with the saturation pressure of the solution from the equality of the
+   chemical potentials of water (see "IAPWS water").
    Check the consistency of `p_sat` and of the `H2O(g)` log K.
 3. **HKF log K:** aqueous species, then minerals and gases. Check against the
    SUPCRT92 reference values in `external/calculisto/hkf/tests/supcrt_results.hpp`,

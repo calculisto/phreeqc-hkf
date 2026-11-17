@@ -28,8 +28,27 @@ so the switch occurs at 100 °C. Differences with the expert's convention:
 1 atm rather than 1 bar below 100 °C (a negligible effect on log K), and a
 saturation pressure multiplied by the water activity (the solution's vapor
 pressure rather than pure water's). With a gas phase, the gas phase sets the
-pressure. The IAPWS hook keeps this behavior, with the IAPWS saturation
 pressure.
+
+PHREEQC's shift of the saturation pressure with the water activity
+(`utilities.cpp:196–199`: `p_sat = exp(11.6702 - 3816.44 / (T - 46.13)) *
+ah2o_x` when `ah2o_x` ≤ 1) is Raoult's law: ideal vapor, and no Poynting
+correction. In the modified version, with IAPWS selected, the expert asks for
+the liquid-vapor limit of the solution to be computed from the equality of the
+chemical potentials of water in the solution and in the vapor:
+
+μ_l(T, P) + RT·ln a_w = μ_v(T, P)
+
+with both μ from IAPWS-95, which also describes metastable liquid water below
+the saturation pressure of pure water, that is in the stability domain of the
+vapor. The water properties (density, dielectric constant, A and B, HKF
+properties) are then calculated for metastable liquid water down to that
+pressure. Raoult's law is the limit of this equation for an ideal vapor and an
+incompressible liquid. As in PHREEQC, a_w comes from the previous iteration
+(`ah2o_x`).
+
+- [ ] Check how far into the vapor domain IAPWS-95 gives the metastable
+      liquid reliably (the liquid spinodal), and what to do beyond.
 
 To decide:
 
@@ -143,17 +162,36 @@ Expert opinion:
   ionic-strength terms are not used for the density either. Decided (see
   "Decisions taken").
 
-Not settled: in PHREEQC, the activity coefficients also depend on pressure
-(`k_temp` calls `calc_dielectrics` at the actual pressure, `prep.cpp:5487`, so
-`DH_A` and `DH_B` are pressure-dependent), which the expert's answer does not
-address. Whether the ionic-strength part of the V·dP correction then counts
-the pressure effect twice in upstream PHREEQC remains to be clarified; it does
-not affect our HKF models.
+Double counting in upstream PHREEQC: confirmed by the expert. In PHREEQC, the
+activity coefficients also depend on pressure (`k_temp` calls
+`calc_dielectrics` at the actual pressure, `prep.cpp:5487`, so `DH_A` and `DH_B`
+are pressure-dependent). The expert's derivation, for a reaction with
+stoichiometric coefficients νᵢ (P° = 1 atm):
 
-- [ ] Clarify with the expert whether upstream PHREEQC counts the pressure
-      dependence of the activity coefficients twice (pressure-dependent `DH_A`
-      and `DH_B`, plus the ionic-strength terms in ΔV); if so, report it
-      upstream (USGS).
+ΔG_R = Σ νᵢ·[μ°ᵢ(T, P) + RT·ln aᵢ]
+     = Σ νᵢ·[μ°ᵢ(T, P°) + ∫ V°ᵢ dP + RT·ln γᵢ + RT·ln mᵢ]
+     = Σ νᵢ·[μ°ᵢ(T, P°) + ∫ (V°ᵢ + RT·∂ln γᵢ/∂P) dP + RT·ln mᵢ]
+
+(the integrals from P° to P; strictly, RT·ln γᵢ(P) = RT·ln γᵢ(P°) +
+∫ RT·∂ln γᵢ/∂P dP, and only this pressure-dependent part is concerned). The
+first three terms are −RT·ln 10·log K(T, P, I), the log K that PHREEQC
+computes with the ionic-strength volumes Vᵢ = V°ᵢ + RT·∂ln γᵢ/∂P. That log K
+must then be combined with molalities (or with γᵢ at P°), but PHREEQC applies
+the mass action law with activities, whose γᵢ are evaluated at P: the
+pressure dependence of γᵢ is counted twice.
+
+The expert suggests that PHREEQC's authors may see these additional terms as a
+convenient way to introduce fitting coefficients into the mass action
+equations. Indeed, the `vmi` parameters were fitted to measured densities and
+solubilities (Appelo et al. 2014), so they may partly absorb the double
+counting: PHREEQC's treatment is then empirically consistent rather than
+thermodynamically so. This does not affect our HKF models, which have no
+ionic-strength ΔV term in log K.
+
+- [x] Clarify with the expert whether upstream PHREEQC counts the pressure
+      dependence of the activity coefficients twice: yes.
+- [ ] Decide whether to report it upstream (USGS), and how (an issue on
+      `phreeqc-dev/phreeqc3`, or a message to the authors).
 
 ### 8. Pitzer's A_φ with IAPWS
 
@@ -231,7 +269,8 @@ than from the dielectric constant.
   - [ ] IAPWS water: density, compressibility, dielectric constant, Debye-Hückel
         parameters and saturation pressure against IAPWS reference values, and
         against PHREEQC's own fit within its range; consistency of `p_sat` with
-        the `H2O(g)` log K;
+        the `H2O(g)` log K; saturation pressure of solutions against Raoult's
+        law at low salinity, and against measured vapor pressures of brines;
   - [ ] HKF: standard properties of species and log K of reactions against SUPCRT92
         reference values, with tolerances for the different water models;
   - [ ] consistency: the equilibrium, the printed saturation indices, the Basic
