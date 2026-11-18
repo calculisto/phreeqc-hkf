@@ -541,7 +541,11 @@ kept next to it, in `assets/sprons92.dat`.
 ## Phases
 
 Each phase ends with tests, and the outputs of the original models are checked
-against a reference after every phase.
+against a reference after every phase. Each phase that changes the models also
+regenerates the examples' results (`cmake --build ... --target examples`, see
+[examples/README.md](../examples/README.md)), adding the new models as variants
+when relevant, and commits them with the code, so that the figures always
+match the code.
 
 0. **Build and baseline:** our CMake builds PHREEQC from the subtree. Record the
    outputs of `phreeqc3/examples` and `phreeqc3/mytest` as the reference.

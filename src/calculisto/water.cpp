@@ -4,6 +4,7 @@
 #include "water.h"
 
 #include <cmath>
+#include <cstdio>
 #include <numbers>
 #include <string>
 
@@ -21,11 +22,20 @@ namespace
     namespace iapws = calculisto::thermodynamics::iapws;
     namespace dielectric = calculisto::thermodynamics::dielectric_constant;
 
+    // A number for a message.
+    std::string
+    num (double x)
+    {
+        char buffer[32];
+        std::snprintf (buffer, sizeof buffer, "%.6g", x);
+        return buffer;
+    }
+
     std::string
     at (double T, double P)
     {
-        return " (T = " + std::to_string (T - 273.15) + " C, P = "
-            + std::to_string (P / 101325.) + " atm)";
+        return " (T = " + num (T - 273.15) + " C, P = " + num (P / 101325.)
+            + " atm)";
     }
 
     // Density by Newton's method from the given starting point.
@@ -53,6 +63,38 @@ namespace
             && iapws::r6::d_pressure_d_density_at_temperature_dt (rho, T) > 0;
     }
 
+    // True if rho is on the vapor branch at T: less dense than the critical
+    // density, and mechanically stable.
+    bool
+    is_vapor (double T, double rho)
+    {
+        return std::isfinite (rho) && rho > 0 && rho < critical_density
+            && iapws::r6::d_pressure_d_density_at_temperature_dt (rho, T) > 0;
+    }
+
+    // Density of the vapor at T and P (below the saturation pressure, where
+    // the vapor is stable): from IF-97's starting point, or else from guess.
+    double
+    vapor_density (double T, double P, double guess)
+    {
+        for (int attempt = 0; attempt < 2; ++attempt)
+        {
+            try
+            {
+                const double rho = attempt == 0
+                    ? iapws::r6_inverse::density_pt (P, T)
+                    : iapws::r6_inverse::density_pt (P, T, guess);
+                if (is_vapor (T, rho))
+                    return rho;
+            }
+            catch (...)
+            {
+            }
+        }
+        throw failure_e ("IAPWS-95: no convergence of the vapor density"
+            + at (T, P) + ".");
+    }
+
     double
     massic_gibbs (double T, double rho)
     {
@@ -77,7 +119,7 @@ namespace
         catch (...)
         {
             throw failure_e ("IAPWS-95: no convergence of the saturation "
-                "pressure at T = " + std::to_string (T - 273.15) + " C.");
+                "pressure at T = " + num (T - 273.15) + " C.");
         }
     }
 
@@ -120,33 +162,76 @@ namespace
             return pure.pressure;
         if (!(aw > 0.))
             throw failure_e ("Saturation pressure of the solution: water "
-                "activity " + std::to_string (aw) + " is not positive.");
+                "activity " + num (aw) + " is not positive.");
         // f(P) = g_l(T, P) + R T ln aw - g_v(T, P) (massic), which decreases
         // with P (df/dP = v_l - v_v < 0) and is R T ln aw < 0 at the
-        // saturation pressure of pure water: the root is below it. Newton's
-        // method from Raoult's law.
+        // saturation pressure of pure water: the root is below it, where the
+        // liquid is metastable. Below the liquid spinodal there is no liquid,
+        // and close to the critical point the spinodal is close to the
+        // saturation pressure. Safeguarded Newton's method: the root is kept
+        // in [lo, hi], where f(hi) < 0 and either f(lo) > 0 or there is no
+        // liquid at lo; a step outside the interval is replaced by a
+        // bisection. Starting point: Raoult's law.
         const double RT = iapws::massic_gas_constant * T;
+        double hi = pure.pressure, lo = 0.;
+        bool lo_is_liquid = false;  // f(lo) > 0 (a root exists below hi)
         double P = aw * pure.pressure;
         double rho_l = pure.liquid_density;
         double rho_v = pure.vapor_density * aw;
-        for (int i = 0; i < 100; ++i)
+        for (int i = 0; i < 200; ++i)
         {
-            rho_l = newton_density (T, P, rho_l);
-            if (!is_liquid (T, rho_l))
-                throw failure_e ("IAPWS-95: no liquid water" + at (T, P)
+            double next;
+            double rho;
+            bool liquid = true;
+            try
+            {
+                rho = iapws::r6_inverse::density_pt (P, T, rho_l);
+                liquid = is_liquid (T, rho);
+            }
+            catch (...)
+            {
+                liquid = false;
+            }
+            if (!liquid)
+            {
+                lo = P;
+                lo_is_liquid = false;
+                next = 0.5 * (lo + hi);
+            }
+            else
+            {
+                rho_l = rho;
+                rho_v = vapor_density (T, P, rho_v);
+                const double f = massic_gibbs (T, rho_l) + RT * std::log (aw)
+                    - massic_gibbs (T, rho_v);
+                if (f < 0.)
+                    hi = P;
+                else
+                {
+                    lo = P;
+                    lo_is_liquid = true;
+                }
+                next = P - f / (1. / rho_l - 1. / rho_v);
+                if (next > lo && next < hi)
+                {
+                    // Converged on a Newton step (not on a bisection, whose
+                    // steps also shrink when the interval collapses onto the
+                    // spinodal without containing a root).
+                    if (std::fabs (next - P) < 1e-12 * P)
+                        return next;
+                }
+                else
+                    next = 0.5 * (lo + hi);
+            }
+            if (hi - lo < 1e-12 * hi)
+            {
+                if (lo_is_liquid)
+                    return 0.5 * (lo + hi);
+                throw failure_e ("IAPWS-95: no liquid water" + at (T, hi)
                     + ": the saturation pressure of the solution (water "
-                    "activity " + std::to_string (aw) + ") is beyond the "
-                    "limit of the metastable liquid (liquid spinodal).");
-            rho_v = newton_density (T, P, rho_v);
-            const double f = massic_gibbs (T, rho_l) + RT * std::log (aw)
-                - massic_gibbs (T, rho_v);
-            const double df = 1. / rho_l - 1. / rho_v;
-            const double step = f / df;
-            double next = P - step;
-            if (next <= 0.)
-                next = P / 2.;
-            if (std::fabs (next - P) < 1e-12 * P)
-                return next;
+                    "activity " + num (aw) + ") is beyond the limit of the "
+                    "metastable liquid (liquid spinodal).");
+            }
             P = next;
         }
         throw failure_e ("IAPWS-95: no convergence of the saturation pressure "

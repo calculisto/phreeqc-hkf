@@ -203,6 +203,37 @@ ionic-strength ΔV term in log K.
 
 Decided (see "Decisions taken").
 
+### 9. Saturation pressure of solutions near the critical point
+
+Found with example 2 (`examples/02_geothermal_brine`). The saturation pressure
+of a solution is computed with the properties of pure water at that pressure
+(equality of chemical potentials, see question 1). Close to the critical
+point, the liquid spinodal of pure water comes close to its saturation
+pressure (0.83 × p_sat at 350 °C, 0.94 at 360 °C, 0.99 at 370 °C), and the
+saturation pressure of moderately saline solutions falls beyond it: at
+360 °C, from a water activity of about 0.97 (about 0.8 mol/kgw NaCl). The
+calculation then stops with an error, as decided ("Decisions taken"), although
+such a brine is a stable liquid: the approximation of the solvent by pure
+water at the pressure of the solution breaks down there.
+
+- [ ] Decide whether to keep the error, or to fall back (with a warning) to
+      another rule near the critical point, for example the saturation
+      pressure of pure water or Raoult's law.
+
+### 10. PHREEQC's species properties near the critical point
+
+Also found with example 2. Approaching the critical point, the
+compressibility of water increases sharply, and with it the Debye-Hückel
+limiting slope of the volumes and PHREEQC's molar volumes of ions (about
+−1400 cm³/mol for Cl⁻ at 350 °C with IAPWS-95). PHREEQC's pressure correction
+of log K then exceeds a log unit, and the speciation becomes meaningless above
+about 330 °C, with either water model (more so with IAPWS-95, whose
+compressibility is the more accurate).
+
+- [ ] Decide whether to warn when PHREEQC's species properties (log K
+      expressions and volume model) are used close to the critical point with
+      IAPWS-95, until HKF (Phase 3) provides consistent log K there.
+
 ## Decisions taken
 
 - **Lifetime of the `CALCULISTO_` settings:** they persist across simulations: a
@@ -295,6 +326,14 @@ Decided (see "Decisions taken").
       reinitialized; and `InternalCopy` (`Phreeqc.cpp`) overwrites the
       `user_print` allocated by `initialize` with a copy, which leaks it (copy
       constructor and `operator=`).
+- [ ] Examples (`examples/`): add example 5 (quartz solubility at high
+      temperature and pressure, compared with Manning, 1994) once HKF is
+      available, and the HKF variants of examples 1 to 4.
+- [ ] Examples: find published data for the examples that lack them, to
+      replace synthetic inputs and to compare with measurements: a published
+      geothermal fluid analysis for example 2 (its brine is synthetic), and
+      measured water contents of compressed CO₂ for example 4 (for example
+      those compiled by Spycher et al., 2003). After all the phases are done.
 - [ ] Complete the Thermoddem section of `plan.md` once the activity model is chosen.
 - [ ] Compare our Thermoddem conversion with the one shipped with PHREEQC,
       `phreeqc3/database/PHREEQC_ThermoddemV1.10_15Dec2020.dat` (Thermoddem

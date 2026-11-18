@@ -1,0 +1,67 @@
+# Example 1: seawater, at the surface and in the deep ocean.
+#
+# Seawater of Nordstrom et al. (1979), as in PHREEQC's example 1. First its
+# speciation at 25 C and 1 atm; then the same water cooled to 2 C and brought
+# to increasing pressure, from 1 to 600 atm (about 0 to 6000 m depth): the
+# saturation of calcite and aragonite decreases with depth, which controls the
+# depth below which carbonates dissolve (lysocline).
+#
+# The water model is set by the runner (examples/run.sh), before this input.
+
+SOLUTION 1  Seawater, Nordstrom et al. (1979)
+    units       ppm
+    pH          8.22
+    pe          8.451
+    density     1.023
+    temp        25.0
+    redox       O(0)/O(-2)
+    Ca          412.3
+    Mg          1291.8
+    Na          10768.0
+    K           399.1
+    Si          4.28
+    Cl          19353.0
+    Alkalinity  141.682 as HCO3
+    S(6)        2712.0
+    N(5)        0.29    gfw   62.0
+    N(-3)       0.03    as    NH4
+    O(0)        1.0     O2(g) -0.7
+SELECTED_OUTPUT 1
+    -file       ambient.sel
+    -reset      false
+    -high_precision true
+USER_PUNCH 1
+    -headings   pH density_g/cm3 SI_calcite SI_aragonite SI_gypsum \
+                gamma_Ca+2 gamma_CO3-2 gamma_HCO3- gamma_SO4-2 \
+                m_CO3-2 m_CaCO3 m_CaSO4 m_MgCO3 m_NaCO3-
+    10 PUNCH -LA("H+"), RHO, SI("Calcite"), SI("Aragonite"), SI("Gypsum")
+    20 PUNCH GAMMA("Ca+2"), GAMMA("CO3-2"), GAMMA("HCO3-"), GAMMA("SO4-2")
+    30 PUNCH MOL("CO3-2"), MOL("CaCO3"), MOL("CaSO4"), MOL("MgCO3"), MOL("NaCO3-")
+END
+
+# Deep water: the same composition at 2 C, then from 1 to 600 atm.
+SELECTED_OUTPUT 1
+    -active     false
+USE solution 1
+REACTION_TEMPERATURE 1
+    2
+SAVE solution 2
+END
+
+SELECTED_OUTPUT 2
+    -file       depth.sel
+    -reset      false
+    -high_precision true
+USER_PUNCH 2
+    -headings   P_atm depth_m pH density_g/cm3 SI_calcite SI_aragonite \
+                gamma_Ca+2 gamma_CO3-2
+    # Depth from the hydrostatic pressure, with a mean density of 1.03 g/cm3.
+    10 PUNCH PRESSURE, (PRESSURE - 1) * 101325 / (1030 * 9.81)
+    20 PUNCH -LA("H+"), RHO, SI("Calcite"), SI("Aragonite")
+    30 PUNCH GAMMA("Ca+2"), GAMMA("CO3-2")
+USE solution 2
+REACTION_TEMPERATURE 2
+    2
+REACTION_PRESSURE 1
+    1 50 100 150 200 250 300 350 400 450 500 550 600
+END

@@ -1,0 +1,65 @@
+# Example 4: CO2 solubility in water at high pressure, 25-100 C, compared
+# with measurements, and the water content of the CO2-rich gas.
+#
+# As in PHREEQC's example 22: CO2 is added step by step to pure water in
+# contact with a fixed-volume gas phase of CO2 and H2O, whose pressure
+# increases; the fugacity coefficients come from the Peng-Robinson equation
+# of state. The measured solubilities (data/) are the compilations of Duan et
+# al. (2006) and Spycher et al. (2003), as distributed with PHREEQC's
+# example 22.
+#
+# The water model acts through the log K of H2O(g) (vapor pressure and
+# Poynting effect), the molar volumes of the aqueous species (pressure
+# dependence of log K) and the activity coefficients.
+#
+# The water model is set by the runner (examples/run.sh), before this input.
+
+PRINT
+    -warnings   0
+SELECTED_OUTPUT 1
+    -file       co2.sel
+    -reset      false
+    -high_precision true
+USER_PUNCH 1
+    -headings   T_C P_atm CO2_mol/kgw y_H2O
+    10 total = GAS("CO2(g)") + GAS("H2O(g)")
+    20 y = 0
+    30 IF total > 0 THEN y = GAS("H2O(g)") / total
+    40 PUNCH TC, PRESSURE, TOT("C(4)"), y
+SOLUTION 1
+GAS_PHASE 1
+    -fixed_volume
+    CO2(g)      0
+    H2O(g)      0
+REACTION 1
+    CO2 1
+    0 31*1
+INCREMENTAL_REACTIONS true
+END
+
+USE solution 1
+USE gas_phase 1
+REACTION 1
+    CO2 1
+    0 29*1
+REACTION_TEMPERATURE 1
+    50
+END
+
+USE solution 1
+USE gas_phase 1
+REACTION 1
+    CO2 1
+    0 27*1
+REACTION_TEMPERATURE 1
+    75
+END
+
+USE solution 1
+USE gas_phase 1
+REACTION 1
+    CO2 1
+    0 28*1
+REACTION_TEMPERATURE 1
+    100
+END
