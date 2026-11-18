@@ -305,19 +305,10 @@ namespace
             check_close (access::eps_r (*i), water::dielectric_iapws (T, rho,
                 water::d_density_d_pressure (T, rho)).eps, 1e-12,
                 "-eos iapws95 alone: IAPWS dielectric constant");
-            // -eos phreeqc -dielectric iapws: R8-97 with PHREEQC's density.
-            i.run ("CALCULISTO_WATER_MODEL\n    -eos phreeqc\n"
-                "    -dielectric iapws\nEND\n" + solution (100., 1.));
-            original.run (solution (100., 1.));
-            check_close (access::rho_0 (*i), access::rho_0 (*original), 1e-12,
-                "-eos phreeqc -dielectric iapws: PHREEQC's density");
-            const double rho_p = access::rho_0 (*original) * 1e3;
-            const double d_rho_p = rho_p * access::kappa_0 (*original) / atm;
-            check_close (access::eps_r (*i), water::dielectric_iapws (T, rho_p,
-                d_rho_p).eps, 1e-12, "-eos phreeqc -dielectric iapws: R8-97");
             // Back to PHREEQC's models: identical to the original.
             i.run ("CALCULISTO_WATER_MODEL\n    -eos phreeqc\nEND\n"
                 + solution (100., 1.));
+            original.run (solution (100., 1.));
             check (access::rho_0 (*i) == access::rho_0 (*original)
                 && access::eps_r (*i) == access::eps_r (*original)
                 && access::DH_Av (*i) == access::DH_Av (*original),

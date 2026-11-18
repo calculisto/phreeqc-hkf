@@ -29,8 +29,11 @@
 | Log K of `H2O(g)` with IAPWS | Computed from IAPWS through the log K hook, whatever the database gives. |
 | Beyond the metastable liquid | Error when the saturation pressure of the solution falls beyond IAPWS-95's liquid branch. |
 | Validity ranges | Calculations outside a model's validity range are allowed, with a warning (once per model, limit and simulation); errors only when nothing can be computed. Metastable liquid water also gets a warning. |
-| `-eos` and `-dielectric` | All combinations allowed; the dielectric model follows the equation of state (`iapws95` → `iapws`, `phreeqc` → `phreeqc`) unless `-dielectric` is given. |
+| `-eos` and `-dielectric` | The dielectric model follows the equation of state (`iapws95` → `iapws`, `phreeqc` → `phreeqc`) unless `-dielectric` is given. `-eos iapws95` accepts every dielectric model; `-eos phreeqc` only `phreeqc` (the density-based models require IAPWS-95). |
 | Position of the hooks | Before the LLNL early return, in `calc_rho_0`, `calc_dielectrics`, `calc_vm` and `calc_vm0` (see "LLNL-type databases"). |
+| Water model of HKF | IAPWS-95 and a density-based dielectric model only: a log K computed with HKF data while `-eos phreeqc` or `-dielectric phreeqc` is selected is an error. The HKF databases select `-eos iapws95` themselves. |
+| Dielectric constant of HKF | The one selected by `-dielectric` (`iapws`, `sverjensky_2014` or `uematsu_1980`), for the Born functions as for PHREEQC's Debye-Hückel parameters. |
+| Default pressure with HKF | PHREEQC's: 1 atm, raised to the saturation pressure of the solution when lower (not SUPCRT92's 1 bar). |
 
 Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
 
@@ -322,24 +325,22 @@ CALCULISTO_WATER_MODEL
   precedence over that default, whatever the order of the two options; a block
   that gives `-eos` without `-dielectric` resets the dielectric model to the
   default of that equation of state.
-- Every combination is allowed, but one that differs from the default (for
-  example IAPWS-95 with PHREEQC's dielectric constant) must be requested
-  explicitly. PHREEQC's dielectric fit depends on T and P only; the other
-  dielectric models depend on the density, which then comes from the selected
-  equation of state.
-- With `-eos phreeqc` and a density-based dielectric model (`iapws`,
-  `sverjensky_2014`, `uematsu_1980`), the dielectric model is evaluated with
-  PHREEQC's density `rho_0`, and ∂ε/∂P (for `DH_Av` and `QBrn`) is
-  ∂ε/∂ρ · ρ·`kappa_0`. Limitations, to be documented for users:
-  - above 350 °C, PHREEQC's density fit uses the density at 350 °C, so the
-    dielectric constant is evaluated with it; the hook warns (see "Validity
-    ranges");
-  - the saturation pressure remains PHREEQC's (Raoult's law): the equality of
-    chemical potentials and the error beyond the metastable liquid (see "IAPWS
-    water") require `-eos iapws95`;
-  - the result is slightly inconsistent, since these dielectric models were
-    fitted with IAPWS-95 (or other) densities; within 0–350 °C PHREEQC's fit
-    follows IAPWS-95 closely, and the Phase 2 tests quantify the effect on ε.
+- With `-eos iapws95`, every dielectric model is allowed; one that differs
+  from the default (for example PHREEQC's dielectric constant) must be
+  requested explicitly. PHREEQC's dielectric fit depends on T and P only; the
+  other dielectric models depend on the density, which comes from IAPWS-95.
+- With `-eos phreeqc`, only `-dielectric phreeqc` is allowed: the
+  density-based models (`iapws`, `sverjensky_2014`, `uematsu_1980`) require
+  `-eos iapws95`, and any other choice is an input error. The check is made on
+  the settings that result from the block, since they persist from one block
+  to the next: `-dielectric iapws` alone, after PHREEQC's equation of state was
+  selected (or by default), is an error too. This combination was allowed in
+  Phase 2 and removed afterwards: PHREEQC's density fit is held at its 350 °C
+  value above 350 °C, the saturation pressure stayed PHREEQC's (Raoult's
+  law), these dielectric models were fitted with other densities, and it
+  would have needed another error case with HKF; `-eos iapws95` with the same
+  dielectric model gives nearly the same result within PHREEQC's range (see
+  [water_comparison.md](water_comparison.md)).
 
 The database file contains the usual `SOLUTION_MASTER_SPECIES`, `SOLUTION_SPECIES`
 and `PHASES` blocks (reactions only; their log K are not used), plus the HKF data:
@@ -357,6 +358,10 @@ Calcite
 CO2(g)
     -supcrt      CARBON-DIOXIDE
 ```
+
+HKF data require `-eos iapws95` and a density-based dielectric model (see
+"Computing log K with HKF"): the HKF databases contain a
+`CALCULISTO_WATER_MODEL` block that selects them.
 
 `CALCULISTO_WATER_MODEL` can also be used on its own with PHREEQC's original
 databases (for example `phreeqc.dat`), to get IAPWS water with the original species
@@ -396,8 +401,10 @@ Implementation notes (checked with the libraries before Phase 2):
   whose region selection gives vapor below the saturation pressure. The liquid
   (metastable below the saturation pressure) requires an explicit liquid
   starting point, for example `iapws::r7::r1::density_pt` at the saturation
-  pressure. `hkf::iapws_eos_t` calls `density_pt` without one: it must be
-  changed in `hkf` before Phase 3.
+  pressure. `hkf::iapws_eos_t::compute_properties_tp (T, P)` calls
+  `density_pt` without one; `hkf::iapws_eos_t::compute_properties_dt (D, T)`
+  takes the density instead (added before Phase 3), and the extension passes
+  it the density it computes for the solution.
 - The libraries' iteration failures must be turned into PHREEQC error messages.
 - The extension needs the include directories of the six submodules and Eigen 3.
 - Results are cached per (T, P, a_w): the density inversion is iterative.
@@ -411,7 +418,16 @@ coefficients. The sum runs over the species of the reaction as rewritten by PHRE
 in terms of the master species of the current model, for aqueous species and phases
 alike.
 
-- H₂O comes from IAPWS through `hkf`.
+- H₂O comes from IAPWS through `hkf`: `iapws_eos_t::compute_properties_dt`
+  with the density of the solution's water computed by the extension (Phase 2),
+  which may be metastable liquid, and with the dielectric model selected by
+  `-dielectric`. `iapws_eos_t` uses R8-97 only, and must be made to accept the
+  choice of model before Phase 3: `hkf` already provides Sverjensky 2014 and
+  Uematsu 1980 with the derivatives the Born functions need.
+- HKF requires `-eos iapws95` and a density-based dielectric model: with
+  `-eos phreeqc` or `-dielectric phreeqc`, computing a log K with HKF data is
+  an error (raised then, not when the data are read, since the settings may
+  change between simulations).
 - e⁻ uses the standard hydrogen electrode convention (see Decisions).
 - HKF's G already includes pressure, so the ΔV·ΔP correction of `k_calc` is not
   applied, including its ionic-strength terms: the pressure dependence of the
@@ -420,7 +436,8 @@ alike.
 - Pressure: PHREEQC works in atm, HKF in Pa with a reference pressure of 1 bar.
   The pressure passed to HKF is the solution pressure (at least `p_sat`), converted
   exactly; PHREEQC's rule of applying pressure corrections only above 1 atm does
-  not apply.
+  not apply. The default pressure stays PHREEQC's 1 atm below 100 °C (SUPCRT92
+  uses 1 bar; the effect on log K is below 10⁻³).
 - Results are cached per (T, P) in each instance: `k_temp` is called inside
   iteration loops and for every transport cell, and IAPWS requires an iterative
   density inversion.
@@ -442,10 +459,8 @@ Warnings are issued for:
 - the IAPWS formulations: R6-95 (equation of state), R8-97 (dielectric
   constant);
 - the other dielectric models (Sverjensky et al. 2014, Uematsu and Franck
-  1980), and PHREEQC's own fits for water when they are selected through
-  `CALCULISTO_WATER_MODEL` (density: 0–374 °C at saturation, 0–300 °C up to
-  1000 atm; dielectric constant: 0–350 °C), including their combination with
-  another model (see "Keywords");
+  1980), and PHREEQC's dielectric constant fit (0–350 °C) when it is combined
+  with IAPWS-95 (`-eos iapws95 -dielectric phreeqc`, see "Keywords");
 - the HKF equations (about 0–1000 °C, up to 5 kbar; the g-function requires a
   water density of at least 0.35 g/cm³);
 - the activity model: B-dot parameters tabulated over a limited temperature
@@ -589,6 +604,11 @@ match the code.
    Haar-Gallagher-Kell, `hkf` uses IAPWS-95). Check that the equilibrium, the
    printed saturation indices, the Basic `SI()` and `LK_PHASE()` functions, and the
    solid-solution calculations all use the same log K.
+   Prerequisite in `hkf`: `iapws_eos_t` accepts the choice of dielectric model.
+   Test inputs: `database/hkf.dat` is only written in Phase 5, so the tests use
+   `phreeqc.dat`'s reactions with `CALCULISTO_HKF_SPECIES` and
+   `CALCULISTO_HKF_PHASES` blocks taking their data from SUPCRT92 (`-supcrt`);
+   reactions with a species without HKF data keep PHREEQC's log K.
 4. **HKF volumes in `calc_vm` and `calc_vm0`** (solution density, pressure effect,
    Basic `VM()`).
 5. **Standalone databases:** generator for `database/hkf.dat` (validated against

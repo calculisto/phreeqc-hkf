@@ -207,20 +207,8 @@ namespace
         extension* e = access::ext (p);
         if (!e || e->all_phreeqc ())
             return false;
-        if (e->eos == water_eos::phreeqc)
-        {
-            // PHREEQC's density, combined with another dielectric model.
-            const double T = tc + kelvin, P = pa * atm;
-            if (tc > 350.)
-                warn_once (p, *e, "phreeqc_density.T", "PHREEQC's density of "
-                    "water is fitted up to 350 C" + at (T, P) + ": the density "
-                    "at 350 C is used, also for the dielectric constant.");
-            if (pa > 1000.)
-                warn_once (p, *e, "phreeqc_density.P", "PHREEQC's density of "
-                    "water is fitted up to 1000 atm" + at (T, P) + ".");
-            return false;
-        }
-
+        // Not all_phreeqc: -eos iapws95 (-eos phreeqc allows only
+        // -dielectric phreeqc, see read_water_model).
         std::string failure;
         try
         {
@@ -302,22 +290,11 @@ namespace
         {
             // Density (kg/m3), its pressure derivative, and the
             // compressibility (1/atm).
-            double rho, d_rho_d_p, kappa;
-            if (e->eos == water_eos::iapws95)
-            {
-                iapws_density (*e, T, P, rho, d_rho_d_p);
-                kappa = d_rho_d_p / rho * atm;
-            }
-            else
-            {
-                // PHREEQC's density: rho_0 is in g/cm3 after calc_rho_0's
-                // callers have assigned its return value, but calc_lk_phase
-                // leaves it in kg/m3 (doc/plan.md).
-                const double rho_0 = access::rho_0 (p);
-                rho = rho_0 > 10. ? rho_0 : rho_0 * 1e3;
-                kappa = access::kappa_0 (p);
-                d_rho_d_p = rho * kappa / atm;
-            }
+            // A density-based dielectric model: -eos iapws95 (see
+            // read_water_model).
+            double rho, d_rho_d_p;
+            iapws_density (*e, T, P, rho, d_rho_d_p);
+            const double kappa = d_rho_d_p / rho * atm;
 
             water::dielectric_t d {};
             switch (e->dielectric)
