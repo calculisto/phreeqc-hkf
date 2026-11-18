@@ -444,7 +444,7 @@ print_eh(void)
 /*
  *   Calculate pe, eh
  */
-			pe = -k_calc(trxn.logk, tk_x, patm_x * PASCAL_PER_ATM);
+			pe = -k_calc(trxn, count_trxn, tk_x, patm_x * PASCAL_PER_ATM); // calculisto
 			for (j = 1; j < count_trxn; j++)
 			{
 				pe -= trxn.token[j].s->la * trxn.token[j].coef;
@@ -1240,7 +1240,7 @@ print_saturation_indices(void)
 			iap += pe_x[default_pe_x].Get_tokens()[tok].coef * pe_x[default_pe_x].Get_tokens()[tok].s->la;
 			/* fprintf(output,"\t%s\t%f\t%f\n", rxn_ptr->s->name, rxn_ptr->coef, rxn_ptr->s->la ); */
 		}
-		lk = k_calc(pe_x[default_pe_x].Get_logk(), tk_x, patm_x * PASCAL_PER_ATM);
+		lk = k_calc(pe_x[default_pe_x], tk_x, patm_x * PASCAL_PER_ATM); // calculisto
 		la_eminus = lk + iap;
 		/* fprintf(output,"\t%s\t%f\n", "pe", si ); */
 	}
@@ -1282,7 +1282,7 @@ print_saturation_indices(void)
 			 phases[i]->logk[vm0];
 		if (reaction_ptr->logk[delta_v])
 				mu_terms_in_logk = true;
-		lk = k_calc(reaction_ptr->logk, tk_x, patm_x * PASCAL_PER_ATM);
+		lk = k_calc(*reaction_ptr, tk_x, patm_x * PASCAL_PER_ATM); // calculisto
 		iap = 0.0;
 		for (rxn_ptr = &reaction_ptr->token[0] + 1; rxn_ptr->s != NULL;
 			 rxn_ptr++)
@@ -1386,7 +1386,7 @@ print_pp_assemblage(void)
 				phase_ptr->logk[vm0];
 			if (phase_ptr->rxn.logk[delta_v])
 				mu_terms_in_logk = true;
-			lk = k_calc(phase_ptr->rxn.logk, tk_x, patm_x * PASCAL_PER_ATM);
+			lk = k_calc(phase_ptr->rxn, tk_x, patm_x * PASCAL_PER_ATM); // calculisto
 			for (rxn_ptr = &phase_ptr->rxn.token[0] + 1; rxn_ptr->s != NULL;
 				 rxn_ptr++)
 			{

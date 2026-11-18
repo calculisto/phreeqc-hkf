@@ -47,6 +47,7 @@ typedef unsigned char boolean;
 #include "cxxMix.h"
 #include "Use.h"
 #include "Surface.h"
+#include "calculisto/hooks.h" // calculisto
 #ifdef SWIG_SHARED_OBJ
 #include "thread.h"
 #endif
@@ -600,6 +601,9 @@ public:
 	int check_same_model(void);
 	int k_temp(LDBLE tc, LDBLE pa);
 	LDBLE k_calc(LDBLE* logk, LDBLE tempk, LDBLE presPa);
+	LDBLE k_calc(CReaction& rxn, LDBLE* logk, LDBLE tempk, LDBLE presPa); // calculisto
+	LDBLE k_calc(CReaction& rxn, LDBLE tempk, LDBLE presPa); // calculisto
+	LDBLE k_calc(reaction_temp& rxn, size_t count, LDBLE tempk, LDBLE presPa); // calculisto
 	int prep(void);
 	int reprep(void);
 	int rewrite_master_to_secondary(class master* master_ptr1,
@@ -1849,6 +1853,8 @@ protected:
 	friend class PhreeqcRM;
 
 	std::vector<int> keycount;  // used to mark keywords that have been read 
+	calculisto::phreeqc::extension* calculisto_extension; // calculisto
+	friend class calculisto::phreeqc::access; // calculisto
 
 public:
 	static const class const_iso iso_defaults[];

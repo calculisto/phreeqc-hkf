@@ -152,7 +152,10 @@ std::map<const std::string, Keywords::KEYWORDS>::value_type("mix_solid_solutions
 std::map<const std::string, Keywords::KEYWORDS>::value_type("solid_solution_mix", 	        Keywords::KEY_SSASSEMBLAGE_MIX),
 std::map<const std::string, Keywords::KEYWORDS>::value_type("mix_solid_solution", 	        Keywords::KEY_SSASSEMBLAGE_MIX),
 std::map<const std::string, Keywords::KEYWORDS>::value_type("surface_mix", 	                Keywords::KEY_SURFACE_MIX),
-std::map<const std::string, Keywords::KEYWORDS>::value_type("mix_surface", 	                Keywords::KEY_SURFACE_MIX)
+std::map<const std::string, Keywords::KEYWORDS>::value_type("mix_surface", 	                Keywords::KEY_SURFACE_MIX), // calculisto: comma added
+std::map<const std::string, Keywords::KEYWORDS>::value_type("calculisto_water_model",       Keywords::KEY_CALCULISTO_WATER_MODEL), // calculisto
+std::map<const std::string, Keywords::KEYWORDS>::value_type("calculisto_hkf_species",       Keywords::KEY_CALCULISTO_HKF_SPECIES), // calculisto
+std::map<const std::string, Keywords::KEYWORDS>::value_type("calculisto_hkf_phases",        Keywords::KEY_CALCULISTO_HKF_PHASES) // calculisto
 };
 const std::map<const std::string, Keywords::KEYWORDS> Keywords::phreeqc_keywords(temp_keywords, temp_keywords + sizeof temp_keywords / sizeof temp_keywords[0]);
 
@@ -237,6 +240,9 @@ std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_GAS_PH
 std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_KINETICS_MIX,		            "KINETICS_MIX"),
 std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_PPASSEMBLAGE_MIX,		        "EQUILIBRIUM_PHASES_MIX"),
 std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_SSASSEMBLAGE_MIX,		        "SOLID_SOLUTIONS_MIX"),
-std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_SURFACE_MIX,		            "SURFACE_MIX")
+std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_SURFACE_MIX,		            "SURFACE_MIX"), // calculisto: comma added
+std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_CALCULISTO_WATER_MODEL,    "CALCULISTO_WATER_MODEL"), // calculisto
+std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_CALCULISTO_HKF_SPECIES,    "CALCULISTO_HKF_SPECIES"), // calculisto
+std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_CALCULISTO_HKF_PHASES,     "CALCULISTO_HKF_PHASES") // calculisto
 };
 const std::map<Keywords::KEYWORDS, const std::string> Keywords::phreeqc_keyword_names(temp_keyword_names, temp_keyword_names + sizeof temp_keyword_names / sizeof temp_keyword_names[0]);

@@ -49,16 +49,44 @@ The calculisto libraries also need these libraries installed on the system:
 ## Building
 
 The top-level `CMakeLists.txt` builds PHREEQC from `phreeqc3/` with PHREEQC's own
-(unmodified) `CMakeLists.txt`, in the Release configuration by default:
+(unmodified) `CMakeLists.txt`, links it with the extension
+(`src/calculisto/`, a static library), and builds the extension's tests
+(`tests/`), in the Release configuration by default:
 
 ```sh
 cmake -S . -B build/current/build
 cmake --build build/current/build --parallel
 ```
 
-The executable is `build/current/build/phreeqc3/phreeqc`. Requirements: CMake
-3.16 or later and a C++ compiler; the extension (in later phases) will require
-C++26.
+The executable is `build/current/build/phreeqc3/phreeqc` (`phreeqcd` in the Debug
+configuration). Requirements: CMake 3.16 or later and a C++ compiler supporting
+C++26 for the extension (GCC 16 is used). PHREEQC's own sources keep their own
+C++ standard and flags: the extension is compiled separately.
+
+The changes made to PHREEQC's sources are listed in [PATCHES.md](../PATCHES.md).
+
+## Tests of the extension
+
+```sh
+cd build/current/build
+ctest -L calculisto --output-on-failure
+```
+
+- `calculisto.lifetime` (`tests/lifetime.cpp`): the extension is created by a
+  `CALCULISTO_` keyword (in the database or in the input), kept across
+  simulations, copied with the `Phreeqc` instance, reset when a database is
+  loaded, and destroyed by `clean_up`.
+- `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
+  `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
+  kinetics, solid solutions, transport, inverse modeling, pressure, and the
+  Pitzer, SIT and LLNL activity models) are run twice, the second time with a
+  database containing `CALCULISTO_` blocks that select PHREEQC's own models; the
+  outputs must be identical. A run that does not complete is a failure.
+- `calculisto.bad_input` (`tests/bad_input.sh`): invalid `CALCULISTO_` input is
+  rejected with the expected message.
+
+`ctest` without `-L` also runs PHREEQC's own test cases, whose outputs are compared
+with the original PHREEQC by the regression check below.
 
 ## Regression check
 

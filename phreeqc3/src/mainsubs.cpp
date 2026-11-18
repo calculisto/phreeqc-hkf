@@ -2037,6 +2037,8 @@ read_database(void)
 /* ---------------------------------------------------------------------- */
 {
 	simulation = 0;
+	calculisto::phreeqc::destroy(calculisto_extension); // calculisto
+	calculisto_extension = NULL; // calculisto
 
 /*
  *   Prepare error handling

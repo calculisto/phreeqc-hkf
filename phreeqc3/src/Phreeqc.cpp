@@ -461,6 +461,7 @@ Phreeqc::Phreeqc(PHRQ_io *io)
 }
 void Phreeqc::init(void)
 {
+	calculisto_extension = NULL; // calculisto
 	same_model                      = FALSE;
 	current_tc                      = NAN;
 	current_pa                      = NAN;
@@ -1170,6 +1171,8 @@ Phreeqc::InternalCopy(const Phreeqc* pSrc)
 {
 	// phrq_io
 	//this->phrq_io = new PHRQ_io;
+	calculisto::phreeqc::destroy(calculisto_extension); // calculisto
+	calculisto_extension = calculisto::phreeqc::copy(pSrc->calculisto_extension); // calculisto
 	same_model = FALSE;
 	current_tc = pSrc->current_tc;
 	current_pa = pSrc->current_pa;

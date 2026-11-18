@@ -1,0 +1,84 @@
+// Interface between PHREEQC and the calculisto extension.
+//
+// This header is included by PHREEQC's own sources (through Phreeqc.h), which
+// are compiled with PHREEQC's C++ standard (C++11): it must stay valid C++11
+// and must not include any calculisto header. The extension itself is
+// compiled separately, in C++26 (see src/calculisto/CMakeLists.txt).
+//
+// PHREEQC holds the extension through an opaque pointer, which is null as long
+// as no CALCULISTO_ keyword has been read: PHREEQC then behaves exactly as the
+// original. Every hook below is only called when that pointer is not null, and
+// returns false when the extension leaves the calculation to PHREEQC.
+//
+// Every line of PHREEQC that calls into this header is marked "// calculisto"
+// and listed in PATCHES.md.
+
+#ifndef CALCULISTO_PHREEQC_HOOKS_H
+#define CALCULISTO_PHREEQC_HOOKS_H
+
+#include <cstddef>
+#include "phrqtype.h"
+
+class Phreeqc;
+class CReaction;
+class reaction_temp;
+
+namespace calculisto
+{
+namespace phreeqc
+{
+    // The extension: the models selected with the CALCULISTO_ keywords, and
+    // their data. Defined in extension.h, never complete in PHREEQC's sources.
+    class extension;
+
+    // Declared friend by Phreeqc, defined in access.h: the only way for the
+    // extension to reach PHREEQC's protected members, which it lists
+    // explicitly.
+    class access;
+
+    // Lifetime.
+
+    // Returns a copy of src (null if src is null).
+    extension* copy (const extension* src);
+    // Destroys ext (nothing if ext is null).
+    void destroy (extension* ext);
+
+    // Input.
+
+    // Reads the data block of a CALCULISTO_ keyword (key is a
+    // Keywords::KEYWORDS value), creating the extension if needed.
+    void read_keyword (Phreeqc& p, int key);
+
+    // Water properties, called at the start of Phreeqc::calc_rho_0 and
+    // Phreeqc::calc_dielectrics (before the LLNL early return). When true is
+    // returned, the hook has done everything the original function does (see
+    // "Side effects of the hooked functions" in doc/plan.md), and result is
+    // its return value.
+    bool calc_rho_0 (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result);
+    bool calc_dielectrics (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result);
+
+    // Molar volumes, called at the start of Phreeqc::calc_vm and
+    // Phreeqc::calc_vm0 (before the LLNL early return), with the same
+    // contract.
+    bool calc_vm (Phreeqc& p, LDBLE tc, LDBLE pa);
+    bool calc_vm0 (Phreeqc& p, const char* species_name, LDBLE tc, LDBLE pa,
+        LDBLE mu, LDBLE& result);
+
+    // Log K of a reaction at tempk (K) and presPa (Pa), called by the
+    // reaction-based variants of Phreeqc::k_calc. When false is returned,
+    // PHREEQC computes log K from its own log K array.
+    bool k_calc (Phreeqc& p, const CReaction& rxn, LDBLE tempk, LDBLE presPa,
+        LDBLE& logk);
+    // The same for PHREEQC's working reaction (trxn), whose first count tokens
+    // are used.
+    bool k_calc (Phreeqc& p, const reaction_temp& rxn, std::size_t count,
+        LDBLE tempk, LDBLE presPa, LDBLE& logk);
+
+    // True when log K depends on pressure even for a reaction whose delta V
+    // is 0, so that Phreeqc::k_temp must not skip it on a pressure-only
+    // change.
+    bool logk_depends_on_pressure (const Phreeqc& p);
+} // namespace phreeqc
+} // namespace calculisto
+
+#endif // CALCULISTO_PHREEQC_HOOKS_H

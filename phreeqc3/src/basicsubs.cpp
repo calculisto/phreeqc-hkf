@@ -757,7 +757,7 @@ calc_logk_p(const char* name)
 		//lk = k_calc(reaction_ptr->logk, tk_x, patm_x * PASCAL_PER_ATM);
 		select_log_k_expression(reaction_ptr->logk, l_logk);
 		add_other_logk(l_logk, phase_ptr->add_logk);
-		lk = k_calc(l_logk, tk_x, patm_x * PASCAL_PER_ATM);
+		lk = k_calc(*reaction_ptr, l_logk, tk_x, patm_x * PASCAL_PER_ATM); // calculisto
 	}
 	return (lk);
 }
@@ -786,7 +786,7 @@ calc_logk_s(const char* name)
 		select_log_k_expression(s_ptr->logk, l_logk);
 		mu_terms_in_logk = true;
 		add_other_logk(l_logk, s_ptr->add_logk);
-		lk = k_calc(l_logk, tk_x, patm_x * PASCAL_PER_ATM);
+		lk = k_calc(s_ptr->rxn, l_logk, tk_x, patm_x * PASCAL_PER_ATM); // calculisto
 		return (lk);
 	}
 	return (-999.99);
@@ -866,8 +866,8 @@ calc_deltah_p(const char* name)
 		//lk = k_calc(reaction_ptr->logk, tk_x, patm_x * PASCAL_PER_ATM);
 		select_log_k_expression(reaction_ptr->logk, l_logk);
 		add_other_logk(l_logk, phase_ptr->add_logk);
-		lkm = k_calc(l_logk, tk_x - 1.0, patm_x * PASCAL_PER_ATM);
-		lkp = k_calc(l_logk, tk_x + 1.0, patm_x * PASCAL_PER_ATM);
+		lkm = k_calc(*reaction_ptr, l_logk, tk_x - 1.0, patm_x * PASCAL_PER_ATM); // calculisto
+		lkp = k_calc(*reaction_ptr, l_logk, tk_x + 1.0, patm_x * PASCAL_PER_ATM); // calculisto
 		dh = (lkp - lkm) / 2.0 * LOG_10 * R_KJ_DEG_MOL * pow(tk_x, 2.0);
 	}
 	return (dh);
@@ -895,8 +895,8 @@ calc_deltah_s(const char* name)
 		select_log_k_expression(s_ptr->logk, l_logk);
 		mu_terms_in_logk = true;
 		add_other_logk(l_logk, s_ptr->add_logk);
-		lkm = k_calc(l_logk, tk_x - 1.0, patm_x * PASCAL_PER_ATM);
-		lkp = k_calc(l_logk, tk_x + 1.0, patm_x * PASCAL_PER_ATM);
+		lkm = k_calc(s_ptr->rxn, l_logk, tk_x - 1.0, patm_x * PASCAL_PER_ATM); // calculisto
+		lkp = k_calc(s_ptr->rxn, l_logk, tk_x + 1.0, patm_x * PASCAL_PER_ATM); // calculisto
 		dh = (lkp - lkm) / 2.0 * LOG_10 * R_KJ_DEG_MOL * pow(tk_x, 2.0);
 		return (dh);
 	}

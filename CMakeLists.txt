@@ -14,3 +14,9 @@ enable_testing()
 # PHREEQC, built with its own (unmodified) CMakeLists.txt: the phreeqc executable,
 # the databases, and the examples and mytest test cases.
 add_subdirectory(phreeqc3)
+
+# The calculisto extension, linked into the phreeqc executable.
+add_subdirectory(src/calculisto)
+
+# Tests of the extension (ctest -L calculisto).
+add_subdirectory(tests)

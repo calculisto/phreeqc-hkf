@@ -172,6 +172,11 @@ read_input(void)
 		case Keywords::KEY_SURFACE_MIX:
 			read_entity_mix(Rxn_surface_mix_map);
 			break;
+		case Keywords::KEY_CALCULISTO_WATER_MODEL: // calculisto
+		case Keywords::KEY_CALCULISTO_HKF_SPECIES: // calculisto
+		case Keywords::KEY_CALCULISTO_HKF_PHASES: // calculisto
+			calculisto::phreeqc::read_keyword(*this, next_keyword); // calculisto
+			break; // calculisto
 		case Keywords::KEY_USE:
 			read_use();
 			break;
