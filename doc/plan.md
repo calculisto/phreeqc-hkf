@@ -301,7 +301,7 @@ from `NAMED_EXPRESSIONS` or from `-add_logk`/`-add_constant` remain array-based.
 
 When no `CALCULISTO_` keyword is used, the extension pointer is null and PHREEQC
 behaves exactly as before. Every patched line carries a `// calculisto` marker and
-is listed in `PATCHES.md` (about 85 lines in 13 files), to keep `git subtree pull`
+is listed in `PATCHES.md` (about 95 lines in 14 files), to keep `git subtree pull`
 merges manageable. PHREEQC's own `CMakeLists.txt` is not modified.
 
 ## Keywords
@@ -566,6 +566,19 @@ against a reference after every phase.
    pressure of the solution from the equality of the chemical potentials of
    water (see "IAPWS water").
    Check the consistency of `p_sat` and of the `H2O(g)` log K.
+   Done: `src/calculisto/water.{h,cpp}` (IAPWS-95, R8-97, Sverjensky 2014,
+   Uematsu and Franck 1980, saturation pressure of solutions, log K of
+   `H2O(g)`), the hooks in `extension.cpp`, and two more patches (`PATCHES.md`):
+   the LLNL early returns of `calc_rho_0` and `calc_dielectrics` are skipped
+   when a water model is selected, and the B-dot tables are read at their
+   nearest end beyond their temperatures. The metastable warning is issued
+   when the pressure is more than 0.1 % below the saturation pressure of pure
+   water (every solution is slightly below it). Tests: `tests/water.cpp`
+   (`ctest -L calculisto`), and the regression check (508 cases identical).
+   Against PHREEQC's fits, within their range: density within 0.1 %
+   (6·10⁻⁴ at 300 °C and 500 atm), dielectric constant and Debye-Hückel A
+   within 1 %, log K of `H2O(g)` within 0.02.
+
 3. **HKF log K:** aqueous species, then minerals and gases. Check against the
    SUPCRT92 reference values in `external/calculisto/hkf/tests/supcrt_results.hpp`,
    with tolerances that allow for the different water model (SUPCRT92 uses

@@ -57,6 +57,17 @@ namespace phreeqc
     bool calc_rho_0 (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result);
     bool calc_dielectrics (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result);
 
+    // True when a water model other than PHREEQC's own is selected
+    // (CALCULISTO_WATER_MODEL): Phreeqc::calc_rho_0 and
+    // Phreeqc::calc_dielectrics then skip their LLNL early return, so that
+    // the selected models take effect with LLNL-type databases too.
+    bool water_model_selected (const Phreeqc& p);
+
+    // Temperature (C) at which the LLNL_AQUEOUS_MODEL_PARAMETERS tables are
+    // read in Phreeqc::gammas: tc itself, or, outside the tables, the nearest
+    // end of the tables, with a warning (PHREEQC stops with an error there).
+    LDBLE llnl_temperature (Phreeqc& p, LDBLE tc);
+
     // Molar volumes, called at the start of Phreeqc::calc_vm and
     // Phreeqc::calc_vm0 (before the LLNL early return), with the same
     // contract.

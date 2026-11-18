@@ -4,11 +4,25 @@
 // "// calculisto"). Every member of Phreeqc that the extension reads or writes
 // goes through this class, so that the dependencies on PHREEQC's internals
 // are listed in one place.
+//
+// Phreeqc.h defines macros (pi, OK, ...): files that include this header must
+// not include the calculisto libraries (see water.h).
 
 #pragma once
 
+#include <string>
+
 #include "Phreeqc.h"
+#include "Solution.h"
 #include "extension.h"
+
+// A reference to member NAME of a Phreeqc instance.
+#define CALCULISTO_MEMBER(name)                     \
+    static auto&                                    \
+    name (Phreeqc& p)                               \
+    {                                               \
+        return p.name;                              \
+    }
 
 namespace calculisto::phreeqc
 {
@@ -59,5 +73,83 @@ namespace calculisto::phreeqc
         {
             return p.line_save;
         }
+
+        // Messages during calculations.
+
+        static void
+        warning (Phreeqc& p, const std::string& message)
+        {
+            p.warning_msg (message.c_str ());
+        }
+
+        // Stops the calculation with an error (throws PhreeqcStop).
+        static void
+        fatal (Phreeqc& p, const std::string& message)
+        {
+            p.error_msg (message.c_str (), true);
+        }
+
+        CALCULISTO_MEMBER (simulation)
+
+        // Forces Phreeqc::k_temp to recompute the water properties and the
+        // log K at its next call.
+        static void
+        invalidate_k_temp (Phreeqc& p)
+        {
+            p.current_tc = NAN;
+        }
+
+        // State of the calculation.
+        CALCULISTO_MEMBER (ah2o_x)
+        CALCULISTO_MEMBER (patm_x)
+
+        static bool
+        gas_phase_in (Phreeqc& p)
+        {
+            return p.use.Get_gas_phase_in ();
+        }
+
+        // The pressure of the solution in use (atm), or a negative value if
+        // there is none.
+        static double
+        solution_pressure (Phreeqc& p)
+        {
+            return p.use.Get_solution_ptr ()
+                ? p.use.Get_solution_ptr ()->Get_patm () : -1.;
+        }
+
+        // Written by calc_rho_0.
+        CALCULISTO_MEMBER (rho_0)
+        CALCULISTO_MEMBER (rho_0_sat)
+        CALCULISTO_MEMBER (kappa_0)
+        CALCULISTO_MEMBER (p_sat)
+
+        // Written by calc_dielectrics.
+        CALCULISTO_MEMBER (eps_r)
+        CALCULISTO_MEMBER (DH_A)
+        CALCULISTO_MEMBER (DH_B)
+        CALCULISTO_MEMBER (DH_Av)
+        CALCULISTO_MEMBER (A0)
+        CALCULISTO_MEMBER (a_llnl)
+        CALCULISTO_MEMBER (b_llnl)
+        CALCULISTO_MEMBER (ZBrn)
+        CALCULISTO_MEMBER (QBrn)
+        CALCULISTO_MEMBER (dgdP)
+        CALCULISTO_MEMBER (pitzer_model)
+        CALCULISTO_MEMBER (sit_model)
+        CALCULISTO_MEMBER (aphi)
+        CALCULISTO_MEMBER (LOG_10)
+
+        static void
+        calc_pitz_param (Phreeqc& p, pitz_param* pz, double TK, double TR)
+        {
+            p.calc_pitz_param (pz, TK, TR);
+        }
+
+        // Species and activity model.
+        CALCULISTO_MEMBER (s_h2o)
+        CALCULISTO_MEMBER (llnl_temp)
     };
 } // namespace calculisto::phreeqc
+
+#undef CALCULISTO_MEMBER

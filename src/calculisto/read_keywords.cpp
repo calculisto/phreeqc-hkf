@@ -1,8 +1,7 @@
 // Parsers for the data blocks of the CALCULISTO_ keywords (doc/plan.md,
 // "Keywords").
 //
-// Phase 1: only PHREEQC's own models can be selected; any other value, and
-// any HKF data, is an input error.
+// HKF data are not supported yet (Phase 3): they are an input error.
 
 #include <string>
 
@@ -40,8 +39,12 @@ namespace
     }
 
     // CALCULISTO_WATER_MODEL
-    //     -eos         phreeqc
-    //     -dielectric  phreeqc
+    //     -eos         phreeqc | iapws95
+    //     -dielectric  phreeqc | iapws | sverjensky_2014 | uematsu_1980
+    //
+    // The dielectric model follows the equation of state (default_dielectric)
+    // unless -dielectric is given in the same block, whatever the order of
+    // the options.
     void
     read_water_model (Phreeqc& p, extension& e)
     {
@@ -51,21 +54,31 @@ namespace
             "dielectric",   // 1
         };
         const int count_opt_list = 2;
-        for (;;)
+        const water_eos old_eos = e.eos;
+        const dielectric_model old_dielectric = e.dielectric;
+        bool eos_given = false, dielectric_given = false;
+        for (bool done = false; !done;)
         {
             const char* next_char = nullptr;
             switch (access::get_option (p, opt_list, count_opt_list, &next_char))
             {
             case OPTION_EOF:
             case OPTION_KEYWORD:
-                return;
+                done = true;
+                break;
             case 0:
             {
                 const std::string value = next_token (next_char);
                 if (value == "phreeqc")
                     e.eos = water_eos::phreeqc;
+                else if (value == "iapws95")
+                    e.eos = water_eos::iapws95;
                 else
-                    bad_value (p, keyword, "-eos", value, "phreeqc");
+                {
+                    bad_value (p, keyword, "-eos", value, "phreeqc, iapws95");
+                    break;
+                }
+                eos_given = true;
                 break;
             }
             case 1:
@@ -73,8 +86,19 @@ namespace
                 const std::string value = next_token (next_char);
                 if (value == "phreeqc")
                     e.dielectric = dielectric_model::phreeqc;
+                else if (value == "iapws")
+                    e.dielectric = dielectric_model::iapws;
+                else if (value == "sverjensky_2014")
+                    e.dielectric = dielectric_model::sverjensky_2014;
+                else if (value == "uematsu_1980")
+                    e.dielectric = dielectric_model::uematsu_1980;
                 else
-                    bad_value (p, keyword, "-dielectric", value, "phreeqc");
+                {
+                    bad_value (p, keyword, "-dielectric", value,
+                        "phreeqc, iapws, sverjensky_2014, uematsu_1980");
+                    break;
+                }
+                dielectric_given = true;
                 break;
             }
             default:
@@ -82,6 +106,12 @@ namespace
                 break;
             }
         }
+        if (eos_given && !dielectric_given)
+            e.dielectric = default_dielectric (e.eos);
+        // A change of model invalidates PHREEQC's cache of the water
+        // properties and log K (Phreeqc::k_temp).
+        if (e.eos != old_eos || e.dielectric != old_dielectric)
+            access::invalidate_k_temp (p);
     }
 
     // CALCULISTO_HKF_SPECIES and CALCULISTO_HKF_PHASES: HKF data are not

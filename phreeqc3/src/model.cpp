@@ -580,9 +580,12 @@ gammas(LDBLE mu)
 	 */
 	if (llnl_temp.size() > 0)
 	{
+		LDBLE tc_llnl = tc_x; // calculisto
+		if (calculisto_extension) // calculisto
+			tc_llnl = calculisto::phreeqc::llnl_temperature(*this, tc_x); // calculisto
 		ifirst = 0;
 		ilast = (int)llnl_temp.size();
-		if (tc_x < llnl_temp[0] || tc_x > llnl_temp[llnl_temp.size() - 1])
+		if (tc_llnl < llnl_temp[0] || tc_llnl > llnl_temp[llnl_temp.size() - 1]) // calculisto
 		{
 			error_msg
 				("Temperature out of range of LLNL_AQUEOUS_MODEL parameters",
@@ -590,9 +593,9 @@ gammas(LDBLE mu)
 		}
 		for (i = 0; i < (int)llnl_temp.size(); i++)
 		{
-			if (tc_x >= llnl_temp[i])
+			if (tc_llnl >= llnl_temp[i]) // calculisto
 				ifirst = i;
-			if (tc_x <= llnl_temp[i])
+			if (tc_llnl <= llnl_temp[i]) // calculisto
 			{
 				ilast = i;
 				break;
@@ -604,7 +607,7 @@ gammas(LDBLE mu)
 		}
 		else
 		{
-			f = (tc_x - llnl_temp[ifirst]) / (llnl_temp[ilast] -
+			f = (tc_llnl - llnl_temp[ifirst]) / (llnl_temp[ilast] - // calculisto
 											  llnl_temp[ifirst]);
 		}
 		if (use_phreeqc_dha_dhb)
