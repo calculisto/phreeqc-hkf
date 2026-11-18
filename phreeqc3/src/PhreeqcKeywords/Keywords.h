@@ -88,6 +88,9 @@ public:
 		KEY_PPASSEMBLAGE_MIX,
 		KEY_SSASSEMBLAGE_MIX,
 		KEY_SURFACE_MIX,
+		KEY_CALCULISTO_WATER_MODEL, // calculisto
+		KEY_CALCULISTO_HKF_SPECIES, // calculisto
+		KEY_CALCULISTO_HKF_PHASES, // calculisto
 		KEY_COUNT_KEYWORDS // must be last in list
 	};
 

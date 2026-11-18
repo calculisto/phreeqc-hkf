@@ -1,0 +1,89 @@
+# Changes to PHREEQC's sources
+
+Every change made inside `phreeqc3/` (the PHREEQC subtree) is listed here. All
+other code is in `src/calculisto/` (see [doc/plan.md](doc/plan.md), "Architecture").
+
+Each changed line ends with a `// calculisto` comment, so that the changes can be
+found after a `git subtree pull`:
+
+```
+grep -rn '// calculisto' phreeqc3/src
+```
+
+When no `CALCULISTO_` keyword is used, the extension pointer is null and none of
+these changes has any effect: the outputs of PHREEQC's test cases are identical to
+the original's (`tools/regression/regression.sh`, see
+[doc/documentation.md](doc/documentation.md)).
+
+PHREEQC's own `CMakeLists.txt` is not changed: the top-level `CMakeLists.txt` adds
+the include directory of `hooks.h` to the `phreeqc` target and links it with the
+extension (`src/calculisto/CMakeLists.txt`). As a consequence, the patched
+`phreeqc3/` no longer builds on its own.
+
+## The extension object
+
+| File | Function | Change |
+|---|---|---|
+| `Phreeqc.h` | (includes) | includes `calculisto/hooks.h` |
+| `Phreeqc.h` | class `Phreeqc` | member `calculisto_extension` (opaque pointer to the extension); `friend class calculisto::phreeqc::access` |
+| `Phreeqc.cpp` | `init` | sets the pointer to null (called by every constructor, and after `clean_up` by `operator=`) |
+| `Phreeqc.cpp` | `InternalCopy` | copies the extension (copy constructor and `operator=`) |
+| `structures.cpp` | `clean_up` | destroys the extension (also called by the destructor and `operator=`) |
+| `mainsubs.cpp` | `read_database` | destroys the extension: the settings are reset when a database is loaded |
+
+## Keywords
+
+| File | Function | Change |
+|---|---|---|
+| `PhreeqcKeywords/Keywords.h` | enum `KEYWORDS` | `KEY_CALCULISTO_WATER_MODEL`, `KEY_CALCULISTO_HKF_SPECIES`, `KEY_CALCULISTO_HKF_PHASES`, before `KEY_COUNT_KEYWORDS` |
+| `PhreeqcKeywords/Keywords.cpp` | `temp_keywords`, `temp_keyword_names` | the names of the three keywords (and a comma added to the previous last entry of each table) |
+| `read.cpp` | `read_input` | one `case` for the three keywords, which calls `calculisto::phreeqc::read_keyword` |
+
+## Water properties and volumes
+
+Each hook is called first, before the early return taken with
+`LLNL_AQUEOUS_MODEL_PARAMETERS` databases (see "LLNL-type databases" in
+[doc/plan.md](doc/plan.md)). When the hook returns true, it has done the
+function's work and its result is returned.
+
+| File | Function | Change |
+|---|---|---|
+| `utilities.cpp` | `calc_rho_0` | hook `calculisto::phreeqc::calc_rho_0` |
+| `utilities.cpp` | `calc_dielectrics` | hook `calculisto::phreeqc::calc_dielectrics` |
+| `prep.cpp` | `calc_vm` | hook `calculisto::phreeqc::calc_vm` |
+| `prep.cpp` | `calc_vm0` | hook `calculisto::phreeqc::calc_vm0` |
+
+## Log K
+
+Three reaction-based variants of `k_calc` are added (`Phreeqc.h`, `prep.cpp`,
+after the original `k_calc`). Each one first asks the extension
+(`calculisto::phreeqc::k_calc`), and otherwise calls the original, array-based
+`k_calc`:
+
+- `k_calc(CReaction& rxn, LDBLE* logk, tempk, presPa)`: the log K array is given
+  separately, for the call sites that build it (`-add_logk`, `-add_constant`);
+- `k_calc(CReaction& rxn, tempk, presPa)`: the reaction's own log K array;
+- `k_calc(reaction_temp& rxn, size_t count, tempk, presPa)`: PHREEQC's working
+  reaction `trxn`, with its first `count` tokens.
+
+The calls of `k_calc` on the reaction of a species or a phase use them:
+
+| File | Function | Reaction |
+|---|---|---|
+| `prep.cpp` | `calc_lk_phase` (2 calls) | the phase's `rxn_x` or `rxn_s` |
+| `prep.cpp` | `k_temp` | each species' `rxn_x`; each phase's `rxn_x` |
+| `print.cpp` | `print_eh` | the redox couple being printed (`trxn`) |
+| `print.cpp` | `print_saturation_indices` | the default pe (`pe_x`); each phase's `rxn` or `rxn_s` |
+| `print.cpp` | `print_pp_assemblage` | each phase's `rxn` |
+| `basicsubs.cpp` | `calc_logk_p`, `calc_deltah_p` | the phase's `rxn` or `rxn_s`, with its `-add_logk` terms |
+| `basicsubs.cpp` | `calc_logk_s`, `calc_deltah_s` | the species' `rxn`, with its `-add_logk` terms |
+| `tidy.cpp` | `ss_calc_a0_a1`, `ss_prep` | the two components' `rxn` |
+| `inverse.cpp` | `print_model` | each phase's `rxn_s` |
+
+Not changed: `calc_logk_n` (`basicsubs.cpp`), whose log K comes from a
+`NAMED_EXPRESSIONS` entry, not from a reaction.
+
+In `k_temp` (`prep.cpp`), a species whose reaction has no volume change is not
+recomputed when only the pressure changed. The condition also asks
+`calculisto::phreeqc::logk_depends_on_pressure`, since with HKF log K depends on
+pressure through the Gibbs energies.

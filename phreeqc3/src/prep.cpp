@@ -5239,7 +5239,7 @@ calc_lk_phase(phase *p_ptr, LDBLE TK, LDBLE pa)
 	if (!r_ptr)
 		return 0.0;
 	if (!r_ptr->logk[vm0]) // in case Vm of the phase is 0...
-		return k_calc(r_ptr->logk, TK, pa * PASCAL_PER_ATM);
+		return k_calc(*r_ptr, TK, pa * PASCAL_PER_ATM); // calculisto
 
 	LDBLE tc = TK - 273.15;
 	LDBLE pb_s = 2600. + pa * 1.01325, TK_s = tc + 45.15, sqrt_mu = sqrt(mu_x); 
@@ -5318,7 +5318,7 @@ calc_lk_phase(phase *p_ptr, LDBLE TK, LDBLE pa)
 	if (r_ptr->token[0].name && !strcmp(r_ptr->token[0].name, "H2O(g)"))
 		r_ptr->logk[delta_v] = 0.0;
 
-	return k_calc(r_ptr->logk, TK, pa * PASCAL_PER_ATM);
+	return k_calc(*r_ptr, TK, pa * PASCAL_PER_ATM); // calculisto
 }
 
 /* ---------------------------------------------------------------------- */
@@ -5338,6 +5338,8 @@ calc_vm(LDBLE tc, LDBLE pa)
  *    b4 = logk[vmi4], or
  *	  coef(tc) = millero[3] + millero[4] * tc + millero[5] * tc^2
  */
+	if (calculisto_extension && calculisto::phreeqc::calc_vm(*this, tc, pa)) // calculisto
+		return OK; // calculisto
 	if (llnl_temp.size() > 0 && !use_phreeqc_dha_dhb) return OK;
 	LDBLE pb_s = 2600. + pa * 1.01325, TK_s = tc + 45.15, sqrt_mu = sqrt(mu_x); 
 	for (int i = 0; i < (int)this->s_x.size(); i++)
@@ -5414,6 +5416,9 @@ LDBLE Phreeqc::calc_vm0(const char * species_name, LDBLE tc, LDBLE pa, LDBLE mu)
 	/*
 	 *  Calculate molar volume of an aqueous species at tc, pa and mu
 	 */
+	LDBLE calculisto_result; // calculisto
+	if (calculisto_extension && calculisto::phreeqc::calc_vm0(*this, species_name, tc, pa, mu, calculisto_result)) // calculisto
+		return calculisto_result; // calculisto
 	if (llnl_temp.size() > 0 && !use_phreeqc_dha_dhb) return OK;
 	class species *s_ptr;
 	LDBLE g = 0;
@@ -5494,10 +5499,11 @@ proceed:
 		//if (s_x[i]->rxn_x.logk[vm_tc])
 		/* calculate delta_v for the reaction... */
 			s_x[i]->rxn_x.logk[delta_v] = calc_delta_v(*&s_x[i]->rxn_x, false);
-		if (tc == current_tc && s_x[i]->rxn_x.logk[delta_v] == 0)
+		if (tc == current_tc && s_x[i]->rxn_x.logk[delta_v] == 0 // calculisto
+			&& !(calculisto_extension && calculisto::phreeqc::logk_depends_on_pressure(*this))) // calculisto
 			continue;
 		mu_terms_in_logk = true;
-		s_x[i]->lk = k_calc(s_x[i]->rxn_x.logk, tempk, pa * PASCAL_PER_ATM);
+		s_x[i]->lk = k_calc(s_x[i]->rxn_x, tempk, pa * PASCAL_PER_ATM); // calculisto
 	}
 /*
  *    Calculate log k for all pure phases
@@ -5511,7 +5517,7 @@ proceed:
 				phases[i]->logk[vm0];
 			if (phases[i]->rxn_x.logk[delta_v])
 				mu_terms_in_logk = true;
-			phases[i]->lk = k_calc(phases[i]->rxn_x.logk, tempk, pa * PASCAL_PER_ATM);
+			phases[i]->lk = k_calc(phases[i]->rxn_x, tempk, pa * PASCAL_PER_ATM); // calculisto
 
 		}
 	}
@@ -5569,6 +5575,29 @@ k_calc(LDBLE * l_logk, LDBLE tempk, LDBLE presPa)
 		lk -= l_logk[delta_v] * 1E-9 * delta_p / (LOG_10 * me);
 	return lk;
 }
+// calculisto: log K of a reaction, from the extension (HKF) if it computes it,
+// calculisto: otherwise from the log K array l_logk (or the reaction's own).
+LDBLE Phreeqc:: // calculisto
+k_calc(CReaction& rxn, LDBLE* l_logk, LDBLE tempk, LDBLE presPa) // calculisto
+{ // calculisto
+	LDBLE lk; // calculisto
+	if (calculisto_extension && calculisto::phreeqc::k_calc(*this, rxn, tempk, presPa, lk)) // calculisto
+		return lk; // calculisto
+	return k_calc(l_logk, tempk, presPa); // calculisto
+} // calculisto
+LDBLE Phreeqc:: // calculisto
+k_calc(CReaction& rxn, LDBLE tempk, LDBLE presPa) // calculisto
+{ // calculisto
+	return k_calc(rxn, rxn.logk, tempk, presPa); // calculisto
+} // calculisto
+LDBLE Phreeqc:: // calculisto
+k_calc(reaction_temp& rxn, size_t count, LDBLE tempk, LDBLE presPa) // calculisto
+{ // calculisto
+	LDBLE lk; // calculisto
+	if (calculisto_extension && calculisto::phreeqc::k_calc(*this, rxn, count, tempk, presPa, lk)) // calculisto
+		return lk; // calculisto
+	return k_calc(rxn.logk, tempk, presPa); // calculisto
+} // calculisto
 
 
 /* ---------------------------------------------------------------------- */

@@ -227,6 +227,8 @@ clean_up(void)
 	count_inverse = 0;
 
 	sformatf_buffer = (char *) free_check_null(sformatf_buffer);
+	calculisto::phreeqc::destroy(calculisto_extension); // calculisto
+	calculisto_extension = NULL; // calculisto
 	return (OK);
 }
 /* ---------------------------------------------------------------------- */

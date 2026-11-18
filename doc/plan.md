@@ -238,6 +238,7 @@ unless `-use_phreeqc_dha_dhb true` was also set.)
 phreeqc3/src/              ← subtree: small hook patches only (~60 lines in total)
 src/calculisto/            ← all new code (C++26)
    hooks.h                 ← small header included by PHREEQC, compatible with its C++ standard
+   access.h                ← the only access to Phreeqc's protected members (friend class)
    extension.{h,cpp}       ← one object per Phreeqc instance, holds the selected models
    water_iapws.cpp         ← reproduces the contract of calc_rho_0 and calc_dielectrics
    hkf_logk.cpp            ← log K of a reaction from HKF Gibbs energies, cached per (T, P)
@@ -248,6 +249,7 @@ database/hkf.dat           ← standalone HKF database built from SUPCRT92 (gene
 database/thermoddem.dat    ← standalone HKF database built from Thermoddem (generated)
 tools/make_hkf_dat.cpp     ← generator for hkf.dat
 tools/thermoddem_to_dat.py ← converter for thermoddem.dat
+tests/                     ← tests of the extension (ctest -L calculisto)
 CMakeLists.txt             ← our own build: PHREEQC sources + extension
 PATCHES.md                 ← list of every change made inside phreeqc3/
 ```
@@ -255,9 +257,14 @@ PATCHES.md                 ← list of every change made inside phreeqc3/
 ### The extension object
 
 PHREEQC holds the extension through an opaque pointer. `hooks.h` declares only that
-pointer type and free functions (`create`, `copy`, `destroy`, and the hooks below),
-so PHREEQC's files never include C++26 code and the type does not need to be
-complete where PHREEQC creates, copies or destroys it.
+pointer type and free functions (`copy`, `destroy`, `read_keyword`, and the hooks
+below), so PHREEQC's files never include C++26 code and the type does not need to
+be complete where PHREEQC copies or destroys it. The extension is a separate static
+library compiled in C++26, with the `phreeqc` target's include directories and
+compile definitions (which determine the layout of the `Phreeqc` class); PHREEQC's
+own sources keep their C++ standard and flags. `Phreeqc` declares one friend,
+`calculisto::phreeqc::access` (`access.h`), through which the extension reaches
+PHREEQC's protected members, each one listed explicitly.
 
 Lifetime:
 
@@ -273,8 +280,8 @@ Lifetime:
 
 | File | Change |
 |---|---|
-| `Phreeqc.h` | include `hooks.h`; `friend` declaration; one opaque pointer member |
-| `Phreeqc.cpp` | create/copy/destroy the extension in the constructor, copy constructor, `InternalCopy`, `operator=` and destructor; reset it when a database is loaded |
+| `Phreeqc.h` | include `hooks.h`; `friend` declaration; one opaque pointer member; the reaction-based `k_calc` variants |
+| `Phreeqc.cpp`, `structures.cpp`, `mainsubs.cpp` | null pointer in `init` (every constructor), copy in `InternalCopy` (copy constructor and `operator=`), destruction in `clean_up` (destructor and `operator=`) and in `read_database` (reset when a database is loaded) |
 | `Keywords.h/.cpp` | new enum values and map entries for the `CALCULISTO_` keywords |
 | `read.cpp` | one `case` per new keyword, forwarding to the extension's parsers |
 | `utilities.cpp` | hooks in `calc_rho_0` and `calc_dielectrics`, before the LLNL early return |
@@ -288,8 +295,8 @@ from `NAMED_EXPRESSIONS` or from `-add_logk`/`-add_constant` remain array-based.
 
 When no `CALCULISTO_` keyword is used, the extension pointer is null and PHREEQC
 behaves exactly as before. Every patched line carries a `// calculisto` marker and
-is listed in `PATCHES.md`, to keep `git subtree pull` merges manageable. PHREEQC's
-own `CMakeLists.txt` is not modified.
+is listed in `PATCHES.md` (about 85 lines in 13 files), to keep `git subtree pull`
+merges manageable. PHREEQC's own `CMakeLists.txt` is not modified.
 
 ## Keywords
 
@@ -443,6 +450,12 @@ against a reference after every phase.
    excluded; three reference runs are identical (see `documentation.md`).
 1. **Scaffolding and hooks, no behavior change:** the reference outputs must stay
    byte-identical.
+   Done: the extension (`src/calculisto/`: `hooks.h`, `access.h`,
+   `extension.{h,cpp}`, `read_keywords.cpp`) and the patches listed in
+   `PATCHES.md`. The `CALCULISTO_` keywords are recognized, but accept only
+   PHREEQC's own models (`-eos phreeqc`, `-dielectric phreeqc`, empty HKF
+   blocks); anything else is an input error. Tests: the regression check (508
+   cases identical), and `ctest -L calculisto` (see `documentation.md`).
 2. **IAPWS water (`CALCULISTO_WATER_MODEL`):** compare with PHREEQC's fit within
    its range (0–350 °C at saturation, 0–300 °C up to 1000 atm), then extend beyond
    it. Below the saturation pressure, clamp to saturation as PHREEQC does now,

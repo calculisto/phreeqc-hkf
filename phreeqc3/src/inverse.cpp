@@ -1961,7 +1961,7 @@ print_model(class inverse *inv_ptr)
 				reaction_ptr->logk[delta_v] = calc_delta_v(*reaction_ptr, true) - phases[i1]->logk[vm0];
 				if (reaction_ptr->logk[delta_v])
 					mu_terms_in_logk = true;
-				lk = k_calc(reaction_ptr->logk, t_i, p_i);
+				lk = k_calc(*reaction_ptr, t_i, p_i); // calculisto
 
 				iap = 0.0;
 				for (rxn_ptr = &reaction_ptr->token[0] + 1; rxn_ptr->s != NULL; rxn_ptr++)

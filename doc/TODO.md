@@ -257,6 +257,13 @@ than from the dielectric constant.
       `calc_rho_0` without assigning the result, which leaves `rho_0` in kg/m³
       instead of g/cm³ (see "Side effects of the hooked functions" in `plan.md`).
       Check first with a test case that it has a visible effect.
+- [ ] Report upstream (USGS) two memory issues found by AddressSanitizer while
+      testing the extension's lifetime: `clean_up` (`structures.cpp`) deletes
+      `user_print` without resetting the pointer, so a second `clean_up` (for
+      example by the destructor) deletes it again unless the instance has been
+      reinitialized; and `InternalCopy` (`Phreeqc.cpp`) overwrites the
+      `user_print` allocated by `initialize` with a copy, which leaks it (copy
+      constructor and `operator=`).
 - [ ] Complete the Thermoddem section of `plan.md` once the activity model is chosen.
 - [ ] Compare our Thermoddem conversion with the one shipped with PHREEQC,
       `phreeqc3/database/PHREEQC_ThermoddemV1.10_15Dec2020.dat` (Thermoddem
@@ -264,8 +271,10 @@ than from the dielectric constant.
       species, reaction writing (e⁻ versus O₂), activity model setup, and log K
       values. Note that it is built from the 2020 release, ours from the 2026 one.
 - [ ] Write the validation tests (see the phases in `plan.md`):
-  - [ ] non-regression: the outputs of `phreeqc3/examples` and `phreeqc3/mytest`
-        stay byte-identical when no `CALCULISTO_` keyword is used;
+  - [x] non-regression: the outputs of `phreeqc3/examples` and `phreeqc3/mytest`
+        stay byte-identical when no `CALCULISTO_` keyword is used
+        (`tools/regression/regression.sh`), and when `CALCULISTO_` keywords
+        select PHREEQC's own models (`tests/same_outputs.sh`);
   - [ ] IAPWS water: density, compressibility, dielectric constant, Debye-Hückel
         parameters and saturation pressure against IAPWS reference values, and
         against PHREEQC's own fit within its range; consistency of `p_sat` with
@@ -282,4 +291,5 @@ than from the dielectric constant.
         the pressures given with the points);
   - [ ] warnings: each validity-range and fallback warning is issued when expected,
         and only then;
-  - [ ] instances: copying, resetting and reloading the database behave as specified.
+  - [x] instances: copying, resetting and reloading the database behave as
+        specified (`tests/lifetime.cpp`).
