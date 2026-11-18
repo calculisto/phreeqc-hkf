@@ -90,7 +90,8 @@ calc_dielectrics(LDBLE tc, LDBLE pa)
 	LDBLE calculisto_result; // calculisto
 	if (calculisto_extension && calculisto::phreeqc::calc_dielectrics(*this, tc, pa, calculisto_result)) // calculisto
 		return calculisto_result; // calculisto
-	if (llnl_temp.size() > 0 && !use_phreeqc_dha_dhb) return OK;
+	if (llnl_temp.size() > 0 && !use_phreeqc_dha_dhb // calculisto
+		&& !(calculisto_extension && calculisto::phreeqc::water_model_selected(*this))) return OK; // calculisto
 	if (tc > 350.)
 	{
 		tc = 350.;
@@ -171,7 +172,8 @@ calc_rho_0(LDBLE tc, LDBLE pa)
 	LDBLE calculisto_result; // calculisto
 	if (calculisto_extension && calculisto::phreeqc::calc_rho_0(*this, tc, pa, calculisto_result)) // calculisto
 		return calculisto_result; // calculisto
-	if (llnl_temp.size() > 0 && !use_phreeqc_dha_dhb) return OK;
+	if (llnl_temp.size() > 0 && !use_phreeqc_dha_dhb // calculisto
+		&& !(calculisto_extension && calculisto::phreeqc::water_model_selected(*this))) return OK; // calculisto
 	if (tc > 350.)
 	{
 		if (need_temp_msg < 1)

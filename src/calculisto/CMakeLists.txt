@@ -10,6 +10,7 @@
 add_library(calculisto_phreeqc STATIC
   extension.cpp
   read_keywords.cpp
+  water.cpp
 )
 target_compile_features(calculisto_phreeqc PRIVATE cxx_std_26)
 set_target_properties(calculisto_phreeqc PROPERTIES CXX_EXTENSIONS OFF)
@@ -19,6 +20,16 @@ target_include_directories(calculisto_phreeqc PRIVATE
 target_compile_definitions(calculisto_phreeqc PRIVATE
   $<TARGET_PROPERTY:phreeqc,COMPILE_DEFINITIONS>
 )
+
+# The calculisto libraries (header-only, git submodules in external/) and their
+# dependency Eigen (3 or later). Only water.cpp uses them; it does not include Phreeqc.h.
+find_package(Eigen3 REQUIRED NO_MODULE)
+foreach(library array auto_diff finite_difference root_finding iapws hkf)
+  target_include_directories(calculisto_phreeqc SYSTEM PRIVATE
+    "${PROJECT_SOURCE_DIR}/external/calculisto/${library}/include"
+  )
+endforeach()
+target_link_libraries(calculisto_phreeqc PRIVATE Eigen3::Eigen)
 
 # PHREEQC's sources include "calculisto/hooks.h" and call the hooks.
 target_include_directories(phreeqc PRIVATE "${PROJECT_SOURCE_DIR}/src")

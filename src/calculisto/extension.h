@@ -5,7 +5,11 @@
 
 #pragma once
 
+#include <map>
+#include <string>
+
 #include "hooks.h"
+#include "water.h"
 
 namespace calculisto::phreeqc
 {
@@ -13,13 +17,26 @@ namespace calculisto::phreeqc
     enum class water_eos
     {
         phreeqc,    // PHREEQC's own fit (calc_rho_0)
+        iapws95,    // IAPWS R6-95
     };
 
     // Dielectric constant of water (CALCULISTO_WATER_MODEL -dielectric).
     enum class dielectric_model
     {
-        phreeqc,    // PHREEQC's own fit (calc_dielectrics)
+        phreeqc,            // PHREEQC's own fit (Bradley and Pitzer 1979)
+        iapws,              // IAPWS R8-97
+        sverjensky_2014,    // Sverjensky et al. 2014
+        uematsu_1980,       // Uematsu and Franck 1980
     };
+
+    // The dielectric model that goes with an equation of state, unless
+    // -dielectric is given explicitly.
+    inline dielectric_model
+    default_dielectric (water_eos eos)
+    {
+        return eos == water_eos::iapws95 ? dielectric_model::iapws
+                                         : dielectric_model::phreeqc;
+    }
 
     class extension
     {
@@ -28,12 +45,38 @@ namespace calculisto::phreeqc
         dielectric_model dielectric = dielectric_model::phreeqc;
 
         // True when every selected model is PHREEQC's own: the hooks then
-        // leave all calculations to PHREEQC.
+        // leave all calculations to PHREEQC, without any warning.
         bool
         all_phreeqc () const
         {
             return eos == water_eos::phreeqc
                 && dielectric == dielectric_model::phreeqc;
         }
+
+        // Caches (not settings) of the last values computed: the IAPWS-95
+        // calculations are iterative, and the hooks are called at every
+        // iteration of PHREEQC's solver with the same arguments.
+        struct
+        {
+            double T = -1;
+            water::saturation_t value {};
+        } saturation_cache;
+
+        struct
+        {
+            double T = -1, aw = -1;
+            double pressure = 0;    // Pa, saturation pressure of the solution
+        } solution_saturation_cache;
+
+        struct
+        {
+            double T = -1, P = -1;
+            double rho = 0;         // kg/m3
+            double d_rho_d_p = 0;   // kg/m3/Pa
+        } density_cache;
+
+        // Warnings already issued: key -> simulation number. A warning is
+        // issued once per simulation (doc/plan.md, "Validity ranges").
+        std::map<std::string, int> warned;
     };
 } // namespace calculisto::phreeqc

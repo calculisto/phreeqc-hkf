@@ -158,8 +158,8 @@ main (int argc, char* argv[])
         silence (p);
         p.do_initialize ();
         check (load_database (p, database) == 0, "plain database loaded");
-        check (run (p, "CALCULISTO_WATER_MODEL\n    -eos iapws95\nEND\n") != 0,
-            "unavailable model rejected");
+        check (run (p, "CALCULISTO_WATER_MODEL\n    -eos iapws97\nEND\n") != 0,
+            "unknown model rejected");
     }
 
     std::cout << (failures ? "FAILED\n" : "PASSED\n");

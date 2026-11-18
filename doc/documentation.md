@@ -44,7 +44,8 @@ git submodule update --init
 The calculisto libraries also need these libraries installed on the system:
 
 - [fmt](https://github.com/fmtlib/fmt)
-- [Eigen 3](https://eigen.tuxfamily.org)
+- [Eigen](https://eigen.tuxfamily.org), version 3 or later (found by CMake as
+  `Eigen3`; version 5.0.1 is used in development)
 
 ## Building
 
@@ -88,6 +89,12 @@ ctest -L calculisto --output-on-failure
   `CALCULISTO_` keyword (in the database or in the input), kept across
   simulations, copied with the `Phreeqc` instance, reset when a database is
   loaded, and destroyed by `clean_up`.
+- `calculisto.water` (`tests/water.cpp`): the water models of
+  `CALCULISTO_WATER_MODEL` against reference values of the IAPWS releases,
+  against PHREEQC's own fits within their range, and the values PHREEQC uses
+  (`rho_0`, `eps_r`, `DH_A`, ...) against the formulas; the saturation pressure
+  of solutions, the log K of `H2O(g)`, the choice of models, the warnings, and
+  LLNL-type databases.
 - `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
   `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
   kinetics, solid solutions, transport, inverse modeling, pressure, and the

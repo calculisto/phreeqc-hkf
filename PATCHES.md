@@ -48,10 +48,16 @@ function's work and its result is returned.
 
 | File | Function | Change |
 |---|---|---|
-| `utilities.cpp` | `calc_rho_0` | hook `calculisto::phreeqc::calc_rho_0` |
-| `utilities.cpp` | `calc_dielectrics` | hook `calculisto::phreeqc::calc_dielectrics` |
+| `utilities.cpp` | `calc_rho_0` | hook `calculisto::phreeqc::calc_rho_0`; the LLNL early return is skipped when `calculisto::phreeqc::water_model_selected` (a water model other than PHREEQC's own is selected) |
+| `utilities.cpp` | `calc_dielectrics` | hook `calculisto::phreeqc::calc_dielectrics`; the same condition on the LLNL early return |
 | `prep.cpp` | `calc_vm` | hook `calculisto::phreeqc::calc_vm` |
 | `prep.cpp` | `calc_vm0` | hook `calculisto::phreeqc::calc_vm0` |
+
+## Activity model
+
+| File | Function | Change |
+|---|---|---|
+| `model.cpp` | `gammas` | the `LLNL_AQUEOUS_MODEL_PARAMETERS` tables are read at `tc_llnl`, given by `calculisto::phreeqc::llnl_temperature` when the extension exists: outside the tables, their nearest end, with a warning, instead of PHREEQC's error (which is kept without the extension) |
 
 ## Log K
 

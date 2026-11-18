@@ -1,13 +1,182 @@
 // Lifetime of the extension, and the hooks called by PHREEQC (see hooks.h).
 //
-// Phase 1 of doc/plan.md: only PHREEQC's own models can be selected
-// (extension::all_phreeqc is always true), so every hook leaves the
-// calculation to PHREEQC. The following phases replace these bodies.
+// Phase 2 of doc/plan.md: the water models of CALCULISTO_WATER_MODEL (IAPWS-95
+// equation of state, and the IAPWS R8-97, Sverjensky et al. 2014 and Uematsu
+// and Franck 1980 dielectric constants), the log K of H2O(g) from IAPWS-95,
+// the validity warnings, and the LLNL tables beyond their temperatures.
+//
+// Units: PHREEQC's (C, atm) at the interface, SI (K, Pa, kg/m3) in water.h.
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <string>
 
 #include "access.h"
 
 namespace calculisto::phreeqc
 {
+namespace
+{
+    constexpr double atm = 101325.;     // Pa
+    constexpr double kelvin = 273.15;
+
+    // Relative margin below the saturation pressure of pure water beyond which
+    // the water properties are reported as those of metastable liquid water.
+    constexpr double metastable_margin = 1e-3;
+
+    // A number for a message.
+    std::string
+    num (double x)
+    {
+        char buffer[32];
+        std::snprintf (buffer, sizeof buffer, "%.6g", x);
+        return buffer;
+    }
+
+    // " at T = ... C, P = ... atm"
+    std::string
+    at (double T, double P)
+    {
+        return " (T = " + num (T - kelvin) + " C, P = " + num (P / atm)
+            + " atm)";
+    }
+
+    // Issues a warning once per simulation for each key (doc/plan.md,
+    // "Validity ranges").
+    void
+    warn_once (Phreeqc& p, extension& e, const std::string& key,
+        const std::string& message)
+    {
+        const int simulation = access::simulation (p);
+        const auto it = e.warned.find (key);
+        if (it != e.warned.end () && it->second == simulation)
+            return;
+        e.warned[key] = simulation;
+        access::warning (p, message);
+    }
+
+    // Saturation of pure water at T < critical temperature (cached).
+    const water::saturation_t&
+    saturation (extension& e, double T)
+    {
+        auto& c = e.saturation_cache;
+        if (c.T != T)
+        {
+            c.value = water::saturation (T);
+            c.T = T;
+        }
+        return c.value;
+    }
+
+    // Saturation pressure of the solution (cached), Pa.
+    double
+    solution_saturation (extension& e, double T, double aw)
+    {
+        auto& c = e.solution_saturation_cache;
+        if (c.T != T || c.aw != aw)
+        {
+            c.pressure = water::solution_saturation_pressure (T, aw,
+                saturation (e, T));
+            c.T = T;
+            c.aw = aw;
+        }
+        return c.pressure;
+    }
+
+    // IAPWS-95 density and its pressure derivative (cached).
+    void
+    iapws_density (extension& e, double T, double P, double& rho,
+        double& d_rho_d_p)
+    {
+        auto& c = e.density_cache;
+        if (c.T != T || c.P != P)
+        {
+            const water::saturation_t* sat
+                = T < water::critical_temperature ? &saturation (e, T) : nullptr;
+            c.rho = water::density (T, P, sat);
+            c.d_rho_d_p = water::d_density_d_pressure (T, c.rho);
+            c.T = T;
+            c.P = P;
+        }
+        rho = c.rho;
+        d_rho_d_p = c.d_rho_d_p;
+    }
+
+    // Validity range of IAPWS-95 (R6-95): the stable fluid region from the
+    // melting curve to 1273 K, at pressures up to 1000 MPa.
+    void
+    check_iapws95 (Phreeqc& p, extension& e, double T, double P)
+    {
+        const std::string range = "IAPWS-95 is valid from the melting curve "
+            "to 1000 C, at pressures up to 1000 MPa (9869 atm)";
+        if (T > 1273.15)
+            warn_once (p, e, "iapws95.T", "Temperature above the validity "
+                "range of IAPWS-95" + at (T, P) + ": " + range + ".");
+        if (P > 1000e6)
+            warn_once (p, e, "iapws95.P", "Pressure above the validity "
+                "range of IAPWS-95" + at (T, P) + ": " + range + ".");
+        // Supercooled water: below the melting curve of ice Ih.
+        if (T < 251.165
+            || (T < 273.16 && P < water::melting_pressure_ice_ih (T)))
+            warn_once (p, e, "iapws95.supercooled", "Supercooled water"
+                + at (T, P) + ": metastable, and outside the validity range "
+                "of IAPWS-95, which extrapolates there (" + range + ").");
+    }
+
+    // Validity range of the dielectric models other than PHREEQC's.
+    void
+    check_dielectric (Phreeqc& p, extension& e, double T, double P)
+    {
+        const double tc = T - kelvin;
+        switch (e.dielectric)
+        {
+        case dielectric_model::iapws:
+            // R8-97: stable fluid from the melting curve to 873 K, up to
+            // 1000 MPa; estimates for the supercooled liquid down to 238 K.
+            if (T > 873.15 || P > 1000e6 || T < 238.15)
+                warn_once (p, e, "iapws_dielectric.range", "Outside the "
+                    "validity range of the IAPWS dielectric constant (R8-97)"
+                    + at (T, P) + ": it is valid from the melting curve to "
+                    "600 C, at pressures up to 1000 MPa (9869 atm).");
+            else if (T < 251.165
+                || (T < 273.16 && P < water::melting_pressure_ice_ih (T)))
+                warn_once (p, e, "iapws_dielectric.supercooled", "Supercooled "
+                    "water" + at (T, P) + ": the IAPWS dielectric constant "
+                    "(R8-97) only gives estimates below the melting curve.");
+            break;
+        case dielectric_model::sverjensky_2014:
+            if (tc < 100. || tc > 1200. || P < 100e6 || P > 6000e6)
+                warn_once (p, e, "sverjensky_2014.range", "Outside the "
+                    "validity range of the dielectric constant of Sverjensky "
+                    "et al. (2014)" + at (T, P) + ": it is valid from 100 to "
+                    "1200 C, at pressures from 1 to 60 kbar.");
+            break;
+        case dielectric_model::uematsu_1980:
+            if (tc < 0. || tc > 550. || P > 500e6)
+                warn_once (p, e, "uematsu_1980.range", "Outside the validity "
+                    "range of the dielectric constant of Uematsu and Franck "
+                    "(1980)" + at (T, P) + ": it is valid from 0 to 550 C, at "
+                    "pressures up to 500 MPa (4935 atm).");
+            break;
+        case dielectric_model::phreeqc:
+            break;
+        }
+    }
+
+    // True if rxn is the dissolution reaction of the gas H2O(g): H2O(g) = H2O.
+    bool
+    is_h2o_gas (Phreeqc& p, const CReaction& rxn)
+    {
+        const auto& t = rxn.token;
+        return t.size () >= 2 && t[0].s == nullptr && t[0].name
+            && std::strcmp (t[0].name, "H2O(g)") == 0
+            && t[1].s == access::s_h2o (p) && t[1].coef == 1.
+            && (t.size () == 2 || t[2].s == nullptr);
+    }
+} // namespace
+
     extension*
     copy (const extension* src)
     {
@@ -21,14 +190,191 @@ namespace calculisto::phreeqc
     }
 
     bool
-    calc_rho_0 (Phreeqc&, LDBLE, LDBLE, LDBLE&)
+    water_model_selected (const Phreeqc& p)
     {
+        const extension* e = access::ext (p);
+        return e && !e->all_phreeqc ();
+    }
+
+    // calc_rho_0: density, compressibility and saturation pressure of water,
+    // with the contract of Phreeqc::calc_rho_0 (doc/plan.md, "Side effects of
+    // the hooked functions"): returns the density in g/cm3, writes rho_0 and
+    // rho_0_sat in kg/m3, kappa_0 in 1/atm, p_sat in atm, and patm_x (the
+    // pressure, raised to the saturation pressure of the solution).
+    bool
+    calc_rho_0 (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result)
+    {
+        extension* e = access::ext (p);
+        if (!e || e->all_phreeqc ())
+            return false;
+        if (e->eos == water_eos::phreeqc)
+        {
+            // PHREEQC's density, combined with another dielectric model.
+            const double T = tc + kelvin, P = pa * atm;
+            if (tc > 350.)
+                warn_once (p, *e, "phreeqc_density.T", "PHREEQC's density of "
+                    "water is fitted up to 350 C" + at (T, P) + ": the density "
+                    "at 350 C is used, also for the dielectric constant.");
+            if (pa > 1000.)
+                warn_once (p, *e, "phreeqc_density.P", "PHREEQC's density of "
+                    "water is fitted up to 1000 atm" + at (T, P) + ".");
+            return false;
+        }
+
+        std::string failure;
+        try
+        {
+            const double T = tc + kelvin;
+            const double ah2o = access::ah2o_x (p);
+            const double aw = ah2o <= 1. ? ah2o : 1.;
+            const bool subcritical = T < water::critical_temperature;
+            double p_sat = 0.;  // atm
+            if (subcritical)
+            {
+                p_sat = solution_saturation (*e, T, aw) / atm;
+                const double solution_pa = access::solution_pressure (p);
+                if (pa < p_sat || (solution_pa >= 0. && solution_pa < p_sat))
+                    pa = p_sat;
+            }
+            else
+                warn_once (p, *e, "iapws95.supercritical", "Temperature above "
+                    "the critical temperature of water" + at (T, pa * atm)
+                    + ": there is no liquid-vapor equilibrium, and the "
+                    "pressure is not raised to a saturation pressure.");
+            if (!access::gas_phase_in (p))
+                access::patm_x (p) = pa;
+
+            const double P = pa * atm;
+            double rho, d_rho_d_p;
+            iapws_density (*e, T, P, rho, d_rho_d_p);
+            access::rho_0 (p) = std::max (rho, 0.01);
+            access::rho_0_sat (p)
+                = subcritical ? saturation (*e, T).liquid_density : rho;
+            access::kappa_0 (p) = d_rho_d_p / rho * atm;
+            access::p_sat (p) = p_sat;
+
+            // Metastable liquid: more than 0.1 % below the saturation
+            // pressure of pure water. Every solution is slightly below it at
+            // saturation (its water activity is slightly below 1); the margin
+            // keeps the warning for differences that matter (about aw < 0.999).
+            if (subcritical && P < (1. - metastable_margin)
+                    * saturation (*e, T).pressure)
+                warn_once (p, *e, "iapws95.metastable", "Water properties are "
+                    "those of metastable liquid water (P = " + num (pa)
+                    + " atm, below the saturation pressure of pure water, "
+                    + num (saturation (*e, T).pressure / atm) + " atm, at "
+                    + num (tc) + " C).");
+            check_iapws95 (p, *e, T, P);
+            result = access::rho_0 (p) / 1e3;
+            return true;
+        }
+        catch (const water::failure_e& x)
+        {
+            failure = x.what ();
+        }
+        access::fatal (p, failure);
         return false;
     }
 
+    // calc_dielectrics: dielectric constant and the quantities derived from
+    // it, with the formulas of Phreeqc::calc_dielectrics and the same
+    // contract, for the dielectric models other than PHREEQC's.
     bool
-    calc_dielectrics (Phreeqc&, LDBLE, LDBLE, LDBLE&)
+    calc_dielectrics (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result)
     {
+        extension* e = access::ext (p);
+        if (!e || e->all_phreeqc ())
+            return false;
+        const double T = tc + kelvin, P = pa * atm;
+        if (e->dielectric == dielectric_model::phreeqc)
+        {
+            // PHREEQC's dielectric constant, with the IAPWS-95 density.
+            if (tc > 350.)
+                warn_once (p, *e, "phreeqc_dielectric.T", "PHREEQC's "
+                    "dielectric constant of water (Bradley and Pitzer, 1979) "
+                    "is fitted up to 350 C" + at (T, P) + ": it is evaluated "
+                    "at 350 C.");
+            return false;
+        }
+
+        std::string failure;
+        try
+        {
+            // Density (kg/m3), its pressure derivative, and the
+            // compressibility (1/atm).
+            double rho, d_rho_d_p, kappa;
+            if (e->eos == water_eos::iapws95)
+            {
+                iapws_density (*e, T, P, rho, d_rho_d_p);
+                kappa = d_rho_d_p / rho * atm;
+            }
+            else
+            {
+                // PHREEQC's density: rho_0 is in g/cm3 after calc_rho_0's
+                // callers have assigned its return value, but calc_lk_phase
+                // leaves it in kg/m3 (doc/plan.md).
+                const double rho_0 = access::rho_0 (p);
+                rho = rho_0 > 10. ? rho_0 : rho_0 * 1e3;
+                kappa = access::kappa_0 (p);
+                d_rho_d_p = rho * kappa / atm;
+            }
+
+            water::dielectric_t d {};
+            switch (e->dielectric)
+            {
+            case dielectric_model::iapws:
+                d = water::dielectric_iapws (T, rho, d_rho_d_p);
+                break;
+            case dielectric_model::sverjensky_2014:
+                d = water::dielectric_sverjensky_2014 (T, rho, d_rho_d_p);
+                break;
+            case dielectric_model::uematsu_1980:
+                d = water::dielectric_uematsu_1980 (T, rho, d_rho_d_p);
+                break;
+            case dielectric_model::phreeqc:
+                break;
+            }
+            check_dielectric (p, *e, T, P);
+            if (!(d.eps > 1.) || !std::isfinite (d.d_eps_d_pressure))
+                throw water::failure_e ("Dielectric constant of water: "
+                    "invalid value " + num (d.eps) + at (T, P) + ".");
+
+            // The formulas of Phreeqc::calc_dielectrics.
+            const double eps = d.eps;
+            const double rho_gcm3 = rho / 1e3;
+            const double e2_DkT = 1.671008e-3 / (eps * T);
+            access::eps_r (p) = eps;
+            double& DH_B = access::DH_B (p);
+            DH_B = std::sqrt (8 * pi * AVOGADRO * e2_DkT * rho_gcm3 / 1e3);
+            access::DH_A (p) = DH_B * e2_DkT / (2. * access::LOG_10 (p));
+            if (access::pitzer_model (p) || access::sit_model (p))
+            {
+                access::A0 (p) = DH_B * e2_DkT / 6.0;
+                if (access::pitzer_model (p) && access::aphi (p) != nullptr)
+                {
+                    access::calc_pitz_param (p, access::aphi (p), T, 298.15);
+                    access::A0 (p) = access::aphi (p)->p;
+                }
+            }
+            // d(ln eps)/dP in 1/atm, and d(eps)/dP in 1/bar.
+            const double d_ln_eps_d_p_atm = d.d_eps_d_pressure * atm / eps;
+            const double d_eps_d_p_bar = d.d_eps_d_pressure * 1e5;
+            access::DH_Av (p) = DH_B * e2_DkT * R_LITER_ATM * 1e3 * T
+                * (d_ln_eps_d_p_atm - kappa / 3.);
+            DH_B /= 1e8;
+            access::a_llnl (p) = access::DH_A (p);
+            access::b_llnl (p) = DH_B;
+            access::ZBrn (p) = (-1 / eps + 1.0) * 41.84004;
+            access::QBrn (p) = d_eps_d_p_bar / eps / eps * 41.84004;
+            access::dgdP (p) = 0;
+            result = OK;
+            return true;
+        }
+        catch (const water::failure_e& x)
+        {
+            failure = x.what ();
+        }
+        access::fatal (p, failure);
         return false;
     }
 
@@ -44,9 +390,29 @@ namespace calculisto::phreeqc
         return false;
     }
 
+    // The log K of H2O(g) from IAPWS-95 when it is selected (doc/plan.md,
+    // "IAPWS water"); every other log K is PHREEQC's.
     bool
-    k_calc (Phreeqc&, const CReaction&, LDBLE, LDBLE, LDBLE&)
+    k_calc (Phreeqc& p, const CReaction& rxn, LDBLE tempk, LDBLE presPa,
+        LDBLE& logk)
     {
+        extension* e = access::ext (p);
+        if (!e || e->eos != water_eos::iapws95 || !is_h2o_gas (p, rxn))
+            return false;
+        std::string failure;
+        try
+        {
+            const water::saturation_t* sat
+                = tempk < water::critical_temperature ? &saturation (*e, tempk)
+                                                      : nullptr;
+            logk = water::log_k_h2o_gas (tempk, presPa, sat);
+            return true;
+        }
+        catch (const water::failure_e& x)
+        {
+            failure = x.what ();
+        }
+        access::fatal (p, failure);
         return false;
     }
 
@@ -56,10 +422,25 @@ namespace calculisto::phreeqc
         return false;
     }
 
+    // Species' log K depend on pressure through IAPWS only with HKF (Phase 3).
     bool
-    logk_depends_on_pressure (const Phreeqc& p)
+    logk_depends_on_pressure (const Phreeqc&)
     {
-        const extension* e = access::ext (p);
-        return e && !e->all_phreeqc ();
+        return false;
+    }
+
+    LDBLE
+    llnl_temperature (Phreeqc& p, LDBLE tc)
+    {
+        const auto& t = access::llnl_temp (p);
+        extension* e = access::ext (p);
+        if (!e || t.empty () || (tc >= t.front () && tc <= t.back ()))
+            return tc;
+        const double used = tc < t.front () ? t.front () : t.back ();
+        warn_once (p, *e, "llnl.T", "Temperature (" + num (tc) + " C) outside "
+            "the range of the LLNL_AQUEOUS_MODEL_PARAMETERS tables (" + num (
+            t.front ()) + " to " + num (t.back ()) + " C): their values at "
+            + num (used) + " C are used.");
+        return used;
     }
 } // namespace calculisto::phreeqc

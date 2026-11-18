@@ -32,14 +32,14 @@ check () {
     fi
 }
 
-check eos_not_available \
-    'CALCULISTO_WATER_MODEL: -eos: unknown value "iapws95" (available: phreeqc).' \
+check eos_unknown \
+    'CALCULISTO_WATER_MODEL: -eos: unknown value "iapws97" (available: phreeqc, iapws95).' \
     'CALCULISTO_WATER_MODEL
-    -eos iapws95
+    -eos iapws97
 END'
 
 check dielectric_unknown \
-    'CALCULISTO_WATER_MODEL: -dielectric: unknown value "xyz" (available: phreeqc).' \
+    'CALCULISTO_WATER_MODEL: -dielectric: unknown value "xyz" (available: phreeqc, iapws, sverjensky_2014, uematsu_1980).' \
     'CALCULISTO_WATER_MODEL
     -dielectric xyz
 END'

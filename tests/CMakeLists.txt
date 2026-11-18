@@ -4,29 +4,41 @@
 # its CMakeLists.txt; tools/regression/regression.sh compares their outputs
 # with the original PHREEQC.
 
-# Unit test of the extension's lifetime. It drives Phreeqc instances directly,
-# so it is linked with PHREEQC's sources (without its main function).
+# The C++ tests drive Phreeqc instances directly: they are linked with
+# PHREEQC's sources (without its main function), compiled once for all of them.
 get_target_property(phreeqc_sources phreeqc SOURCES)
 get_target_property(phreeqc_source_dir phreeqc SOURCE_DIR)
 list(FILTER phreeqc_sources EXCLUDE REGEX "class_main\\.cpp$")
 list(TRANSFORM phreeqc_sources PREPEND "${phreeqc_source_dir}/")
-
-add_executable(test_lifetime lifetime.cpp ${phreeqc_sources})
-target_compile_features(test_lifetime PRIVATE cxx_std_26)
-set_target_properties(test_lifetime PROPERTIES CXX_EXTENSIONS OFF)
-target_include_directories(test_lifetime PRIVATE
+add_library(phreeqc_objects OBJECT ${phreeqc_sources})
+target_include_directories(phreeqc_objects PRIVATE
   $<TARGET_PROPERTY:phreeqc,INCLUDE_DIRECTORIES>
-  "${PROJECT_SOURCE_DIR}/src/calculisto"
 )
-target_compile_definitions(test_lifetime PRIVATE
+target_compile_definitions(phreeqc_objects PRIVATE
   $<TARGET_PROPERTY:phreeqc,COMPILE_DEFINITIONS>
 )
-target_link_libraries(test_lifetime PRIVATE calculisto_phreeqc)
+
+foreach(test lifetime water)
+  add_executable(test_${test} ${test}.cpp $<TARGET_OBJECTS:phreeqc_objects>)
+  target_compile_features(test_${test} PRIVATE cxx_std_26)
+  set_target_properties(test_${test} PROPERTIES CXX_EXTENSIONS OFF)
+  target_include_directories(test_${test} PRIVATE
+    $<TARGET_PROPERTY:phreeqc,INCLUDE_DIRECTORIES>
+    "${PROJECT_SOURCE_DIR}/src/calculisto"
+  )
+  target_compile_definitions(test_${test} PRIVATE
+    $<TARGET_PROPERTY:phreeqc,COMPILE_DEFINITIONS>
+  )
+  target_link_libraries(test_${test} PRIVATE calculisto_phreeqc)
+endforeach()
 
 set(database "${PROJECT_SOURCE_DIR}/phreeqc3/database/phreeqc.dat")
 
 add_test(NAME calculisto.lifetime
   COMMAND test_lifetime "${database}"
+)
+add_test(NAME calculisto.water
+  COMMAND test_water "${PROJECT_SOURCE_DIR}/phreeqc3/database"
 )
 add_test(NAME calculisto.same_outputs
   COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/same_outputs.sh"
@@ -38,6 +50,6 @@ add_test(NAME calculisto.bad_input
     $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
     "${CMAKE_CURRENT_BINARY_DIR}/bad_input"
 )
-set_tests_properties(calculisto.lifetime calculisto.same_outputs
-  calculisto.bad_input PROPERTIES LABELS calculisto
+set_tests_properties(calculisto.lifetime calculisto.water
+  calculisto.same_outputs calculisto.bad_input PROPERTIES LABELS calculisto
 )
