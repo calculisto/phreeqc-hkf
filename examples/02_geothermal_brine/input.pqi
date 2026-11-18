@@ -1,0 +1,37 @@
+# Example 2: a brine heated along the liquid-vapor saturation curve.
+#
+# A synthetic geothermal brine (about 1 mol/kgw NaCl, with Ca, K, sulfate,
+# carbonate and silica; not a specific published analysis), defined at 25 C,
+# then heated in a closed system from 25 to 350 C. At every temperature the
+# pressure is raised to the saturation pressure of the solution (boiling
+# pressure). Speciation only: no mineral is allowed to precipitate.
+#
+# 350 C is the upper limit of PHREEQC's own water properties. Close to the
+# critical point of water (374 C), both models break down (see README.md).
+#
+# The water model is set by the runner (examples/run.sh), before this input.
+
+SOLUTION 1  Synthetic geothermal brine
+    units       mmol/kgw
+    temp        25
+    pH          6.5
+    Na          1000
+    K           20
+    Ca          20
+    Cl          1050    charge
+    S(6)        10
+    C(4)        5
+    Si          1
+SELECTED_OUTPUT 1
+    -file       heating.sel
+    -reset      false
+    -high_precision true
+USER_PUNCH 1
+    -headings   T_C P_atm pH a_H2O eps_r DH_A rho_0 \
+                SI_calcite SI_anhydrite SI_quartz SI_H2O(g) log_K_H2O(g)
+    10 PUNCH TC, PRESSURE, -LA("H+"), ACT("H2O"), EPS_R, DH_A, RHO_0
+    20 PUNCH SI("Calcite"), SI("Anhydrite"), SI("Quartz"), SI("H2O(g)")
+    30 PUNCH LK_PHASE("H2O(g)")
+REACTION_TEMPERATURE 1
+    25 50 75 100 125 150 175 200 225 250 275 300 310 320 330 340 350
+END

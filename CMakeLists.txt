@@ -27,3 +27,14 @@ add_subdirectory(tests)
 
 # Generator of doc/water_comparison.md (not built by default).
 add_subdirectory(tools/water_comparison)
+
+# The examples (examples/README.md): runs them with each model and regenerates
+# their figures and tables (requires gnuplot and Python 3). Not built by
+# default.
+add_custom_target(examples
+  COMMAND "${PROJECT_SOURCE_DIR}/examples/run.sh" $<TARGET_FILE:phreeqc>
+    "${CMAKE_BINARY_DIR}/examples"
+  DEPENDS phreeqc
+  WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+  USES_TERMINAL
+)

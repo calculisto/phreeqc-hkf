@@ -186,6 +186,27 @@ namespace
                 thrown = true;
             }
             check (thrown, "no liquid at 645 K for aw = 0.2 (spinodal)");
+            // Close to the critical point: the root is found between the
+            // spinodal and the saturation pressure (the linearized estimate,
+            // P_sat - P = -RT ln aw / (v_v - v_l), gives 0.969 psat at
+            // 360 C for aw = 0.99), and different water activities give
+            // different results.
+            const auto s360 = water::saturation (633.15);
+            const double p99 = water::solution_saturation_pressure (633.15, 0.99, s360);
+            check (p99 / s360.pressure > 0.965 && p99 / s360.pressure < 0.975,
+                "aw = 0.99 at 360 C: 0.97 psat");
+            const double p999 = water::solution_saturation_pressure (633.15, 0.999, s360);
+            check (p999 > p99 && p999 < s360.pressure, "aw = 0.999 at 360 C: between");
+            thrown = false;
+            try
+            {
+                water::solution_saturation_pressure (633.15, 0.9, s360);
+            }
+            catch (const water::failure_e&)
+            {
+                thrown = true;
+            }
+            check (thrown, "no liquid at 360 C for aw = 0.9 (spinodal)");
         }
         // Log K of H2O(g) at 25 C: phreeqc.dat gives 1.506.
         {

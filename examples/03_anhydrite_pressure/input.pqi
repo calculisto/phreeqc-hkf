@@ -1,0 +1,64 @@
+# Example 3: solubility of anhydrite in NaCl solutions, 100-200 C, up to
+# 1000 atm, compared with measurements.
+#
+# Blount and Dickson (1969) measured the solubility of anhydrite (CaSO4) in
+# NaCl solutions from 100 to 450 C and 1 to 1000 bar (data/, from their
+# summary table, as distributed with PHREEQC's test case
+# mytest/anh_P_NaCl). The calculation follows that test case: Pitzer model
+# (pitzer.dat), anhydrite at equilibrium, NaCl added in steps up to
+# 6 mol/kgw, at the saturation pressure, 493 and 987 atm.
+#
+# Pressure acts through the molar volumes of the ions and of anhydrite
+# (pressure dependence of log K), which depend on the compressibility and the
+# dielectric constant of water: the water models differ there.
+#
+# The water model is set by the runner (examples/run.sh), before this input.
+
+SELECTED_OUTPUT 1
+    -file       solubility.sel
+    -reset      false
+    -high_precision true
+USER_PUNCH 1
+    -headings   T_C P_atm NaCl_mol/kgw CaSO4_mol/kgw
+    10 PUNCH TC, PRESSURE, TOT("Na"), TOT("Ca")
+SOLUTION 1
+    temp        100
+EQUILIBRIUM_PHASES 1
+    Anhydrite
+REACTION 1
+    NaCl 1
+    0 5*0.2 10*0.5
+INCREMENTAL_REACTIONS true
+END
+
+# Each series: anhydrite in water at T and P, then NaCl added in steps.
+USE solution 1; USE equilibrium_phases 1; USE reaction 1
+REACTION_TEMPERATURE 1; 100
+REACTION_PRESSURE 1; 493
+END
+USE solution 1; USE equilibrium_phases 1; USE reaction 1
+REACTION_TEMPERATURE 1; 100
+REACTION_PRESSURE 1; 987
+END
+USE solution 1; USE equilibrium_phases 1; USE reaction 1
+REACTION_TEMPERATURE 1; 150
+END
+USE solution 1; USE equilibrium_phases 1; USE reaction 1
+REACTION_TEMPERATURE 1; 150
+REACTION_PRESSURE 1; 493
+END
+USE solution 1; USE equilibrium_phases 1; USE reaction 1
+REACTION_TEMPERATURE 1; 150
+REACTION_PRESSURE 1; 987
+END
+USE solution 1; USE equilibrium_phases 1; USE reaction 1
+REACTION_TEMPERATURE 1; 200
+END
+USE solution 1; USE equilibrium_phases 1; USE reaction 1
+REACTION_TEMPERATURE 1; 200
+REACTION_PRESSURE 1; 493
+END
+USE solution 1; USE equilibrium_phases 1; USE reaction 1
+REACTION_TEMPERATURE 1; 200
+REACTION_PRESSURE 1; 987
+END

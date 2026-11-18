@@ -66,6 +66,10 @@ C++ standard and flags: the extension is compiled separately.
 
 The changes made to PHREEQC's sources are listed in [PATCHES.md](../PATCHES.md).
 
+Examples of typical calculations run with PHREEQC's own models and with the new
+ones, compared with measurements when available, are in
+[examples/](../examples/README.md).
+
 How much PHREEQC's own water properties differ from those of IAPWS
 (`CALCULISTO_WATER_MODEL -eos iapws95`), within the validity range of
 PHREEQC's fits, is summarized in [water_comparison.md](water_comparison.md).
