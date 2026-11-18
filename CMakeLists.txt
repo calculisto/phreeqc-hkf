@@ -11,6 +11,10 @@ endif()
 
 enable_testing()
 
+# Compilation database (compile_commands.json in the build directory), for
+# editors and language servers; see doc/documentation.md.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 # PHREEQC, built with its own (unmodified) CMakeLists.txt: the phreeqc executable,
 # the databases, and the examples and mytest test cases.
 add_subdirectory(phreeqc3)

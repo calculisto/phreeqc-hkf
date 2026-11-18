@@ -9,3 +9,6 @@ tools/thermoddem/hkf25
 
 # Personal scratch space for temporary or unrelated files
 /sandbox/
+
+# Compilation database for editors (a symbolic link into a build directory)
+/compile_commands.json
