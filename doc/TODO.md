@@ -47,8 +47,13 @@ pressure. Raoult's law is the limit of this equation for an ideal vapor and an
 incompressible liquid. As in PHREEQC, a_w comes from the previous iteration
 (`ah2o_x`).
 
-- [ ] Check how far into the vapor domain IAPWS-95 gives the metastable
-      liquid reliably (the liquid spinodal), and what to do beyond.
+- [x] Check how far into the vapor domain IAPWS-95 gives the metastable
+      liquid, and what to do beyond: at 150 °C, IAPWS-95 gives metastable liquid
+      down to at least 0.2 × the saturation pressure of pure water (with an
+      explicit liquid starting point; see "Implementation notes" in `plan.md`),
+      and a_w = 0.9 gives 0.8957 × the pure-water saturation pressure (Raoult's
+      law: 0.9). Beyond the liquid branch (the liquid spinodal, near the critical
+      point), the calculation stops with an error (see "Decisions taken").
 
 To decide:
 
@@ -57,8 +62,9 @@ To decide:
       from the water model) by default.
 - [ ] Whether to default to 1 bar below 100 °C (the SUPCRT convention) when HKF
       is selected, rather than PHREEQC's 1 atm.
-- [ ] Whether Ḃ must be extrapolated beyond 300 °C, or calculations above 300 °C
-      must be refused or warned about.
+- [x] Whether Ḃ must be extrapolated beyond 300 °C, or calculations above 300 °C
+      must be refused or warned about: warned about, with the value at the
+      nearest end of the table (see "Validity ranges" in `plan.md`).
 
 ### 2. Thermoddem entries whose ΔG and log K disagree
 
@@ -195,12 +201,7 @@ ionic-strength ΔV term in log K.
 
 ### 8. Pitzer's A_φ with IAPWS
 
-When the Pitzer database defines `APHI`, PHREEQC takes A0 from that fit rather
-than from the dielectric constant.
-
-- [ ] Choose, when IAPWS is selected with a Pitzer database: keep the database's
-      `APHI` fit, or compute A_φ from IAPWS (the database's interaction parameters
-      were fitted with its own A_φ).
+Decided (see "Decisions taken").
 
 ## Decisions taken
 
@@ -226,6 +227,36 @@ than from the dielectric constant.
   energies at T and P only, with no V·dP correction and no ionic-strength ΔV
   term; the pressure dependence of the activity coefficients is accounted for by
   the activity model, through the mass action law.
+- **Validity ranges:** users may calculate outside the validity range of any
+  model; every time a calculation leaves the range of a model in use, a warning
+  is issued (once per model, limit and simulation, with the conditions reached).
+  Errors are kept only for calculations that cannot be done at all, such as
+  liquid water beyond IAPWS-95's liquid spinodal. PHREEQC's error outside the
+  B-dot table's temperatures becomes a warning when the extension is active
+  (see "Validity ranges" in `plan.md`). Entering a metastable region
+  (metastable liquid water below the saturation pressure of pure water) is
+  also reported by a warning, at the same frequency, which states that only
+  the water properties, not the solution, are metastable.
+- **Pitzer's A_φ with IAPWS:** when the Pitzer database defines `APHI`, A0
+  keeps coming from that fit, since the database's interaction parameters were
+  fitted with it; otherwise A0 is computed from the selected water model, as
+  PHREEQC does from its own.
+- **Log K of `H2O(g)` with IAPWS:** when IAPWS is selected, the log K of the
+  `H2O(g)` phase is computed from IAPWS through the log K hook, whatever the
+  database gives, so that PHREEQC's equilibrium vapor pressure agrees with the
+  IAPWS saturation pressure.
+- **Beyond the metastable liquid:** if the saturation pressure of the solution
+  falls where IAPWS-95 has no liquid branch (beyond the liquid spinodal, near
+  the critical point), the calculation stops with an error.
+- **Combinations of `-eos` and `-dielectric`:** all combinations are allowed
+  (`phreeqc` or `iapws95` for the equation of state; `phreeqc`, `iapws` (the
+  IAPWS R8-97 release), `sverjensky_2014` or `uematsu_1980` for the dielectric
+  constant). The dielectric model follows the equation of state unless it is
+  given explicitly: `-eos iapws95` selects `-dielectric iapws`, `-eos phreeqc`
+  selects `-dielectric phreeqc`. Any other combination, such as IAPWS-95 with
+  PHREEQC's dielectric constant, must be requested with `-dielectric`. The
+  value `iapws` was preferred to `r8_97` (the release's code) for readability,
+  and to `iapws97`, which would be confused with IAPWS-IF97.
 - **Molar volumes with HKF** (confirmed by an expert): V = V°(HKF) +
   ½·z²·A_v·√I, keeping PHREEQC's additional terms (the extended form with `b_Av`
   and the `vmi1`…`vmi4` terms) in the equation, with default values of 0 when the

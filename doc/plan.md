@@ -25,6 +25,11 @@
 | Lifetime of the `CALCULISTO_` settings | They persist across simulations until changed by another `CALCULISTO_` block; reset when a new database is loaded. |
 | Log K with HKF | From the HKF Gibbs energies at T and P only: no V·dP correction, no ionic-strength ΔV term. |
 | Molar volumes with HKF | V°(HKF) + ½·z²·A_v·√I, with PHREEQC's `b_Av` and `vmi1`…`vmi4` terms kept, defaulting to 0; V°(HKF) alone with B-dot and tabulated A and B (activity coefficients independent of pressure). Used for density, `V_solutes` and `VM()`, not for log K. |
+| Pitzer's A_φ with IAPWS | The database's `APHI` fit when it defines one; otherwise computed from the selected water model. |
+| Log K of `H2O(g)` with IAPWS | Computed from IAPWS through the log K hook, whatever the database gives. |
+| Beyond the metastable liquid | Error when the saturation pressure of the solution falls beyond IAPWS-95's liquid branch. |
+| Validity ranges | Calculations outside a model's validity range are allowed, with a warning (once per model, limit and simulation); errors only when nothing can be computed. Metastable liquid water also gets a warning. |
+| `-eos` and `-dielectric` | All combinations allowed; the dielectric model follows the equation of state (`iapws95` → `iapws`, `phreeqc` → `phreeqc`) unless `-dielectric` is given. |
 | Position of the hooks | Before the LLNL early return, in `calc_rho_0`, `calc_dielectrics`, `calc_vm` and `calc_vm0` (see "LLNL-type databases"). |
 
 Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
@@ -286,6 +291,7 @@ Lifetime:
 | `read.cpp` | one `case` per new keyword, forwarding to the extension's parsers |
 | `utilities.cpp` | hooks in `calc_rho_0` and `calc_dielectrics`, before the LLNL early return |
 | `prep.cpp` | a `k_calc` variant taking the reaction itself; hooks in `calc_vm` and `calc_vm0`, before the LLNL early return; in `k_temp`, no skipping of species log K on pressure-only changes when HKF is active |
+| `model.cpp` | in `gammas`, outside the B-dot table's temperatures: a hook replaces the error by a warning and the nearest end of the table when the extension is active (Phase 2) |
 | `prep.cpp`, `print.cpp`, `basicsubs.cpp`, `tidy.cpp`, `inverse.cpp` | the ~15 calls of `k_calc` on a species' or phase's reaction switched to the reaction-based variant (see the list above) |
 
 The reaction-based `k_calc` asks the extension first: if HKF data are available
@@ -304,9 +310,36 @@ merges manageable. PHREEQC's own `CMakeLists.txt` is not modified.
 DATABASE hkf.dat                    # standalone HKF database
 
 CALCULISTO_WATER_MODEL
-    -eos         iapws95            # default: phreeqc
-    -dielectric  r8_97              # or sverjensky_2014, uematsu_1980 (provided by hkf)
+    -eos         iapws95            # or phreeqc (default)
+    -dielectric  iapws              # or phreeqc, sverjensky_2014, uematsu_1980
 ```
+
+- `-eos`: `phreeqc` (PHREEQC's fit, the default) or `iapws95` (IAPWS R6-95).
+- `-dielectric`: `phreeqc` (PHREEQC's fit, Bradley and Pitzer 1979), `iapws`
+  (IAPWS R8-97), `sverjensky_2014` or `uematsu_1980`. Its default follows the
+  equation of state: `iapws` with `-eos iapws95`, `phreeqc` with `-eos phreeqc`.
+  Within a `CALCULISTO_WATER_MODEL` block, an explicit `-dielectric` takes
+  precedence over that default, whatever the order of the two options; a block
+  that gives `-eos` without `-dielectric` resets the dielectric model to the
+  default of that equation of state.
+- Every combination is allowed, but one that differs from the default (for
+  example IAPWS-95 with PHREEQC's dielectric constant) must be requested
+  explicitly. PHREEQC's dielectric fit depends on T and P only; the other
+  dielectric models depend on the density, which then comes from the selected
+  equation of state.
+- With `-eos phreeqc` and a density-based dielectric model (`iapws`,
+  `sverjensky_2014`, `uematsu_1980`), the dielectric model is evaluated with
+  PHREEQC's density `rho_0`, and ∂ε/∂P (for `DH_Av` and `QBrn`) is
+  ∂ε/∂ρ · ρ·`kappa_0`. Limitations, to be documented for users:
+  - above 350 °C, PHREEQC's density fit uses the density at 350 °C, so the
+    dielectric constant is evaluated with it; the hook warns (see "Validity
+    ranges");
+  - the saturation pressure remains PHREEQC's (Raoult's law): the equality of
+    chemical potentials and the error beyond the metastable liquid (see "IAPWS
+    water") require `-eos iapws95`;
+  - the result is slightly inconsistent, since these dielectric models were
+    fitted with IAPWS-95 (or other) densities; within 0–350 °C PHREEQC's fit
+    follows IAPWS-95 closely, and the Phase 2 tests quantify the effect on ε.
 
 The database file contains the usual `SOLUTION_MASTER_SPECIES`, `SOLUTION_SPECIES`
 and `PHASES` blocks (reactions only; their log K are not used), plus the HKF data:
@@ -344,12 +377,30 @@ LLNL A and B.
   approximation (pure-water saturation pressure × `ah2o_x`), which is its limit
   for an ideal vapor and an incompressible liquid. Below the saturation pressure
   of pure water, the water properties are those of metastable liquid water.
-- The log K of `H2O(g)` must agree with the IAPWS saturation pressure; otherwise
-  PHREEQC's equilibrium vapor pressure and IAPWS's would disagree.
+- Beyond IAPWS-95's liquid branch (the liquid spinodal, near the critical
+  point), the calculation stops with an error.
+- The log K of `H2O(g)` is computed from IAPWS (through the log K hook) when
+  IAPWS is selected, whatever the database gives: otherwise PHREEQC's equilibrium
+  vapor pressure and IAPWS's would disagree.
+- Pitzer's A0: the database's `APHI` fit when it defines one (its interaction
+  parameters were fitted with it), otherwise computed from the selected water
+  model as PHREEQC does from its own.
 - The water viscosity needs no hook (see above).
 - With IAPWS, PHREEQC's internal limit of 350 °C in these two functions no longer
   applies; the validity ranges of the IAPWS formulations are checked instead (see
   "Validity ranges").
+
+Implementation notes (checked with the libraries before Phase 2):
+
+- `iapws::r6_inverse::density_pt (P, T)` takes its starting point from IF-97,
+  whose region selection gives vapor below the saturation pressure. The liquid
+  (metastable below the saturation pressure) requires an explicit liquid
+  starting point, for example `iapws::r7::r1::density_pt` at the saturation
+  pressure. `hkf::iapws_eos_t` calls `density_pt` without one: it must be
+  changed in `hkf` before Phase 3.
+- The libraries' iteration failures must be turned into PHREEQC error messages.
+- The extension needs the include directories of the six submodules and Eigen 3.
+- Results are cached per (T, P, a_w): the density inversion is iterative.
 
 ## Computing log K with HKF
 
@@ -380,14 +431,65 @@ alike.
 
 ## Validity ranges
 
-Warnings are issued when a calculation leaves the range of:
+Principle: users may run calculations outside the validity range of any model,
+but every time a calculation leaves the range of one of the models in use, a
+warning says so. Nothing is refused because it is outside a validity range; the
+only errors are calculations that cannot be done at all (for example, no liquid
+water beyond IAPWS-95's liquid spinodal, see "IAPWS water").
 
+Warnings are issued for:
+
+- the IAPWS formulations: R6-95 (equation of state), R8-97 (dielectric
+  constant);
+- the other dielectric models (Sverjensky et al. 2014, Uematsu and Franck
+  1980), and PHREEQC's own fits for water when they are selected through
+  `CALCULISTO_WATER_MODEL` (density: 0–374 °C at saturation, 0–300 °C up to
+  1000 atm; dielectric constant: 0–350 °C), including their combination with
+  another model (see "Keywords");
 - the HKF equations (about 0–1000 °C, up to 5 kbar; the g-function requires a
   water density of at least 0.35 g/cm³);
-- the IAPWS formulations used (R6-95, R8-97);
-- the activity model (B-dot parameters are tabulated only up to 300 °C);
+- the activity model: B-dot parameters tabulated over a limited temperature
+  range (0–300 °C for Thermoddem and `llnl.dat`), see below;
 - the log K polynomials used as fallback (0–300 °C, saturation pressure);
-- Thermoddem's per-mineral `Tmax`.
+- Thermoddem's per-mineral `Tmax` and the temperature range of the
+  Maier-Kelley heat capacities.
+
+The exact limits of each formulation are taken from its release or publication
+when it is implemented, and listed in the user documentation with the text of
+the corresponding warning.
+
+Frequency: a warning is issued for each model and each limit exceeded, the first
+time it is exceeded in a simulation, with the conditions (T, P, density) at that
+point; it is issued again in the next simulation if the limit is still exceeded.
+`k_temp` and the hooks run at every iteration, so one warning per evaluation
+would flood the output.
+
+B-dot beyond its table: PHREEQC stops with an error ("Temperature out of range of
+LLNL_AQUEOUS_MODEL parameters", `model.cpp`, function `gammas`) outside the
+tabulated temperatures. When the extension is active, this error becomes a
+warning, and the parameters still taken from the table (Ḃ, and A and B unless
+`-use_phreeqc_dha_dhb true`) keep their value at the nearest end of the table.
+Without any `CALCULISTO_` keyword, PHREEQC's behavior is unchanged (error).
+
+Metastable regions: when the water properties are those of metastable liquid
+water (below the saturation pressure of pure water, which happens when the water
+activity lowers the saturation pressure of the solution), a warning tells the
+user so, with the same mechanism and frequency as the other warnings. IAPWS-95
+describes metastable liquid, and its use there was requested (see "IAPWS
+water"), but the result relies on it. The solution itself is not metastable (it
+is above its own saturation pressure): the warning says that only the water
+properties are those of metastable liquid water, for example:
+
+```
+WARNING: Water properties are those of metastable liquid water
+(P = 3.2 atm, below the saturation pressure of pure water, 4.7 atm, at 150 °C).
+```
+
+Supercooled water (below the melting temperature) is metastable too, and also
+outside R6-95's validity range: it gets a warning as well.
+
+Without any `CALCULISTO_` keyword, no new warning is issued (the outputs stay
+identical to the original PHREEQC).
 
 ## The HKF database
 
@@ -458,9 +560,11 @@ against a reference after every phase.
    cases identical), and `ctest -L calculisto` (see `documentation.md`).
 2. **IAPWS water (`CALCULISTO_WATER_MODEL`):** compare with PHREEQC's fit within
    its range (0–350 °C at saturation, 0–300 °C up to 1000 atm), then extend beyond
-   it. Below the saturation pressure, clamp to saturation as PHREEQC does now,
-   with the saturation pressure of the solution from the equality of the
-   chemical potentials of water (see "IAPWS water").
+   it; quantify the effect of PHREEQC's density on the density-based dielectric
+   models (`-eos phreeqc` with `-dielectric iapws`). Below the saturation
+   pressure, clamp to saturation as PHREEQC does now, with the saturation
+   pressure of the solution from the equality of the chemical potentials of
+   water (see "IAPWS water").
    Check the consistency of `p_sat` and of the `H2O(g)` log K.
 3. **HKF log K:** aqueous species, then minerals and gases. Check against the
    SUPCRT92 reference values in `external/calculisto/hkf/tests/supcrt_results.hpp`,
