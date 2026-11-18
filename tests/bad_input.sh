@@ -44,6 +44,31 @@ check dielectric_unknown \
     -dielectric xyz
 END'
 
+# Density-based dielectric models require -eos iapws95, in the same block or
+# from a previous one (the settings persist).
+check dielectric_without_iapws95 \
+    'CALCULISTO_WATER_MODEL: the dielectric models iapws, sverjensky_2014 and uematsu_1980 require -eos iapws95 (they depend on the density of water).' \
+    'CALCULISTO_WATER_MODEL
+    -eos phreeqc
+    -dielectric iapws
+END'
+
+check dielectric_without_iapws95_alone \
+    'CALCULISTO_WATER_MODEL: the dielectric models iapws, sverjensky_2014 and uematsu_1980 require -eos iapws95 (they depend on the density of water).' \
+    'CALCULISTO_WATER_MODEL
+    -dielectric sverjensky_2014
+END'
+
+check dielectric_without_iapws95_later \
+    'CALCULISTO_WATER_MODEL: the dielectric models iapws, sverjensky_2014 and uematsu_1980 require -eos iapws95 (they depend on the density of water).' \
+    'CALCULISTO_WATER_MODEL
+    -eos iapws95
+END
+CALCULISTO_WATER_MODEL
+    -dielectric uematsu_1980
+    -eos phreeqc
+END'
+
 check unknown_option \
     'Unknown input in CALCULISTO_WATER_MODEL keyword.' \
     'CALCULISTO_WATER_MODEL

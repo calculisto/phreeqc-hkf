@@ -44,7 +44,7 @@ namespace
     //
     // The dielectric model follows the equation of state (default_dielectric)
     // unless -dielectric is given in the same block, whatever the order of
-    // the options.
+    // the options. Only -dielectric phreeqc is allowed with -eos phreeqc.
     void
     read_water_model (Phreeqc& p, extension& e)
     {
@@ -108,6 +108,19 @@ namespace
         }
         if (eos_given && !dielectric_given)
             e.dielectric = default_dielectric (e.eos);
+        // The density-based dielectric models need the IAPWS-95 density
+        // (doc/plan.md, "Keywords"). The check is made on the resulting
+        // settings, since they persist from one block to the next.
+        if (e.eos == water_eos::phreeqc
+            && e.dielectric != dielectric_model::phreeqc)
+        {
+            access::input_error (p, keyword + ": the dielectric models "
+                "iapws, sverjensky_2014 and uematsu_1980 require -eos "
+                "iapws95 (they depend on the density of water).");
+            e.eos = old_eos;
+            e.dielectric = old_dielectric;
+            return;
+        }
         // A change of model invalidates PHREEQC's cache of the water
         // properties and log K (Phreeqc::k_temp).
         if (e.eos != old_eos || e.dielectric != old_dielectric)

@@ -60,8 +60,9 @@ To decide:
 - [ ] Model to use with each database.
 - [ ] Whether `database/thermoddem.dat` sets `-use_phreeqc_dha_dhb true` (A and B
       from the water model) by default.
-- [ ] Whether to default to 1 bar below 100 °C (the SUPCRT convention) when HKF
-      is selected, rather than PHREEQC's 1 atm.
+- [x] Whether to default to 1 bar below 100 °C (the SUPCRT convention) when HKF
+      is selected, rather than PHREEQC's 1 atm: no, PHREEQC's 1 atm is kept
+      (see "Decisions taken").
 - [x] Whether Ḃ must be extrapolated beyond 300 °C, or calculations above 300 °C
       must be refused or warned about: warned about, with the value at the
       nearest end of the table (see "Validity ranges" in `plan.md`).
@@ -279,15 +280,24 @@ compressibility is the more accurate).
 - **Beyond the metastable liquid:** if the saturation pressure of the solution
   falls where IAPWS-95 has no liquid branch (beyond the liquid spinodal, near
   the critical point), the calculation stops with an error.
-- **Combinations of `-eos` and `-dielectric`:** all combinations are allowed
-  (`phreeqc` or `iapws95` for the equation of state; `phreeqc`, `iapws` (the
-  IAPWS R8-97 release), `sverjensky_2014` or `uematsu_1980` for the dielectric
-  constant). The dielectric model follows the equation of state unless it is
-  given explicitly: `-eos iapws95` selects `-dielectric iapws`, `-eos phreeqc`
-  selects `-dielectric phreeqc`. Any other combination, such as IAPWS-95 with
-  PHREEQC's dielectric constant, must be requested with `-dielectric`. The
-  value `iapws` was preferred to `r8_97` (the release's code) for readability,
-  and to `iapws97`, which would be confused with IAPWS-IF97.
+- **Combinations of `-eos` and `-dielectric`:** `phreeqc` or `iapws95` for the
+  equation of state; `phreeqc`, `iapws` (the IAPWS R8-97 release),
+  `sverjensky_2014` or `uematsu_1980` for the dielectric constant. The
+  dielectric model follows the equation of state unless it is given
+  explicitly: `-eos iapws95` selects `-dielectric iapws`, `-eos phreeqc`
+  selects `-dielectric phreeqc`. With `-eos iapws95`, every dielectric model
+  is allowed; another one than the default, such as PHREEQC's dielectric
+  constant, must be requested with `-dielectric`. It is kept as a diagnostic
+  (the effect of the equation of state alone) and for databases whose
+  activity parameters were fitted with PHREEQC's dielectric constant. With
+  `-eos phreeqc`, only `-dielectric phreeqc` is allowed (input error
+  otherwise): the density-based models with PHREEQC's density were allowed in
+  Phase 2, then removed, since PHREEQC's density is held at its 350 °C value
+  above 350 °C, the saturation pressure stayed PHREEQC's, the dielectric
+  models were fitted with other densities, and `-eos iapws95` gives nearly
+  the same result within PHREEQC's range. The value `iapws` was preferred to
+  `r8_97` (the release's code) for readability, and to `iapws97`, which would
+  be confused with IAPWS-IF97.
 - **Molar volumes with HKF** (confirmed by an expert): V = V°(HKF) +
   ½·z²·A_v·√I, keeping PHREEQC's additional terms (the extended form with `b_Av`
   and the `vmi1`…`vmi4` terms) in the equation, with default values of 0 when the
@@ -298,6 +308,36 @@ compressibility is the more accurate).
   on pressure, so ∂ln γᵢ/∂P = 0 and V = V°(HKF) alone. These volumes give the
   solution density, `V_solutes` and the Basic `VM()` function; they do not enter
   log K.
+- **Dielectric constant used by HKF:** the one selected by `-dielectric`
+  (`iapws`, `sverjensky_2014` or `uematsu_1980`), so that HKF's Born functions
+  and PHREEQC's Debye-Hückel parameters describe the same water. Rejected
+  alternative: always R8-97 (what `hkf::iapws_eos_t` does), with a warning
+  when `-dielectric` differs. `hkf` already provides the three models with the
+  derivatives the Born functions need (ε, ∂ε/∂ρ, ∂ε/∂T and their second
+  derivatives); `iapws_eos_t` must be made to accept the choice of model.
+  `-dielectric phreeqc` (allowed with `-eos iapws95`) is a fit in T and P
+  only, without the second derivatives the Born functions need: HKF with it is
+  an error, as with `-eos phreeqc` below.
+- **HKF requires IAPWS-95:** computing a log K with HKF data while `-eos
+  phreeqc` is selected is an error. HKF's water properties (Gibbs energy of
+  water, Born functions, g-function) come from IAPWS-95; using them next to
+  PHREEQC's density, A and B would mix two water models in one calculation.
+  The error is raised when a log K is computed, not when the HKF data are read,
+  since the settings may change between simulations. The HKF databases
+  (`hkf.dat`, `thermoddem.dat`) select `-eos iapws95` themselves, in a
+  `CALCULISTO_WATER_MODEL` block.
+- **Pressure below 100 °C with HKF:** PHREEQC's default is kept: 1 atm, raised
+  to the saturation pressure of the solution when it is lower. SUPCRT92's
+  convention is 1 bar; the difference (0.013 bar) changes log K by less than
+  10⁻³, and keeping PHREEQC's convention avoids a pressure that would depend
+  on the selected species model. Comparisons with SUPCRT92 values at 1 bar
+  are made at 1 bar (`-pressure 0.986923` in PHREEQC inputs, or directly with
+  `hkf`).
+- **Input for the Phase 3 tests:** `database/hkf.dat` is only written in
+  Phase 5, so the Phase 3 tests use `phreeqc.dat`'s reactions with
+  `CALCULISTO_HKF_SPECIES` and `CALCULISTO_HKF_PHASES` blocks taking their data
+  from SUPCRT92 (`-supcrt`). A reaction for which any species lacks HKF data
+  keeps PHREEQC's log K (see "Patches to PHREEQC" in `plan.md`).
 
 - **Thermoddem entries without HKF or Cp data** (173 of 1076 aqueous species
   without HKF parameters, 73 of them also without S; 204 of 776 minerals without
