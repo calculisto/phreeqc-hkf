@@ -66,6 +66,10 @@ C++ standard and flags: the extension is compiled separately.
 
 The changes made to PHREEQC's sources are listed in [PATCHES.md](../PATCHES.md).
 
+How much PHREEQC's own water properties differ from those of IAPWS
+(`CALCULISTO_WATER_MODEL -eos iapws95`), within the validity range of
+PHREEQC's fits, is summarized in [water_comparison.md](water_comparison.md).
+
 Every configuration also writes a compilation database,
 `compile_commands.json`, in the build directory. For an editor or a language
 server (clangd, for example in Neovim) to find it, link it at the root of the

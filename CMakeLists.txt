@@ -24,3 +24,6 @@ add_subdirectory(src/calculisto)
 
 # Tests of the extension (ctest -L calculisto).
 add_subdirectory(tests)
+
+# Generator of doc/water_comparison.md (not built by default).
+add_subdirectory(tools/water_comparison)
