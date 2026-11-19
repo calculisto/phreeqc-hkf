@@ -391,6 +391,21 @@ tolerances that depend on the conditions, or compare the HKF equations with
   goes back to `si` in each block, so that a database's choice does not
   carry over into the user's blocks.
 
+- **Reference values of water with HKF:** per database, given by the entry
+  `H2O` of `CALCULISTO_HKF_SPECIES`: `-supcrt H2O` for SUPCRT92's convention
+  (Helgeson and Kirkham's triple-point values applied to IAPWS-95's enthalpy
+  and entropy), or `-parameters G H S` at 25 °C, 1 bar; CODATA's (Cox et al.,
+  1989) by default. Found while testing Phase 3: `hkf`'s water is CODATA's,
+  9.2 cal/mol above SUPCRT92's in G at 25 °C, which shifted log K by 0.0067
+  per H₂O with SUPCRT92's data (Kw −13.988 instead of −13.995). SUPCRT92's
+  species data were fitted with its values, Thermoddem's with CODATA's.
+  Rejected alternatives: always SUPCRT92's (Thermoddem would be off), or
+  keeping CODATA's (SUPCRT92's data would be off).
+- **Standard state of gases with HKF:** 1 atm, the unit of PHREEQC's partial
+  pressures, as for `H2O(g)` with IAPWS: SUPCRT92's Gibbs energy (1 bar) +
+  RT·ln(1.01325), +0.0057 in log K. The electron keeps SUPCRT92's convention
+  (the hydrogen electrode with H₂ at 1 bar).
+
 - **Thermoddem entries without HKF or Cp data** (173 of 1076 aqueous species
   without HKF parameters, 73 of them also without S; 204 of 776 minerals without
   Maier-Kelley Cp; 123 minerals without S; 128 minerals and 14 of 23 gases without
@@ -445,6 +460,31 @@ tolerances that depend on the conditions, or compare the HKF equations with
     extension still rejects such species (`hkf_data.cpp`, raw data);
   - not relevant to us: SUPCRT92 computes STEAM (`H2O,g`) from its own water
     equation of state above 99.63 °C, hkf from its Maier-Kelley coefficients.
+- [ ] `hkf`: the Gibbs energy of water of `iapws_eos_t` is anchored on CODATA's
+      values (G = −237.140 kJ/mol at 25 °C), while SUPCRT92's data, built
+      into `hkf`, were fitted with −56687 cal/mol (9.2 cal/mol lower). The
+      extension doesn't use it (it computes G of water from IAPWS-95's h and
+      s with the reference values of the database, see "Computing log K with
+      HKF" in `plan.md`), but `hkf`'s reaction code does. Consider taking the
+      reference values as a parameter in `hkf`. Minor: its G uses
+      s + 3.51562 kJ/kg/K and its S s + 3.515615 (a difference of
+      9·10⁻⁵ J/mol/K, negligible).
+- [ ] HKF data of gases given inline: `-parameters` in
+      `CALCULISTO_HKF_PHASES` describes a mineral, so a gas given that way
+      gets no conversion of its standard state to 1 atm (0.0057 in log K).
+      Needed for Thermoddem's gases (Phase 5): add a way to mark an entry as
+      a gas (an option, or the phase's critical constants in PHREEQC).
+- [ ] `-supcrt` maps a PHREEQC name to a SUPCRT92 name without checking that
+      they are the same chemical formula. A species written differently
+      (phreeqc.dat's `H4SiO4` against SUPCRT92's `SiO2,aq`, which differ by
+      2 H₂O) gives a wrong log K silently. Consider checking the elemental
+      composition and charge against SUPCRT92's formula.
+- [ ] Note for the Phase 3 tests and the examples: `phreeqc.dat`'s log K of
+      `O2` (`2 H2O = O2 + 4 H+ + 4 e-`) at high temperature is far from
+      SUPCRT92's (−51.3 against −37.95 at 300 °C; its analytical expression
+      contradicts its own ΔH, which gives about −37.4). With SUPCRT92's O₂,
+      PHREEQC's default pe of 4 makes O₂ absurdly concentrated above about
+      250 °C, and the calculation fails to converge: give a lower pe.
 - [ ] Compare our Thermoddem conversion with the one shipped with PHREEQC,
       `phreeqc3/database/PHREEQC_ThermoddemV1.10_15Dec2020.dat` (Thermoddem
       MAJ2020, converted by the BRGM's ThermoBridge 1.0.3.4): choice of master

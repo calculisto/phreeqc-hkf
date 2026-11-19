@@ -34,6 +34,8 @@
 | Water model of HKF | IAPWS-95 and a density-based dielectric model only: a log K computed with HKF data while `-eos phreeqc` or `-dielectric phreeqc` is selected is an error. The HKF databases select `-eos iapws95` themselves. |
 | Dielectric constant of HKF | The one selected by `-dielectric` (`iapws`, `sverjensky_2014` or `uematsu_1980`), for the Born functions as for PHREEQC's Debye-Hückel parameters. |
 | Default pressure with HKF | PHREEQC's: 1 atm, raised to the saturation pressure of the solution when lower (not SUPCRT92's 1 bar). |
+| Reference values of water with HKF | Per database: entry `H2O` of `CALCULISTO_HKF_SPECIES` (`-supcrt H2O` for SUPCRT92's convention, `-parameters G H S` otherwise); CODATA's by default. |
+| Standard state of gases with HKF | 1 atm, as PHREEQC's partial pressures: SUPCRT92's G (1 bar) + RT·ln(1.01325). |
 | Units of inline HKF data | `-units si` (plain SI, the default) or `-units supcrt92` (SUPCRT92's printed values: cal, bar, cm³, with its scale factors); `hkf.dat` uses `supcrt92`. |
 
 Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
@@ -249,11 +251,13 @@ src/calculisto/            ← all new code (C++26)
    hooks.h                 ← small header included by PHREEQC, compatible with its C++ standard
    access.h                ← the only access to Phreeqc's protected members (friend class)
    extension.{h,cpp}       ← one object per Phreeqc instance, holds the selected models
-   water_iapws.cpp         ← reproduces the contract of calc_rho_0 and calc_dielectrics
-   hkf_logk.cpp            ← log K of a reaction from HKF Gibbs energies, cached per (T, P)
+   water.{h,cpp}           ← IAPWS water and the dielectric models (the hooks of
+                             calc_rho_0 and calc_dielectrics are in extension.cpp)
+   hkf_data.{h,cpp}        ← HKF data read from the input: units, SUPCRT92 lookups
+   hkf_logk.{h,cpp}        ← Gibbs energies from the HKF data, cached per state of
+                             water (the log K hook is in extension.cpp)
    hkf_volumes.cpp         ← HKF molar volumes for calc_vm and calc_vm0
    read_keywords.cpp       ← parsers for the CALCULISTO_ keyword blocks
-   hkf_database.cpp        ← database_t backed by the data read from input/database files
 database/hkf.dat           ← standalone HKF database built from SUPCRT92 (generated, editable)
 database/thermoddem.dat    ← standalone HKF database built from Thermoddem (generated)
 tools/make_hkf_dat.cpp     ← generator for hkf.dat
@@ -349,6 +353,9 @@ and `PHASES` blocks (reactions only; their log K are not used), plus the HKF dat
 ```
 CALCULISTO_HKF_SPECIES
     -units       supcrt92                           # or si (the default)
+H2O
+    -supcrt      H2O                                # SUPCRT92's water, or
+                                                    # -parameters G H S
 Ca+2
     -supcrt      Ca+2                               # take data from SUPCRT92
 CaHCO3+
@@ -394,6 +401,12 @@ CO2(g)
   data come from SUPCRT92, sets `-units supcrt92`.
 - The data are stored as `hkf` expects them (`src/calculisto/hkf_data.{h,cpp}`):
   SUPCRT92's units without the scale factors.
+- The entry `H2O` gives the reference values of water, which anchor its
+  Gibbs energy (from IAPWS-95) to the convention of the species data (see
+  "Computing log K with HKF"): `-supcrt H2O` for SUPCRT92's, or
+  `-parameters G H S` (at 25 °C, 1 bar, in the units of `-units`). Without
+  it, CODATA's values (Cox et al., 1989) are used. `hkf.dat` gives
+  `-supcrt H2O`.
 
 HKF data require `-eos iapws95` and a density-based dielectric model (see
 "Computing log K with HKF"): the HKF databases contain a
@@ -448,11 +461,40 @@ Implementation notes (checked with the libraries before Phase 2):
 ## Computing log K with HKF
 
 For a reaction, log K = −ΔrG°/(RT·ln 10), where ΔrG° = Σ G(products) − Σ G(reactants)
-at T and P. With PHREEQC's storage convention (defined species with coefficient −1,
-reactants positive), this is log K = Σ cᵢ·Gᵢ / (RT·ln 10), where cᵢ are the stored
-coefficients. The sum runs over the species of the reaction as rewritten by PHREEQC
-in terms of the master species of the current model, for aqueous species and phases
-alike.
+at T and P, with SUPCRT92's gas constant (1.9872 cal/mol/K). PHREEQC stores a
+reaction with the defined species or phase first (token 0) and coefficients cᵢ
+for the others, such that log a₀ = log K + Σ cᵢ·log aᵢ for a species
+(association) and log K = Σ cᵢ·log aᵢ for a phase (dissociation). Hence
+log K = (Σ cᵢ·Gᵢ − G₀)/(RT·ln 10) for a species and (G₀ − Σ cᵢ·Gᵢ)/(RT·ln 10)
+for a phase (`extension.cpp`, `hkf_log_k`). The sum runs over the species of the
+reaction as rewritten by PHREEQC in terms of the master species of the current
+model.
+
+- HKF's log K is used when every species and phase of the reaction has HKF
+  data, H₂O, H⁺ and e⁻ having theirs implicitly, and at least one has explicit
+  data; otherwise PHREEQC's log K is used. Exchange and surface species never
+  have HKF data, so their reactions keep PHREEQC's log K.
+- The Gibbs energies are computed in `hkf_logk.{h,cpp}` (which does not
+  include `Phreeqc.h`) and cached per state of water (T, P, density) and
+  dielectric model.
+- Water: G = M·(h − T·(s + s₀)) + c, with h and s from IAPWS-95 (zero for the
+  liquid at the triple point) and s₀, c from the reference values of water
+  (entry `H2O`). With SUPCRT92's convention, its triple-point values
+  (Helgeson and Kirkham, 1974; `h2o92d.f`, `tpset` and `triple`) and molar mass
+  are applied to IAPWS-95's h and s, which have the same zero. With given
+  values (CODATA by default), G and S at 25 °C, 1 bar are those given. The
+  choice matters: CODATA's G is 9.2 cal/mol above SUPCRT92's at 25 °C, which
+  shifts log K by 0.0067 per H₂O in the reaction (Kw: −13.988 instead of
+  −13.995); SUPCRT92's species data were fitted with its own values,
+  Thermoddem's with CODATA's. `hkf`'s own G of water (`iapws_eos_t`) is
+  CODATA's and is not used.
+- The charge used for the Born coefficient ω is SUPCRT92's with `-supcrt` (an
+  error if it differs from the PHREEQC species' charge) and the PHREEQC
+  species' with `-parameters`.
+- Gases: SUPCRT92's standard state is the ideal gas at 1 bar, PHREEQC's
+  partial pressures are in atm: G is converted to 1 atm, adding
+  RT·ln(1.01325) (0.0057 in log K, as for `H2O(g)` in Phase 2). Phases given
+  with `-parameters` are treated as minerals, without this conversion.
 
 - H₂O comes from IAPWS through `hkf`: `iapws_eos_t::compute_properties_dt`
   with the density of the solution's water computed by the extension (Phase 2),
@@ -464,7 +506,9 @@ alike.
   `-eos phreeqc` or `-dielectric phreeqc`, computing a log K with HKF data is
   an error (raised then, not when the data are read, since the settings may
   change between simulations).
-- e⁻ uses the standard hydrogen electrode convention (see Decisions).
+- e⁻ uses the standard hydrogen electrode convention (see Decisions): G(e⁻) =
+  ½·G(H₂,g) at T and P, with SUPCRT92's `HYDROGEN` gas (standard state 1 bar,
+  as in SUPCRT92).
 - HKF's G already includes pressure, so the ΔV·ΔP correction of `k_calc` is not
   applied, including its ionic-strength terms: the pressure dependence of the
   activity coefficients is accounted for by the activity model, through the mass
@@ -648,6 +692,16 @@ match the code.
    `phreeqc.dat`'s reactions with `CALCULISTO_HKF_SPECIES` and
    `CALCULISTO_HKF_PHASES` blocks taking their data from SUPCRT92 (`-supcrt`);
    reactions with a species without HKF data keep PHREEQC's log K.
+   Step 1, done: reading the HKF data (`hkf_data.{h,cpp}`, `tests/hkf_input.cpp`).
+   Step 2, done: the log K hook (`hkf_logk.{h,cpp}`, `extension.cpp`), with
+   the reference values of water, the electron and the standard state of
+   gases; `k_temp` no longer skips species on a pressure-only change when HKF
+   data are present. Tests (`tests/hkf_logk.cpp`): seven reactions against
+   SUPCRT92 from 25 to 500 °C and up to 2000 bar (within 0.005 at 25–100 °C
+   and low pressure, 0.11 up to 300 °C, 0.28 at 400–500 °C, the difference of
+   the water models), the reference values of water, the fallback to
+   PHREEQC's log K, log K after a pressure change, and the equilibrium with a
+   mineral.
 4. **HKF volumes in `calc_vm` and `calc_vm0`** (solution density, pressure effect,
    Basic `VM()`).
 5. **Standalone databases:** generator for `database/hkf.dat` (validated against

@@ -56,21 +56,45 @@ namespace calculisto::phreeqc::hkf_data
         std::string source;
     };
 
+    // Reference values of water, which anchor its Gibbs energy at T and P
+    // (computed from IAPWS-95) to the convention of the species data: given
+    // with the entry H2O of CALCULISTO_HKF_SPECIES. The default is CODATA's
+    // (Cox et al., 1989), on which hkf's water was built and which Thermoddem
+    // uses; SUPCRT92's data were fitted with Helgeson and Kirkham's (1974),
+    // about 9 cal/mol lower in G at 25 C.
+    struct water_reference
+    {
+        // SUPCRT92's convention: its triple point values (h2o92d.f, tpset
+        // and triple) applied to IAPWS-95's enthalpy and entropy, which have
+        // the same zero (the liquid at the triple point).
+        bool supcrt92 = false;
+        // Otherwise G, H (J/mol) and S (J/mol/K) at 25 C, 1 bar.
+        double G = -237140., H = -285830., S = 69.95;
+        std::string source = "CODATA (default)";
+
+        bool operator== (const water_reference&) const = default;
+    };
+
     // Number of values of -parameters.
     constexpr std::size_t aqueous_parameter_count = 10;  // G H S a1 a2 a3 a4 c1 c2 omega
     constexpr std::size_t phase_parameter_count = 7;     // G H S V a b c [Tmax]
+    constexpr std::size_t water_parameter_count = 3;     // G H S
 
     // Data from the values of -parameters, converted from the given units.
     // Throws failure_e if the number of values is wrong.
     aqueous_species aqueous_from_parameters (const std::vector<double>& values,
         units u);
     phase phase_from_parameters (const std::vector<double>& values, units u);
+    water_reference water_from_parameters (const std::vector<double>& values,
+        units u);
 
     // Data from SUPCRT92 (sprons92.dat, as built into the hkf library).
     // Names are case sensitive. Throws failure_e if the name is unknown, is
     // not of the right kind, or has no usable data.
     aqueous_species supcrt92_aqueous_species (const std::string& name);
     phase supcrt92_phase (const std::string& name);
+    // SUPCRT92's convention for water: name must be "H2O".
+    water_reference supcrt92_water (const std::string& name);
 } // namespace calculisto::phreeqc::hkf_data
 
 #endif

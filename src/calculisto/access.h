@@ -148,6 +148,8 @@ namespace calculisto::phreeqc
 
         // Species and activity model.
         CALCULISTO_MEMBER (s_h2o)
+        CALCULISTO_MEMBER (s_hplus)
+        CALCULISTO_MEMBER (s_eminus)
         CALCULISTO_MEMBER (llnl_temp)
     };
 } // namespace calculisto::phreeqc

@@ -261,6 +261,8 @@ namespace
                 {
                     if (phases)
                         e.hkf_phases[name] = hkf_data::supcrt92_phase (supcrt_name);
+                    else if (name == "H2O")
+                        e.hkf_water = hkf_data::supcrt92_water (supcrt_name);
                     else
                         e.hkf_species[name]
                             = hkf_data::supcrt92_aqueous_species (supcrt_name);
@@ -284,6 +286,9 @@ namespace
                     if (phases)
                         e.hkf_phases[name]
                             = hkf_data::phase_from_parameters (values, units);
+                    else if (name == "H2O")
+                        e.hkf_water
+                            = hkf_data::water_from_parameters (values, units);
                     else
                         e.hkf_species[name]
                             = hkf_data::aqueous_from_parameters (values, units);
@@ -312,10 +317,11 @@ namespace
             read_water_model (p, *e);
             break;
         case Keywords::KEY_CALCULISTO_HKF_SPECIES:
-            read_hkf_data (p, *e, false);
-            break;
         case Keywords::KEY_CALCULISTO_HKF_PHASES:
-            read_hkf_data (p, *e, true);
+            read_hkf_data (p, *e, key == Keywords::KEY_CALCULISTO_HKF_PHASES);
+            // The log K change with the data.
+            e->hkf.clear ();
+            access::invalidate_k_temp (p);
             break;
         default:
             break;

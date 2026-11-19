@@ -4,6 +4,7 @@
 // equation of state, and the IAPWS R8-97, Sverjensky et al. 2014 and Uematsu
 // and Franck 1980 dielectric constants), the log K of H2O(g) from IAPWS-95,
 // the validity warnings, and the LLNL tables beyond their temperatures.
+// Phase 3: the log K of reactions from the HKF data.
 //
 // Units: PHREEQC's (C, atm) at the interface, SI (K, Pa, kg/m3) in water.h.
 
@@ -12,6 +13,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <vector>
 
 #include "access.h"
 
@@ -174,6 +176,120 @@ namespace
             && std::strcmp (t[0].name, "H2O(g)") == 0
             && t[1].s == access::s_h2o (p) && t[1].coef == 1.
             && (t.size () == 2 || t[2].s == nullptr);
+    }
+
+    // A token of a PHREEQC reaction: its species (null for the phase of a
+    // phase reaction), name and coefficient.
+    struct token_t
+    {
+        const species* s;
+        const char* name;
+        double coef;
+    };
+
+    // The log K of a reaction from the HKF data (doc/plan.md, "Computing log K
+    // with HKF"), when every token has HKF data (H2O, H+ and e- have
+    // theirs implicitly) and at least one has explicit data. tokens[0] is
+    // the species or phase defined by the reaction; the others are such that
+    //   for a species: log a_0 = log K + sum (coef_i log a_i)
+    //   for a phase:   log K = sum (coef_i log a_i)
+    // Returns false, leaving log K to PHREEQC, otherwise.
+    bool
+    hkf_log_k (Phreeqc& p, extension& e, const std::vector<token_t>& tokens,
+        double T, double P, LDBLE& logk)
+    {
+        if (tokens.empty () || !e.has_hkf_data ())
+            return false;
+        const species* h2o = access::s_h2o (p);
+        const species* hplus = access::s_hplus (p);
+        const species* eminus = access::s_eminus (p);
+        const bool phase_reaction = tokens[0].s == nullptr;
+
+        // Coverage, before computing anything.
+        const char* with_data = nullptr;   // a token with explicit data
+        for (const auto& t : tokens)
+        {
+            if (t.s == nullptr)
+            {
+                if (!t.name || !e.hkf_phases.contains (t.name))
+                    return false;
+                with_data = t.name;
+            }
+            else if (t.s == h2o || t.s == hplus || t.s == eminus)
+                continue;
+            else if (!e.hkf_species.contains (t.s->name))
+                return false;
+            else
+                with_data = t.s->name;
+        }
+        if (!with_data)
+            return false;
+
+        if (e.eos != water_eos::iapws95
+            || e.dielectric == dielectric_model::phreeqc)
+        {
+            access::fatal (p, std::string ("HKF data (") + with_data + ") "
+                "require -eos iapws95 and a dielectric model based on the "
+                "density of water (-dielectric iapws, sverjensky_2014 or "
+                "uematsu_1980) in CALCULISTO_WATER_MODEL.");
+            return false;
+        }
+
+        std::string failure;
+        try
+        {
+            double rho, d_rho_d_p;
+            iapws_density (e, T, P, rho, d_rho_d_p);
+            hkf_logk::dielectric model = hkf_logk::dielectric::iapws_r8_97;
+            if (e.dielectric == dielectric_model::sverjensky_2014)
+                model = hkf_logk::dielectric::sverjensky_2014;
+            else if (e.dielectric == dielectric_model::uematsu_1980)
+                model = hkf_logk::dielectric::uematsu_1980;
+            e.hkf.set_state (T, P, rho, model);
+            e.hkf.set_water_reference (e.hkf_water);
+
+            // G of each token, J/mol.
+            const auto gibbs = [&] (const token_t& t) {
+                if (t.s == nullptr)
+                    return e.hkf.phase (t.name, e.hkf_phases.at (t.name));
+                if (t.s == h2o)
+                    return e.hkf.water ();
+                if (t.s == hplus)
+                    return 0.;
+                if (t.s == eminus)
+                    return e.hkf.electron ();
+                const auto& data = e.hkf_species.at (t.s->name);
+                if (data.charge_known && data.data.charge != t.s->z)
+                    throw water::failure_e ("HKF data of " + std::string (
+                        t.s->name) + " (" + data.source + "): charge "
+                        + num (data.data.charge) + ", while the species has "
+                        "charge " + num (t.s->z) + ".");
+                return e.hkf.species (t.s->name, data, t.s->z);
+            };
+            double sum = 0;     // sum (coef_i G_i), i > 0
+            for (std::size_t i = 1; i < tokens.size (); ++i)
+                sum += tokens[i].coef * gibbs (tokens[i]);
+            const double G0 = gibbs (tokens[0]);
+            const double RT_ln10 = hkf_logk::gas_constant * T * std::log (10.);
+            // Species: formation of tokens[0] from the others; phase:
+            // dissolution of tokens[0] into the others.
+            logk = (phase_reaction ? G0 - sum : sum - G0) / RT_ln10;
+            if (!std::isfinite (logk))
+                throw water::failure_e (std::string ("HKF: invalid log K for ")
+                    + (tokens[0].s ? tokens[0].s->name : tokens[0].name)
+                    + at (T, P) + ".");
+            return true;
+        }
+        catch (const water::failure_e& x)
+        {
+            failure = x.what ();
+        }
+        catch (const std::exception& x)
+        {
+            failure = std::string ("HKF: ") + x.what () + at (T, P) + ".";
+        }
+        access::fatal (p, failure);
+        return false;
     }
 } // namespace
 
@@ -368,14 +484,29 @@ namespace
     }
 
     // The log K of H2O(g) from IAPWS-95 when it is selected (doc/plan.md,
-    // "IAPWS water"); every other log K is PHREEQC's.
+    // "IAPWS water"); the log K from the HKF data when every species of the
+    // reaction has them; otherwise PHREEQC's.
     bool
     k_calc (Phreeqc& p, const CReaction& rxn, LDBLE tempk, LDBLE presPa,
         LDBLE& logk)
     {
         extension* e = access::ext (p);
-        if (!e || e->eos != water_eos::iapws95 || !is_h2o_gas (p, rxn))
+        if (!e)
             return false;
+        if (e->eos != water_eos::iapws95 || !is_h2o_gas (p, rxn))
+        {
+            // The tokens up to the terminating one (null species, after the
+            // first).
+            std::vector<token_t> tokens;
+            const auto& t = rxn.token;
+            for (std::size_t i = 0; i < t.size (); ++i)
+            {
+                if (i > 0 && t[i].s == nullptr)
+                    break;
+                tokens.push_back ({ t[i].s, t[i].name, t[i].coef });
+            }
+            return hkf_log_k (p, *e, tokens, tempk, presPa, logk);
+        }
         std::string failure;
         try
         {
@@ -393,17 +524,32 @@ namespace
         return false;
     }
 
+    // PHREEQC's working reaction (a redox couple, in print_eh): its tokens
+    // all are species.
     bool
-    k_calc (Phreeqc&, const reaction_temp&, std::size_t, LDBLE, LDBLE, LDBLE&)
+    k_calc (Phreeqc& p, const reaction_temp& rxn, std::size_t count,
+        LDBLE tempk, LDBLE presPa, LDBLE& logk)
     {
-        return false;
+        extension* e = access::ext (p);
+        if (!e)
+            return false;
+        std::vector<token_t> tokens;
+        for (std::size_t i = 0; i < count && i < rxn.token.size (); ++i)
+        {
+            if (rxn.token[i].s == nullptr)
+                return false;
+            tokens.push_back ({ rxn.token[i].s, rxn.token[i].name,
+                rxn.token[i].coef });
+        }
+        return hkf_log_k (p, *e, tokens, tempk, presPa, logk);
     }
 
-    // Species' log K depend on pressure through IAPWS only with HKF (Phase 3).
+    // With HKF data, log K depends on pressure through the Gibbs energies.
     bool
-    logk_depends_on_pressure (const Phreeqc&)
+    logk_depends_on_pressure (const Phreeqc& p)
     {
-        return false;
+        const extension* e = access::ext (p);
+        return e && e->has_hkf_data ();
     }
 
     LDBLE

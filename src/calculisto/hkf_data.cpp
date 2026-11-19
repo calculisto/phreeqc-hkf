@@ -146,6 +146,35 @@ namespace
         return { d, "parameters" };
     }
 
+    water_reference
+    water_from_parameters (const std::vector<double>& v, units u)
+    {
+        if (v.size () != water_parameter_count)
+            throw failure_e (count_message (water_parameter_count, v.size (),
+                "G H S of water at 25 C, 1 bar"));
+        // Stored in SI.
+        const double f = u == units::supcrt92 ? joule_per_calorie : 1.;
+        water_reference r;
+        r.supcrt92 = false;
+        r.G = v[0] * f;
+        r.H = v[1] * f;
+        r.S = v[2] * f;
+        r.source = "parameters";
+        return r;
+    }
+
+    water_reference
+    supcrt92_water (const std::string& name)
+    {
+        if (name != "H2O")
+            throw failure_e ("-supcrt: the entry H2O takes the SUPCRT92 name "
+                "H2O, not \"" + name + "\".");
+        water_reference r;
+        r.supcrt92 = true;
+        r.source = "SUPCRT92 H2O";
+        return r;
+    }
+
     aqueous_species
     supcrt92_aqueous_species (const std::string& name)
     {

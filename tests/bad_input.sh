@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Invalid CALCULISTO_ input is reported as an input error.
+# Invalid CALCULISTO_ input is reported as an error: an input error, or,
+# for HKF data that cannot be used, an error when log K is computed.
 #
 # Each case is an input that PHREEQC must reject (non-zero exit status), with
 # the expected message in its output.
@@ -179,6 +180,60 @@ check hkf_extra_after_name \
     'CALCULISTO_HKF_SPECIES
 Ca+2 2
     -supcrt Ca+2
+END'
+
+check hkf_water_supcrt_name \
+    'CALCULISTO_HKF_SPECIES: H2O: -supcrt: the entry H2O takes the SUPCRT92 name H2O, not "Na+".' \
+    'CALCULISTO_HKF_SPECIES
+H2O
+    -supcrt Na+
+END'
+
+check hkf_water_parameter_count \
+    'CALCULISTO_HKF_SPECIES: H2O: -parameters: 3 values expected (G H S of water at 25 C, 1 bar), 2 given.' \
+    'CALCULISTO_HKF_SPECIES
+H2O
+    -parameters -237140 -285830
+END'
+
+# Errors raised when a log K is computed with HKF data (not when the data
+# are read, since the settings may change between simulations).
+check hkf_logk_eos_phreeqc \
+    'HKF data (CO3-2) require -eos iapws95 and a dielectric model based on the density of water (-dielectric iapws, sverjensky_2014 or uematsu_1980) in CALCULISTO_WATER_MODEL.' \
+    'CALCULISTO_HKF_SPECIES
+Ca+2
+    -supcrt Ca+2
+CO3-2
+    -supcrt CO3-2
+SOLUTION 1
+    Ca 1
+    C 1
+END'
+
+check hkf_logk_dielectric_phreeqc \
+    'HKF data (CO3-2) require -eos iapws95 and a dielectric model based on the density of water (-dielectric iapws, sverjensky_2014 or uematsu_1980) in CALCULISTO_WATER_MODEL.' \
+    'CALCULISTO_WATER_MODEL
+    -eos iapws95
+    -dielectric phreeqc
+CALCULISTO_HKF_SPECIES
+Ca+2
+    -supcrt Ca+2
+CO3-2
+    -supcrt CO3-2
+SOLUTION 1
+    Ca 1
+    C 1
+END'
+
+check hkf_logk_charge \
+    'HKF data of Ca+2 (SUPCRT92 Na+): charge 1, while the species has charge 2.' \
+    'CALCULISTO_WATER_MODEL
+    -eos iapws95
+CALCULISTO_HKF_SPECIES
+Ca+2
+    -supcrt Na+
+SOLUTION 1
+    Ca 1
 END'
 
 exit $status

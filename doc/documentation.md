@@ -108,6 +108,13 @@ ctest -L calculisto --output-on-failure
   `-parameters` in both units) against the SUPCRT92 data built into `hkf`; the
   scope of `-units`, redefinition, persistence and removal when a database is
   loaded.
+- `calculisto.hkf_logk` (`tests/hkf_logk.cpp`): the log K of `phreeqc.dat`'s
+  reactions with SUPCRT92's HKF data against the log K computed by SUPCRT92
+  itself (carbonate system, calcite, CO₂(g), Kw, and the electron through O₂
+  and H₂), from 25 to 500 °C and up to 2000 bar, with tolerances for the
+  different water models; the reference values of water (entry `H2O`); the
+  fallback to PHREEQC's log K for reactions without HKF data; log K after a
+  pressure change within a simulation; and the equilibrium with a mineral.
 - `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
   `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
   kinetics, solid solutions, transport, inverse modeling, pressure, and the
@@ -115,7 +122,9 @@ ctest -L calculisto --output-on-failure
   database containing `CALCULISTO_` blocks that select PHREEQC's own models; the
   outputs must be identical. A run that does not complete is a failure.
 - `calculisto.bad_input` (`tests/bad_input.sh`): invalid `CALCULISTO_` input is
-  rejected with the expected message.
+  rejected with the expected message, and so are HKF data that cannot be used
+  when a log K is computed (PHREEQC's water models, a charge that differs from
+  the species').
 
 The tests share the helpers of `tests/harness.h` (checks, and `Phreeqc`
 instances fed from strings).
