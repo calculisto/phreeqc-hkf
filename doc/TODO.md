@@ -433,6 +433,25 @@ tolerances that depend on the conditions, or compare the HKF equations with
       reinitialized; and `InternalCopy` (`Phreeqc.cpp`) overwrites the
       `user_print` allocated by `initialize` with a copy, which leaks it (copy
       constructor and `operator=`).
+- [ ] The dielectric constant of Sverjensky et al. (2014) must not be used
+      outside its range of validity. The authors say so explicitly (p. 131,
+      just after eq. 8): the equation "is completely empirical and should only
+      be used between 100 and 1200 °C when the pressure is at least 1.0 kb";
+      no extrapolation was made below 1 kb or above 60 kb. Currently
+      `-dielectric sverjensky_2014` is only warned about outside 100–1200 °C,
+      1–60 kbar (`extension.cpp`, `check_dielectric`), following the general
+      rule "warn, never refuse" ("Validity ranges" in `plan.md`). Decide how
+      to enforce it: an error outside the range, or a fallback to another
+      model there (for example R8-97 below 1 kbar), and how HKF handles it
+      (its reference state, 25 °C and 1 bar, is outside the range: see
+      `doc/models.md` in `hkf`).
+- [ ] Tutorials: step-by-step guides that show users what the extension
+      brings, one feature at a time: IAPWS water against PHREEQC's fits, the
+      dielectric models, HKF log K at high temperature and pressure (with
+      SUPCRT92's data, then inline data), the reference values of water, the
+      validity warnings, and the standalone databases. Each step runs as is
+      and compares with PHREEQC's original results. After the phases, with
+      the documentation (Phase 7).
 - [ ] Examples (`examples/`): add example 5 (quartz solubility at high
       temperature and pressure, compared with Manning, 1994) once HKF is
       available, and the HKF variants of examples 1 to 4.
