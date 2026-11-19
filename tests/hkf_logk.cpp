@@ -12,13 +12,18 @@
 //
 // Also: the reference values of water (entry H2O), the fallback to PHREEQC's
 // log K for reactions without HKF data, the pressure dependence of log K
-// within a simulation, and the equilibrium and saturation indices using the
-// same log K. Input errors are tested by bad_input.sh.
+// within a simulation, and every other use of log K: the equilibrium, the
+// printed saturation indices, the Basic functions SI, LK_PHASE, LK_SPECIES
+// and DELTA_H_PHASE, the pe of redox couples, the solid-solution parameters
+// and the saturation indices of inverse modeling. Input errors are tested by
+// bad_input.sh.
 //
 // Usage: test_hkf_logk DATABASE
 
 #include <cmath>
+#include <cstdio>
 #include <iostream>
+#include <regex>
 #include <string>
 #include <vector>
 
@@ -244,6 +249,226 @@ CO2(g)
         check_abs (iap, eq.p->calc_logk_p ("Calcite"), 1e-6,
             "equilibrium with calcite: IAP = K");
     }
+
+    // The numbers captured by pattern in the last match in text (empty if
+    // none).
+    std::vector<double>
+    last_match (const std::string& text, const std::string& pattern)
+    {
+        const std::regex re (pattern);
+        std::vector<double> values;
+        for (auto it = std::sregex_iterator (text.begin (), text.end (), re);
+             it != std::sregex_iterator (); ++it)
+        {
+            values.clear ();
+            for (std::size_t k = 1; k < it->size (); ++k)
+                values.push_back (std::stod ((*it)[k].str ()));
+        }
+        return values;
+    }
+
+    const std::string number = R"((-?[0-9.]+(?:e[-+]?[0-9]+)?))";
+    // SI, log IAP and log K in a saturation-index table (two decimals).
+    const std::string table_row
+        = R"((-?[0-9]+\.[0-9][0-9])\s+(-?[0-9]+\.[0-9][0-9])\s+(-?[0-9]+\.[0-9][0-9])\s)";
+
+    // The other uses of log K in PHREEQC, each through its own path to the
+    // log K hook, compared with LK_PHASE and LK_SPECIES. The conditions,
+    // 200 C and 100 atm, are such that HKF's log K differ clearly from
+    // phreeqc.dat's (by 0.36 for calcite, 1.2 for rhodochrosite, 0.9 for CH4),
+    // since PHREEQC prints some of them with two decimals only.
+    void
+    test_other_uses (const std::string& database)
+    {
+        std::cout << "-- other uses of log K\n";
+        const std::string blocks = hkf_blocks + R"(
+CALCULISTO_HKF_SPECIES
+Mn+2
+    -supcrt Mn+2
+CH4
+    -supcrt METHANE,AQ
+CALCULISTO_HKF_PHASES
+Rhodochrosite
+    -supcrt RHODOCHROSITE
+)";
+        {
+            instance i (database), original (database);
+            const std::string input = R"(SOLUTION 1
+    -temp 200
+    -pressure 100
+    pH 7
+    pe -2
+    Ca 1
+    Mn 0.1
+    C(4) 2
+    C(-4) 0.01
+USER_PRINT
+-start
+10 PRINT "BASIC", SI("Calcite"), LK_PHASE("Calcite"), LK_SPECIES("CH4"), LA("CH4"), LA("CO3-2"), LA("H+"), LA("H2O")
+-end
+END
+)";
+            check (i.run (blocks + input) == 0, "accepted");
+            check (original.run ("CALCULISTO_WATER_MODEL\n    -eos iapws95\n"
+                + input) == 0, "accepted (phreeqc.dat's log K)");
+            Phreeqc& p = *i;
+            const double lk = p.calc_logk_p ("Calcite");
+            check (std::fabs (lk - original.p->calc_logk_p ("Calcite")) > 0.3,
+                "HKF's log K of calcite differs from phreeqc.dat's");
+            const std::string out = i.messages->str ();
+
+            // Basic.
+            const auto basic = last_match (out, "BASIC" + std::string (R"(\s+)") + number + R"(\s+)" + number
+                + R"(\s+)" + number + R"(\s+)" + number + R"(\s+)" + number
+                + R"(\s+)" + number + R"(\s+)" + number);
+            check (basic.size () == 7, "Basic values printed");
+            if (basic.size () == 7)
+            {
+                check_abs (basic[1], lk, 5e-4, "Basic LK_PHASE");
+                LDBLE iap = 0, si = 0;
+                p.saturation_index ("Calcite", &iap, &si);
+                check_abs (basic[0], si, 5e-4, "Basic SI");
+                check_abs (si, iap - lk, 1e-9, "SI = log IAP - log K");
+                check_abs (basic[2], p.calc_logk_s ("CH4"), 5e-4,
+                    "Basic LK_SPECIES");
+
+                // Redox couple C(-4)/C(4), from the working reaction trxn:
+                // with CO3-2 + 10 H+ + 8 e- = CH4 + 3 H2O,
+                // pe = -(la(CH4) - log K - la(CO3-2) - 10 la(H+) + 3 la(H2O)) / 8.
+                const double pe = -(basic[3] - basic[2] - basic[4]
+                    - 10 * basic[5] + 3 * basic[6]) / 8;
+                const auto couple = last_match (out, R"(C\(-4\)/C\(4\)\s+)"
+                    + number);
+                check (couple.size () == 1, "redox couple printed");
+                if (couple.size () == 1)
+                    check_abs (couple[0], pe, 2e-4,
+                        "pe of the redox couple C(-4)/C(4)");
+            }
+
+            // Printed saturation indices: SI, log IAP, log K.
+            const auto printed = last_match (out, R"(\n  Calcite\s+)" + table_row);
+            check (printed.size () == 3, "saturation index printed");
+            if (printed.size () == 3)
+                check_abs (printed[2], lk, 0.006,
+                    "printed log K of calcite (two decimals)");
+        }
+        {
+            // Inverse modeling: the saturation indices printed with the
+            // phase mole transfers, against those of the solutions. At 80 C
+            // (at 200 C, PHREEQC's inverse modeling fails on the C(-4)
+            // balance, with or without HKF): there, HKF's log K of
+            // rhodochrosite differs from phreeqc.dat's by 0.35.
+            instance i (database);
+            check (i.run (blocks + R"(
+CALCULISTO_HKF_PHASES
+CO2(g)
+    -supcrt CARBON-DIOXIDE
+SOLUTION 1
+    -temp 80
+    pH 7 charge
+    Ca 1
+    Mn 0.1
+    C(4) 2
+SOLUTION 2
+    -temp 80
+    pH 7.2 charge
+    Ca 1.5
+    Mn 0.2
+    C(4) 3
+INVERSE_MODELING
+    -solutions 1 2
+    -phases
+        Calcite
+        Rhodochrosite
+        CO2(g)
+    -balances
+        Ca
+        Mn
+        C
+END
+)") == 0, "inverse modeling accepted");
+            const std::string out = i.messages->str ();
+            for (const std::string phase : { "Calcite", "Rhodochrosite" })
+            {
+                const auto inverse = last_match (out, R"(\n\s+)" + phase
+                    + R"(\s+\S+\s+\S+\s+\S+\s+\S+\s+\(\s*)" + number
+                    + R"(,\s*)" + number + R"(\))");
+                // The saturation-index tables of the two solutions.
+                std::vector<double> table;
+                const std::regex re (R"(\n  )" + phase + R"(\s+)" + table_row);
+                for (auto it = std::sregex_iterator (out.begin (), out.end (), re);
+                     it != std::sregex_iterator (); ++it)
+                    table.push_back (std::stod ((*it)[1].str ()));
+                check (inverse.size () == 2 && table.size () == 2,
+                    "inverse modeling: saturation indices of " + phase
+                    + " printed");
+                if (inverse.size () == 2 && table.size () == 2)
+                {
+                    check_abs (inverse[0], table[0], 1e-9, "inverse modeling: "
+                        "SI of " + phase + " in solution 1");
+                    check_abs (inverse[1], table[1], 1e-9, "inverse modeling: "
+                        "SI of " + phase + " in solution 2");
+                }
+            }
+        }
+        {
+            // Solid solution given by a distribution coefficient q at a mole
+            // fraction x of component 2: PHREEQC derives its Guggenheim
+            // parameters from the ratio of the components' K at the given
+            // temperature and 1 atm, A0 = ln (q / ratio) / (2 x - 1), A1 = 0.
+            // With q = e ratio at x = 0, A0 = -1 if the ratio is HKF's (with
+            // phreeqc.dat's, about -1.8). At 90 C, so that the solution is
+            // at 1 atm (above the saturation pressure).
+            instance i (database);
+            check (i.run (blocks + solution (90, 1)) == 0, "accepted");
+            check_abs (access::patm_x (*i), 1, 1e-12, "at 1 atm");
+            const double ratio = std::pow (10., i.p->calc_logk_p ("Calcite")
+                - i.p->calc_logk_p ("Rhodochrosite"));
+            char q[32];
+            std::snprintf (q, sizeof q, "%.17g", std::exp (1.) * ratio);
+            check (i.run ("SOLID_SOLUTIONS 1\n    Cc-Rh\n        -comp1 Calcite "
+                "0.1\n        -comp2 Rhodochrosite 0.01\n        -tempk 363.15\n"
+                "        -distribution_coefficients " + std::string (q) + " "
+                + q + " 0 -1\nEND\n") == 0, "solid solution accepted");
+            const std::string out = i.messages->str ();
+            const auto a0 = last_match (out, R"(A0 \(dimensionless\):\s+)" + number);
+            const auto a1 = last_match (out, R"(A1 \(dimensionless\):\s+)" + number);
+            check (a0.size () == 1 && a1.size () == 1,
+                "solid solution: Guggenheim parameters printed");
+            if (a0.size () == 1 && a1.size () == 1)
+            {
+                check_abs (a0[0], -1, 1e-5, "solid solution: A0 from HKF's K");
+                check_abs (a1[0], 0, 1e-9, "solid solution: A1 = 0");
+            }
+        }
+        {
+            // DELTA_H_PHASE (finite differences of log K at T +- 1 K) at
+            // 25 C: the enthalpy of reaction consistent with HKF's G,
+            // DG + T DS = -2622.9 cal/mol for calcite from SUPCRT92's data
+            // (the Born terms are exact at 25 C, 1 bar). SUPCRT92's DH from
+            // its enthalpies of formation, -2633 cal/mol, is not consistent
+            // with its G and S: its data are inconsistent by 10 cal/mol here.
+            instance i (database);
+            check (i.run (hkf_blocks + R"(SOLUTION 1
+    -pressure 0.986923
+    pe -2
+    Ca 1e-3
+    C 1e-3
+USER_PRINT
+-start
+10 PRINT "DELTA_H", DELTA_H_PHASE("Calcite")
+-end
+END
+)") == 0, "accepted");
+            const auto dh = last_match (i.messages->str (), R"(DELTA_H\s+)"
+                + number);
+            check (dh.size () == 1, "DELTA_H_PHASE printed");
+            if (dh.size () == 1)
+                check_abs (dh[0], (-132120. - 126191. + 269880.
+                    + 298.15 * (-13.5 - 11.95 - 22.15)) * 4.184e-3, 0.003,
+                    "DELTA_H_PHASE of calcite at 25 C (kJ/mol)");
+        }
+    }
 } // namespace
 
 int
@@ -261,6 +486,7 @@ main (int argc, char* argv[])
         test_water_reference (database);
         test_fallback (database);
         test_consistency (database);
+        test_other_uses (database);
     }
     catch (const std::exception& x)
     {

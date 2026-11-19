@@ -702,6 +702,14 @@ match the code.
    the water models), the reference values of water, the fallback to
    PHREEQC's log K, log K after a pressure change, and the equilibrium with a
    mineral.
+   Step 3, done: consistency of every use of log K (`tests/hkf_logk.cpp`),
+   at conditions where HKF's log K differ clearly from phreeqc.dat's: the
+   Basic `SI`, `LK_PHASE`, `LK_SPECIES` and `DELTA_H_PHASE` (against
+   ΔG + T·ΔS from SUPCRT92's data), the printed saturation indices, the pe
+   of a redox couple (from PHREEQC's working reaction, `print_eh`), the
+   Guggenheim parameters of a solid solution derived from a distribution
+   coefficient (from the components' K at 1 atm, `ss_calc_a0_a1`), and the
+   saturation indices printed by inverse modeling. No code change was needed.
 4. **HKF volumes in `calc_vm` and `calc_vm0`** (solution density, pressure effect,
    Basic `VM()`).
 5. **Standalone databases:** generator for `database/hkf.dat` (validated against

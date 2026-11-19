@@ -426,6 +426,11 @@ tolerances that depend on the conditions, or compare the HKF equations with
       `calc_rho_0` without assigning the result, which leaves `rho_0` in kg/m³
       instead of g/cm³ (see "Side effects of the hooked functions" in `plan.md`).
       Check first with a test case that it has a visible effect.
+- [ ] Report upstream (USGS): in `SOLID_SOLUTIONS`, `-temp` and `-tempc` add
+      298.15 instead of 273.15 to the temperature (`read.cpp`,
+      `read_solid_solutions`, `Set_tk(dummy + 298.15)`): `-temp 80` gives
+      378.15 K, as the printed description of the solid solution shows.
+      `-tempk` is right.
 - [ ] Report upstream (USGS) two memory issues found by AddressSanitizer while
       testing the extension's lifetime: `clean_up` (`structures.cpp`) deletes
       `user_print` without resetting the pointer, so a second `clean_up` (for
@@ -445,6 +450,12 @@ tolerances that depend on the conditions, or compare the HKF equations with
       model there (for example R8-97 below 1 kbar), and how HKF handles it
       (its reference state, 25 °C and 1 bar, is outside the range: see
       `doc/models.md` in `hkf`).
+- [ ] Phase 6 (H, S, Cp of reactions): SUPCRT92's data are not always
+      consistent between ΔfG, ΔfH and S. For calcite dissolution, ΔG + T·ΔS
+      from its data gives −2622.9 cal/mol at 25 °C, while ΔH from its
+      enthalpies of formation is −2633. PHREEQC's `DELTA_H_PHASE` (from the
+      temperature derivative of log K) follows G and S; `hkf`'s H follows
+      ΔfH. Decide which to report, and say so in the documentation.
 - [ ] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with
@@ -521,9 +532,10 @@ tolerances that depend on the conditions, or compare the HKF equations with
         law at low salinity, and against measured vapor pressures of brines;
   - [ ] HKF: standard properties of species and log K of reactions against SUPCRT92
         reference values, with tolerances for the different water models;
-  - [ ] consistency: the equilibrium, the printed saturation indices, the Basic
+  - [x] consistency: the equilibrium, the printed saturation indices, the Basic
         `SI()` and `LK_PHASE()` functions, the solid-solution calculations and
-        inverse modeling all use the same log K;
+        inverse modeling all use the same log K (`tests/hkf_logk.cpp`, with
+        also `LK_SPECIES`, `DELTA_H_PHASE` and the pe of redox couples);
   - [ ] volumes: solution density and Basic `VM()` with HKF volumes;
   - [ ] databases: `database/hkf.dat` against SUPCRT92 for a set of reactions,
         `database/thermoddem.dat` against Thermoddem's log K points (0–300 °C, at

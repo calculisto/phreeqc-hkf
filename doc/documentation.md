@@ -114,7 +114,10 @@ ctest -L calculisto --output-on-failure
   and H₂), from 25 to 500 °C and up to 2000 bar, with tolerances for the
   different water models; the reference values of water (entry `H2O`); the
   fallback to PHREEQC's log K for reactions without HKF data; log K after a
-  pressure change within a simulation; and the equilibrium with a mineral.
+  pressure change within a simulation; and every other use of log K (the
+  equilibrium with a mineral, the printed saturation indices, the Basic
+  functions, the pe of redox couples, solid-solution parameters and inverse
+  modeling).
 - `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
   `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
   kinetics, solid solutions, transport, inverse modeling, pressure, and the
