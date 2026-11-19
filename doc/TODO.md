@@ -235,6 +235,46 @@ compressibility is the more accurate).
       expressions and volume model) are used close to the critical point with
       IAPWS-95, until HKF (Phase 3) provides consistent log K there.
 
+### 11. Phase transitions crossed back by compression (HKF minerals)
+
+Found while checking `hkf` against SUPCRT92 (`doc/models.md` in `hkf`,
+"Transitions crossed back by compression"). For quartz, ferrosilite and
+enstatite, whose transition temperature depends on pressure, Johnson et al.
+(1992, eqs. 78–80) and SUPCRT92's code (`pttrms`, `reac92d.f`) differ above
+the 1-bar transition temperature when pressure brings back the
+low-temperature phase. The analysis in `hkf` shows that G from the paper is
+the consistent one (the code's G jumps across the phase boundary), S from the
+code is, and neither H is. `hkf` follows SUPCRT92's code for now. Effect: up
+to 43 cal/mol in G (0.01 in log K) for quartz at 700 °C, 4850 bar; 290 cal/mol
+in H.
+
+- [ ] Ask the expert: keep SUPCRT92's results (reproducibility), or switch to
+      the consistent form (G from eq. 78, S from the code, H corrected)?
+
+### 12. HKF outside SUPCRT92's range of validity
+
+SUPCRT92 doesn't report the properties of aqueous species outside the range
+of its equations (`blanks`, `rep92d.f`): for charged species, none where the
+density of water is below 0.35 g/cm³, nor where P < 500 bar and
+350 < T < 400 °C, and only G where P < 1000 bar and T > 350 °C; for neutral
+species, none below 0.05 g/cm³. It also sets the g-function to 0 above
+1000 °C or 5000 bar. `hkf` computes everywhere and flags nothing: the client
+applies the limits. Our principle is to warn, never refuse ("Validity
+ranges" in `plan.md`).
+
+- [ ] Decide the warnings for HKF: these limits (per charged / neutral
+      species), plus 0–1000 °C and 5 kbar; and whether to follow SUPCRT92 in
+      setting g to 0 above 1000 °C or 5000 bar (recommended: no, keep `hkf`'s
+      continuous g, with the warning).
+
+Note on expected differences with SUPCRT92: the water models differ (IAPWS-95
+and R8-97 against Haar-Gallagher-Kell and Johnson-Norton). End to end, log K
+of single species differ by up to 0.1–0.3 below 400 °C (worst: PO4-3),
+up to 1.7 between 400 and 600 °C and 4.7 up to 1000 °C at low density;
+common ions differ much less. The Phase 3 tests against SUPCRT92 use
+tolerances that depend on the conditions, or compare the HKF equations with
+`hkf` directly.
+
 ## Decisions taken
 
 - **Lifetime of the `CALCULISTO_` settings:** they persist across simulations: a
@@ -387,18 +427,24 @@ compressibility is the more accurate).
       measured water contents of compressed CO₂ for example 4 (for example
       those compiled by Spycher et al., 2003). After all the phases are done.
 - [ ] Complete the Thermoddem section of `plan.md` once the activity model is chosen.
-- [ ] `hkf`: two differences with SUPCRT92 found while reading its source
-      code (Phase 3), to check and fix in `hkf`:
-  - for a mineral without phase transition, `compute_properties` integrates
-    the heat capacity up to `min (T, T[0])`, where `T[0]` holds Tmax: above
-    Tmax, the heat capacity is no longer integrated. SUPCRT92 integrates up to
-    T (`reac92d.f`, `Cptrms`, phase region 1); Tmax only limits the validity
-    of the Maier-Kelley fit. Example: aragonite above 600 K;
-  - SUPCRT92 marks missing a1–a4 of aqueous species with 999 (`XNULLA`,
-    `sup92d.f`), scaled with the parameters (`HNO3,aq` has a1 = 99.9,
-    a2 = 99900, a3 = 999, a4 = 9990000 in `database_supcrt92_prons.hpp`);
-    `get_aqueous_species` tests `a_3 == 999999`, so it never filters them.
-    The extension rejects such entries itself (`hkf_data.cpp`).
+- [x] `hkf`: checked against SUPCRT92 (its source code and its output on all
+      its species) and fixed during Phase 3; see `doc/models.md` in `hkf` for
+      the models, the comparison and the remaining differences:
+  - minerals: the heat capacity was not integrated beyond Tmax (aragonite
+    off by 7.9 kcal/mol at 1000 °C), and the segments and transition terms
+    across phase transitions were wrong (albite, 26 kcal/mol at 900 °C);
+    all 133 minerals with data now agree within 1 cal/mol;
+  - aqueous species: the a3/a4 term of H was wrong (up to 17 kcal/mol; G and
+    log K were not affected); the reference Born terms Z and Y at 25 °C,
+    1 bar were SUPCRT92's constants (Johnson-Norton dielectric constant)
+    whatever the water model, so that G ≠ ΔG°f at 25 °C, 1 bar (up to
+    15 cal/mol with R8-97, 280 cal/mol with Sverjensky et al., 2014): they
+    now come from the selected dielectric model;
+  - SUPCRT92's missing a1–a4 markers (`HNO3,aq`) are now recognised by
+    `get_aqueous_species`, which replaces them by 0 as SUPCRT92 does; the
+    extension still rejects such species (`hkf_data.cpp`, raw data);
+  - not relevant to us: SUPCRT92 computes STEAM (`H2O,g`) from its own water
+    equation of state above 99.63 °C, hkf from its Maier-Kelley coefficients.
 - [ ] Compare our Thermoddem conversion with the one shipped with PHREEQC,
       `phreeqc3/database/PHREEQC_ThermoddemV1.10_15Dec2020.dat` (Thermoddem
       MAJ2020, converted by the BRGM's ThermoBridge 1.0.3.4): choice of master

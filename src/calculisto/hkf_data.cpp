@@ -153,12 +153,16 @@ namespace
         if (t != prons::type::aqueous_species)
             throw failure_e ("-supcrt: \"" + name + "\" is " + kind_name (t)
                 + " in SUPCRT92, not an aqueous species.");
-        const auto& d = prons::supcrt92_prons.get_aqueous_species (name);
-        if (d.a_3 == null_aqueous)
+        // get_aqueous_species replaces missing a1-a4 by 0, as SUPCRT92 does
+        // (rep92d.f); the extension rejects such species, so the marker is
+        // looked for in the raw data.
+        const auto& names = prons::supcrt92_prons_data::aqueous_species_name_to_index;
+        const auto index = static_cast<std::size_t> (names.at (name));
+        if (prons::supcrt92_prons_data::aqueous_species.at (index).a_3 == null_aqueous)
             throw failure_e ("-supcrt: SUPCRT92 gives no equation-of-state "
                 "parameters (a1-a4) for \"" + name + "\".");
         aqueous_species r;
-        r.data = d;
+        r.data = prons::supcrt92_prons.get_aqueous_species (name);
         r.charge_known = true;
         r.source = "SUPCRT92 " + name;
         return r;
