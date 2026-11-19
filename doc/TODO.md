@@ -311,10 +311,11 @@ compressibility is the more accurate).
 - **Dielectric constant used by HKF:** the one selected by `-dielectric`
   (`iapws`, `sverjensky_2014` or `uematsu_1980`), so that HKF's Born functions
   and PHREEQC's Debye-Hückel parameters describe the same water. Rejected
-  alternative: always R8-97 (what `hkf::iapws_eos_t` does), with a warning
-  when `-dielectric` differs. `hkf` already provides the three models with the
+  alternative: always R8-97 (what `hkf::iapws_eos_t` did), with a warning
+  when `-dielectric` differs. `hkf` provides the three models with the
   derivatives the Born functions need (ε, ∂ε/∂ρ, ∂ε/∂T and their second
-  derivatives); `iapws_eos_t` must be made to accept the choice of model.
+  derivatives); `iapws_eos_t` takes the choice of model in its constructor
+  (`hkf::dielectric_model_t`, done before Phase 3).
   `-dielectric phreeqc` (allowed with `-eos iapws95`) is a fit in T and P
   only, without the second derivatives the Born functions need: HKF with it is
   an error, as with `-eos phreeqc` below.

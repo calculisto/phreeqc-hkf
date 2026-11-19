@@ -421,9 +421,9 @@ alike.
 - H₂O comes from IAPWS through `hkf`: `iapws_eos_t::compute_properties_dt`
   with the density of the solution's water computed by the extension (Phase 2),
   which may be metastable liquid, and with the dielectric model selected by
-  `-dielectric`. `iapws_eos_t` uses R8-97 only, and must be made to accept the
-  choice of model before Phase 3: `hkf` already provides Sverjensky 2014 and
-  Uematsu 1980 with the derivatives the Born functions need.
+  `-dielectric`, passed to the constructor of `iapws_eos_t`
+  (`hkf::dielectric_model_t`: `iapws_r8_97`, `sverjensky_2014`,
+  `uematsu_1980`; added in `hkf` before Phase 3).
 - HKF requires `-eos iapws95` and a density-based dielectric model: with
   `-eos phreeqc` or `-dielectric phreeqc`, computing a log K with HKF data is
   an error (raised then, not when the data are read, since the settings may
@@ -604,7 +604,8 @@ match the code.
    Haar-Gallagher-Kell, `hkf` uses IAPWS-95). Check that the equilibrium, the
    printed saturation indices, the Basic `SI()` and `LK_PHASE()` functions, and the
    solid-solution calculations all use the same log K.
-   Prerequisite in `hkf`: `iapws_eos_t` accepts the choice of dielectric model.
+   Prerequisites in `hkf`, done: `iapws_eos_t::compute_properties_dt` (metastable
+   liquid water) and the choice of dielectric model in `iapws_eos_t`.
    Test inputs: `database/hkf.dat` is only written in Phase 5, so the tests use
    `phreeqc.dat`'s reactions with `CALCULISTO_HKF_SPECIES` and
    `CALCULISTO_HKF_PHASES` blocks taking their data from SUPCRT92 (`-supcrt`);
