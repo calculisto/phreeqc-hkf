@@ -18,7 +18,7 @@ target_compile_definitions(phreeqc_objects PRIVATE
   $<TARGET_PROPERTY:phreeqc,COMPILE_DEFINITIONS>
 )
 
-foreach(test lifetime water)
+foreach(test lifetime water hkf_input)
   add_executable(test_${test} ${test}.cpp $<TARGET_OBJECTS:phreeqc_objects>)
   target_compile_features(test_${test} PRIVATE cxx_std_26)
   set_target_properties(test_${test} PROPERTIES CXX_EXTENSIONS OFF)
@@ -28,6 +28,10 @@ foreach(test lifetime water)
   )
   target_compile_definitions(test_${test} PRIVATE
     $<TARGET_PROPERTY:phreeqc,COMPILE_DEFINITIONS>
+  )
+  # extension.h (through access.h) includes hkf's data types.
+  target_include_directories(test_${test} SYSTEM PRIVATE
+    "${PROJECT_SOURCE_DIR}/external/calculisto/hkf/include"
   )
   target_link_libraries(test_${test} PRIVATE calculisto_phreeqc)
 endforeach()
@@ -40,6 +44,9 @@ add_test(NAME calculisto.lifetime
 add_test(NAME calculisto.water
   COMMAND test_water "${PROJECT_SOURCE_DIR}/phreeqc3/database"
 )
+add_test(NAME calculisto.hkf_input
+  COMMAND test_hkf_input "${database}"
+)
 add_test(NAME calculisto.same_outputs
   COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/same_outputs.sh"
     $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
@@ -51,5 +58,6 @@ add_test(NAME calculisto.bad_input
     "${CMAKE_CURRENT_BINARY_DIR}/bad_input"
 )
 set_tests_properties(calculisto.lifetime calculisto.water
-  calculisto.same_outputs calculisto.bad_input PROPERTIES LABELS calculisto
+  calculisto.hkf_input calculisto.same_outputs calculisto.bad_input
+  PROPERTIES LABELS calculisto
 )

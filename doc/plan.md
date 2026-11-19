@@ -34,6 +34,7 @@
 | Water model of HKF | IAPWS-95 and a density-based dielectric model only: a log K computed with HKF data while `-eos phreeqc` or `-dielectric phreeqc` is selected is an error. The HKF databases select `-eos iapws95` themselves. |
 | Dielectric constant of HKF | The one selected by `-dielectric` (`iapws`, `sverjensky_2014` or `uematsu_1980`), for the Born functions as for PHREEQC's Debye-Hückel parameters. |
 | Default pressure with HKF | PHREEQC's: 1 atm, raised to the saturation pressure of the solution when lower (not SUPCRT92's 1 bar). |
+| Units of inline HKF data | `-units si` (plain SI, the default) or `-units supcrt92` (SUPCRT92's printed values: cal, bar, cm³, with its scale factors); `hkf.dat` uses `supcrt92`. |
 
 Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
 
@@ -347,6 +348,7 @@ and `PHASES` blocks (reactions only; their log K are not used), plus the HKF dat
 
 ```
 CALCULISTO_HKF_SPECIES
+    -units       supcrt92                           # or si (the default)
 Ca+2
     -supcrt      Ca+2                               # take data from SUPCRT92
 CaHCO3+
@@ -355,9 +357,43 @@ CaHCO3+
 CALCULISTO_HKF_PHASES
 Calcite
     -supcrt      CALCITE
+Magnesite
+    -parameters  G H S V a b c Tmax                 # Tmax is optional
 CO2(g)
     -supcrt      CARBON-DIOXIDE
 ```
+
+- Each entry is a PHREEQC species or phase name, followed by its data:
+  `-supcrt NAME` (SUPCRT92's `sprons92.dat`, as built into `hkf`; names are
+  case sensitive) or `-parameters`. A later block redefines an entry; the data
+  persist across simulations and are removed when a database is loaded.
+- `-supcrt` checks the kind of the SUPCRT92 entry (aqueous species in
+  `CALCULISTO_HKF_SPECIES`, mineral or gas in `CALCULISTO_HKF_PHASES`), and
+  rejects entries without usable data: SUPCRT92's markers of missing values
+  (999999 for the Gibbs energy of minerals and gases, 999 for a1–a4 of
+  aqueous species) are errors. Missing phase-transition values are taken as 0,
+  as SUPCRT92 does (`rep92d.f`).
+- `-parameters` of a phase describes a mineral without phase transition (a
+  gas is given with V = 0, as in SUPCRT92); minerals with phase transitions
+  come from `-supcrt`. Without Tmax, the heat capacity has no maximum
+  temperature. The charge of an aqueous species given with `-parameters` is
+  taken from the PHREEQC species.
+- `-units` applies to the `-parameters` lines that follow it in the block, and
+  goes back to `si` at the start of each block:
+  - `si` (the default): plain SI, without scale factors: G, H in J/mol;
+    S in J/(mol·K); V in m³/mol; a1 in J/(mol·Pa), a2 in J/mol, a3 in
+    J·K/(mol·Pa), a4 in J·K/mol, c1 in J/(mol·K), c2 in J·K/mol, ω in J/mol;
+    Maier-Kelley Cp = a + b·T + c/T² with a in J/(mol·K), b in J/(mol·K²),
+    c in J·K/mol; Tmax in K.
+  - `supcrt92`: SUPCRT92's printed values, as in `sprons92.dat` and the
+    published tables: thermochemical calorie (4.184 J), bar, cm³, K, with its
+    scale factors (a1 ×10, a2 ×10⁻², a4 ×10⁻⁴, c2 ×10⁻⁴, ω ×10⁻⁵,
+    Maier-Kelley b ×10³ and c ×10⁻⁵; `sup92d.f`, `getaqs` and `getmin`).
+    These are not CGS units (whose energy unit is the erg).
+  SI is the default to encourage it over the legacy units; `hkf.dat`, whose
+  data come from SUPCRT92, sets `-units supcrt92`.
+- The data are stored as `hkf` expects them (`src/calculisto/hkf_data.{h,cpp}`):
+  SUPCRT92's units without the scale factors.
 
 HKF data require `-eos iapws95` and a density-based dielectric model (see
 "Computing log K with HKF"): the HKF databases contain a
@@ -536,7 +572,9 @@ kept next to it, in `assets/sprons92.dat`.
   PHREEQC keeps species and phases apart, but the converter must look up reaction
   components among aqueous species only.
 - Units: energies are in J (ΔfG and ΔfH in J/mol, S in J/mol/K). The HKF
-  parameters are SUPCRT's calorie-based values multiplied by 4.184 (`Cal_Joules`).
+  parameters are SUPCRT's calorie-based values multiplied by 4.184 (`Cal_Joules`),
+  with SUPCRT's scale factors and the bar; the converter writes them in plain SI
+  (`-units si`, see "Keywords").
   The Maier-Kelley Cp is A + B·10⁻³·T + C·10⁵/T², in J, with a single temperature
   segment (polymorphs are separate minerals; 242 minerals have a `Tmax`).
 - Reaction conventions: formation reactions for aqueous species, dissolution

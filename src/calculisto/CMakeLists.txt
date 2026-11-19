@@ -9,6 +9,7 @@
 
 add_library(calculisto_phreeqc STATIC
   extension.cpp
+  hkf_data.cpp
   read_keywords.cpp
   water.cpp
 )
@@ -22,7 +23,9 @@ target_compile_definitions(calculisto_phreeqc PRIVATE
 )
 
 # The calculisto libraries (header-only, git submodules in external/) and their
-# dependency Eigen (3 or later). Only water.cpp uses them; it does not include Phreeqc.h.
+# dependency Eigen (3 or later). The sources that use them (water.cpp,
+# hkf_data.cpp) do not include Phreeqc.h, whose pi macro clashes with
+# std::numbers::pi; extension.h includes only hkf's database.hpp (data types).
 find_package(Eigen3 REQUIRED NO_MODULE)
 foreach(library array auto_diff finite_difference root_finding iapws hkf)
   target_include_directories(calculisto_phreeqc SYSTEM PRIVATE

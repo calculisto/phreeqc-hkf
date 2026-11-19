@@ -103,6 +103,11 @@ ctest -L calculisto --output-on-failure
   (`rho_0`, `eps_r`, `DH_A`, ...) against the formulas; the saturation pressure
   of solutions, the log K of `H2O(g)`, the choice of models, the warnings, and
   LLNL-type databases.
+- `calculisto.hkf_input` (`tests/hkf_input.cpp`): the HKF data read from
+  `CALCULISTO_HKF_SPECIES` and `CALCULISTO_HKF_PHASES` (`-supcrt`, and
+  `-parameters` in both units) against the SUPCRT92 data built into `hkf`; the
+  scope of `-units`, redefinition, persistence and removal when a database is
+  loaded.
 - `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
   `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
   kinetics, solid solutions, transport, inverse modeling, pressure, and the
@@ -111,6 +116,9 @@ ctest -L calculisto --output-on-failure
   outputs must be identical. A run that does not complete is a failure.
 - `calculisto.bad_input` (`tests/bad_input.sh`): invalid `CALCULISTO_` input is
   rejected with the expected message.
+
+The tests share the helpers of `tests/harness.h` (checks, and `Phreeqc`
+instances fed from strings).
 
 `ctest` without `-L` also runs PHREEQC's own test cases, whose outputs are compared
 with the original PHREEQC by the regression check below.

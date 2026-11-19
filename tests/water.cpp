@@ -18,90 +18,16 @@
 #include <string>
 
 #include "access.h"
+#include "harness.h"
 #include "water.h"
 
 using calculisto::phreeqc::access;
 namespace water = calculisto::phreeqc::water;
 
+using namespace calculisto::phreeqc::tests;
+
 namespace
 {
-    int failures = 0;
-    constexpr double atm = 101325.;
-
-    void
-    check (bool condition, const std::string& what)
-    {
-        std::cout << (condition ? "ok:     " : "FAILED: ") << what << '\n';
-        if (!condition)
-            ++failures;
-    }
-
-    // |a - b| <= tolerance * |b|
-    void
-    check_close (double a, double b, double tolerance, const std::string& what)
-    {
-        const bool ok = std::fabs (a - b) <= tolerance * std::fabs (b);
-        std::ostringstream text;
-        text.precision (10);
-        text << what << " (" << a << " vs " << b << ", relative tolerance "
-             << tolerance << ")";
-        check (ok, text.str ());
-    }
-
-    std::string
-    read_file (const std::string& path)
-    {
-        std::ifstream file (path);
-        std::ostringstream text;
-        text << file.rdbuf ();
-        return text.str ();
-    }
-
-    // A Phreeqc instance with a database loaded, whose messages are kept in
-    // messages (PHRQ_io deletes the stream it is given).
-    struct instance
-    {
-        std::unique_ptr<Phreeqc> p = std::make_unique<Phreeqc> ();
-        std::ostringstream* messages = new std::ostringstream;
-
-        explicit instance (const std::string& database)
-        {
-            p->Get_phrq_io ()->Set_output_ostream (messages);
-            p->Get_phrq_io ()->Set_error_ostream (messages);
-            p->Get_phrq_io ()->Set_log_ostream (messages);
-            p->Get_phrq_io ()->Set_screen_on (false);
-            p->do_initialize ();
-            p->Get_phrq_io ()->push_istream (new std::istringstream (database));
-            check (p->read_database () == 0, "database loaded");
-            p->Get_phrq_io ()->clear_istream ();
-        }
-
-        // Runs input; returns the number of errors. The messages are cleared
-        // first.
-        int
-        run (const std::string& input)
-        {
-            messages->str ("");
-            p->Get_phrq_io ()->push_istream (new std::istringstream (input));
-            const int errors = p->run_simulations ();
-            p->Get_phrq_io ()->clear_istream ();
-            return errors;
-        }
-
-        int
-        count (const std::string& text) const
-        {
-            const std::string s = messages->str ();
-            int n = 0;
-            for (auto i = s.find (text); i != std::string::npos;
-                 i = s.find (text, i + 1))
-                ++n;
-            return n;
-        }
-
-        Phreeqc& operator* () { return *p; }
-    };
-
     std::string
     solution (double tc, double pa, const std::string& extra = "")
     {
@@ -400,6 +326,5 @@ main (int argc, char* argv[])
         std::cout << "FAILED: exception: " << x.what () << '\n';
         ++failures;
     }
-    std::cout << (failures ? "FAILED\n" : "PASSED\n");
-    return failures ? 1 : 0;
+    return report ();
 }

@@ -339,6 +339,17 @@ compressibility is the more accurate).
   `CALCULISTO_HKF_SPECIES` and `CALCULISTO_HKF_PHASES` blocks taking their data
   from SUPCRT92 (`-supcrt`). A reaction for which any species lacks HKF data
   keeps PHREEQC's log K (see "Patches to PHREEQC" in `plan.md`).
+- **Units of the HKF data given inline** (`-parameters`): an option `-units`
+  in `CALCULISTO_HKF_SPECIES` and `CALCULISTO_HKF_PHASES`, with two values:
+  `si` (the default: plain SI, without scale factors) and `supcrt92`
+  (SUPCRT92's printed values: calorie, bar, cm³, with its scale factors).
+  Users familiar with SUPCRT92 can copy its values, but SI is the default, to
+  steer users towards it. `hkf.dat` sets `-units supcrt92`; the Thermoddem
+  converter writes SI. SUPCRT92's source code (`sup92d.f`, `reac92d.f`)
+  confirms its units, which are not CGS (whose energy unit is the erg), and
+  its scale factors. The option applies to the entries that follow it, and
+  goes back to `si` in each block, so that a database's choice does not
+  carry over into the user's blocks.
 
 - **Thermoddem entries without HKF or Cp data** (173 of 1076 aqueous species
   without HKF parameters, 73 of them also without S; 204 of 776 minerals without
@@ -376,6 +387,18 @@ compressibility is the more accurate).
       measured water contents of compressed CO₂ for example 4 (for example
       those compiled by Spycher et al., 2003). After all the phases are done.
 - [ ] Complete the Thermoddem section of `plan.md` once the activity model is chosen.
+- [ ] `hkf`: two differences with SUPCRT92 found while reading its source
+      code (Phase 3), to check and fix in `hkf`:
+  - for a mineral without phase transition, `compute_properties` integrates
+    the heat capacity up to `min (T, T[0])`, where `T[0]` holds Tmax: above
+    Tmax, the heat capacity is no longer integrated. SUPCRT92 integrates up to
+    T (`reac92d.f`, `Cptrms`, phase region 1); Tmax only limits the validity
+    of the Maier-Kelley fit. Example: aragonite above 600 K;
+  - SUPCRT92 marks missing a1–a4 of aqueous species with 999 (`XNULLA`,
+    `sup92d.f`), scaled with the parameters (`HNO3,aq` has a1 = 99.9,
+    a2 = 99900, a3 = 999, a4 = 9990000 in `database_supcrt92_prons.hpp`);
+    `get_aqueous_species` tests `a_3 == 999999`, so it never filters them.
+    The extension rejects such entries itself (`hkf_data.cpp`).
 - [ ] Compare our Thermoddem conversion with the one shipped with PHREEQC,
       `phreeqc3/database/PHREEQC_ThermoddemV1.10_15Dec2020.dat` (Thermoddem
       MAJ2020, converted by the BRGM's ThermoBridge 1.0.3.4): choice of master
