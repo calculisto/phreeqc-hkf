@@ -122,8 +122,9 @@ ctest -L calculisto --output-on-failure
 - `calculisto.hkf_volumes` (`tests/hkf_volumes.cpp`): the molar volumes of
   species with HKF data against those computed by SUPCRT92, the
   ionic-strength terms, the volumes used for the density against Basic
-  `VM()`, LLNL-type databases, species without HKF data, and the warning above
-  350 °C below 1000 bar.
+  `VM()`, LLNL-type databases, species without HKF data, the warning above
+  350 °C below 1000 bar, and volumes asked at 1 atm above 100 °C (specific
+  conductance).
 - `calculisto.activity` (`tests/activity.cpp`): the activity model
   `helgeson_nacl`: b_γ of NaCl against Oelkers and Helgeson (1990), the mean
   activity coefficient of NaCl at 25 °C against Pitzer et al. (1984), the

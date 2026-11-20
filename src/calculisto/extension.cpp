@@ -750,7 +750,16 @@ namespace
         std::string failure;
         try
         {
-            const double T = tc + kelvin, P = pa * atm;
+            // The pressure is raised to the saturation pressure of pure water
+            // (below the critical temperature), or to the pressure of the
+            // solution (above), where liquid water exists: PHREEQC asks for
+            // volumes at 1 atm (in calc_SC) at any temperature.
+            const double T = tc + kelvin;
+            double P = pa * atm;
+            if (T < water::critical_temperature)
+                P = std::max (P, saturation (*e, T).pressure);
+            else
+                P = std::max (P, access::patm_x (p) * atm);
             set_hkf_state (*e, T, P);
             result = hkf_volume (p, *e, s, it->second, T, P, mu);
             return true;
