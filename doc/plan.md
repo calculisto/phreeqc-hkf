@@ -168,7 +168,20 @@ tables and the activity coefficients do not depend on pressure, so the
 ionic-strength terms are 0 and V = V°(HKF).
 
 Species without volume parameters are left untouched (they keep their previous
-values). These volumes are read by `calc_delta_v` (ΔV of reactions, hence
+values).
+
+Implementation (Phase 4, `extension.cpp`): the hook calls PHREEQC's own
+`calc_vm` first (re-entrantly: the hook then returns false to it), so that
+every species without HKF data, and every side effect, is as in PHREEQC; it
+then replaces the volume of the species with HKF data. Their ionic-strength
+terms are those of the decision (the limiting law, the extended form with
+`b_Av`, the `vmi` terms), not Millero's. PHREEQC's volume of each replaced
+species is kept, and `calc_delta_v` uses it (`delta_v_volume`): the pressure
+correction of the log K that PHREEQC still computes (reactions with a species
+without HKF data) stays exactly PHREEQC's, as the HKF volumes are not for
+log K. Charged species get a warning above 350 °C below 1000 bar, where
+SUPCRT92 computes only their Gibbs energy (the derivatives of g are too
+uncertain). These volumes are read by `calc_delta_v` (ΔV of reactions, hence
 `mu_terms_in_logk` and the pressure correction in `k_temp`), by the solution
 density and by `V_solutes`.
 
@@ -297,7 +310,7 @@ Lifetime:
 | `Phreeqc.cpp`, `structures.cpp`, `mainsubs.cpp` | null pointer in `init` (every constructor), copy in `InternalCopy` (copy constructor and `operator=`), destruction in `clean_up` (destructor and `operator=`) and in `read_database` (reset when a database is loaded) |
 | `Keywords.h/.cpp` | new enum values and map entries for the `CALCULISTO_` keywords |
 | `read.cpp` | one `case` per new keyword, forwarding to the extension's parsers |
-| `utilities.cpp` | hooks in `calc_rho_0` and `calc_dielectrics`, before the LLNL early return |
+| `utilities.cpp` | hooks in `calc_rho_0` and `calc_dielectrics`, before the LLNL early return; in `calc_delta_v`, PHREEQC's volumes for the species whose volume HKF replaced |
 | `prep.cpp` | a `k_calc` variant taking the reaction itself; hooks in `calc_vm` and `calc_vm0`, before the LLNL early return; in `k_temp`, no skipping of species log K on pressure-only changes when HKF is active |
 | `model.cpp` | in `gammas`, outside the B-dot table's temperatures: a hook replaces the error by a warning and the nearest end of the table when the extension is active (Phase 2) |
 | `prep.cpp`, `print.cpp`, `basicsubs.cpp`, `tidy.cpp`, `inverse.cpp` | the ~15 calls of `k_calc` on a species' or phase's reaction switched to the reaction-based variant (see the list above) |
@@ -309,7 +322,7 @@ from `NAMED_EXPRESSIONS` or from `-add_logk`/`-add_constant` remain array-based.
 
 When no `CALCULISTO_` keyword is used, the extension pointer is null and PHREEQC
 behaves exactly as before. Every patched line carries a `// calculisto` marker and
-is listed in `PATCHES.md` (about 95 lines in 14 files), to keep `git subtree pull`
+is listed in `PATCHES.md` (97 lines in 14 files), to keep `git subtree pull`
 merges manageable. PHREEQC's own `CMakeLists.txt` is not modified.
 
 ## Keywords
@@ -720,6 +733,13 @@ match the code.
    question 12 of `TODO.md`), tested in `tests/hkf_logk.cpp`.
 4. **HKF volumes in `calc_vm` and `calc_vm0`** (solution density, pressure effect,
    Basic `VM()`).
+   Done: the hooks in `extension.cpp` (see "`calc_vm`" above) and a patch to
+   `calc_delta_v` (`PATCHES.md`). Tests (`tests/hkf_volumes.cpp`): V° of four
+   species against SUPCRT92 from 25 to 500 °C and up to 2000 bar (within
+   1 cm³/mol + 6 %, the difference of the water models, mostly through the
+   Born function Q; 0.1 cm³/mol for CO₂), the ionic-strength terms, the
+   volumes of the model (density) against Basic `VM()`, LLNL-type databases
+   (V = V°), species without HKF data, and the warning.
 5. **Standalone databases:** generator for `database/hkf.dat` (validated against
    SUPCRT92 for a set of reactions) and converter for `database/thermoddem.dat`
    (validated against Thermoddem's log K points from 0 to 300 °C, at the pressures

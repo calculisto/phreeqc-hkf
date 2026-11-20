@@ -101,6 +101,7 @@ namespace calculisto::phreeqc
 
         // State of the calculation.
         CALCULISTO_MEMBER (ah2o_x)
+        CALCULISTO_MEMBER (tc_x)
         CALCULISTO_MEMBER (patm_x)
 
         static bool
@@ -151,6 +152,25 @@ namespace calculisto::phreeqc
         CALCULISTO_MEMBER (s_hplus)
         CALCULISTO_MEMBER (s_eminus)
         CALCULISTO_MEMBER (llnl_temp)
+        CALCULISTO_MEMBER (use_phreeqc_dha_dhb)
+
+        // Species of the current model, ionic strength.
+        CALCULISTO_MEMBER (s_x)
+        CALCULISTO_MEMBER (mu_x)
+
+        static species*
+        s_search (Phreeqc& p, const char* name)
+        {
+            return p.s_search (name);
+        }
+
+        // PHREEQC's own calc_vm (its hook is called first, see
+        // extension::in_calc_vm).
+        static void
+        calc_vm (Phreeqc& p, double tc, double pa)
+        {
+            p.calc_vm (tc, pa);
+        }
     };
 } // namespace calculisto::phreeqc
 

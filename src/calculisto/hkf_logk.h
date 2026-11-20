@@ -13,6 +13,7 @@
 
 #include <memory>
 #include <string>
+#include <utility>
 
 #include "hkf_data.h"
 
@@ -60,11 +61,17 @@ namespace calculisto::phreeqc::hkf_logk
         // coefficient). name is the key of the cache.
         double species (const std::string& name,
             const hkf_data::aqueous_species& data, double charge);
+        // The standard molal volume of an aqueous species, m3/mol.
+        double volume (const std::string& name,
+            const hkf_data::aqueous_species& data, double charge);
         // A phase. The standard state of gases is converted to 1 atm, the
         // unit of partial pressures in PHREEQC (SUPCRT92's is 1 bar).
         double phase (const std::string& name, const hkf_data::phase& data);
 
     private:
+        // G and V of an aqueous species (cached together).
+        std::pair<double, double> species_properties (const std::string& name,
+            const hkf_data::aqueous_species& data, double charge);
         struct impl;
         std::unique_ptr<impl> d;
     };

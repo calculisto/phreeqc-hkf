@@ -7,6 +7,7 @@
 
 #include <map>
 #include <string>
+#include <unordered_map>
 
 #include "hooks.h"
 #include "hkf_data.h"
@@ -96,6 +97,12 @@ namespace calculisto::phreeqc
             double rho = 0;         // kg/m3
             double d_rho_d_p = 0;   // kg/m3/Pa
         } density_cache;
+
+        // True while PHREEQC's own calc_vm runs, called by the calc_vm hook.
+        bool in_calc_vm = false;
+        // PHREEQC's molar volumes of the species whose volume was replaced
+        // with HKF's by the last calc_vm, by name (see delta_v_volume).
+        std::unordered_map<std::string, double> phreeqc_volumes;
 
         // Warnings already issued: key -> simulation number. A warning is
         // issued once per simulation (doc/plan.md, "Validity ranges").

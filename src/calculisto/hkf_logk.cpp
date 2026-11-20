@@ -86,7 +86,13 @@ namespace
         std::optional<double> water_G;
         std::optional<hkf::properties_h2o_t<double>> h2o;
         std::optional<double> electron;
-        std::unordered_map<std::string, double> species, phases;
+        // Aqueous species: G (J/mol) and V (m3/mol).
+        struct gv
+        {
+            double G, V;
+        };
+        std::unordered_map<std::string, gv> species;
+        std::unordered_map<std::string, double> phases;
 
         const hkf::properties_h2o_t<double>&
         water ()
@@ -183,15 +189,30 @@ namespace
     calculator::species (const std::string& name,
         const hkf_data::aqueous_species& data, double charge)
     {
-        const auto it = d->species.find (name);
-        if (it != d->species.end ())
-            return it->second;
-        auto x = data.data;
-        x.charge = charge;
-        const double G = hkf::compute_properties (x, d->T, d->P, d->water ())
-            .gibbs_energy;
-        d->species.emplace (name, G);
-        return G;
+        return species_properties (name, data, charge).first;
+    }
+
+    double
+    calculator::volume (const std::string& name,
+        const hkf_data::aqueous_species& data, double charge)
+    {
+        return species_properties (name, data, charge).second;
+    }
+
+    std::pair<double, double>
+    calculator::species_properties (const std::string& name,
+        const hkf_data::aqueous_species& data, double charge)
+    {
+        auto it = d->species.find (name);
+        if (it == d->species.end ())
+        {
+            auto x = data.data;
+            x.charge = charge;
+            const auto p = hkf::compute_properties (x, d->T, d->P, d->water ());
+            it = d->species.emplace (name, impl::gv { p.gibbs_energy,
+                p.volume }).first;
+        }
+        return { it->second.G, it->second.V };
     }
 
     double
