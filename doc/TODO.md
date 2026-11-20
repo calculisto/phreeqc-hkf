@@ -58,21 +58,25 @@ incompressible liquid. As in PHREEQC, a_w comes from the previous iteration
 Questions for the expert, raised when starting Phase 5 (the expert expected
 this issue and may have a preferred approach):
 
-- [ ] Which activity model for `hkf.dat` (SUPCRT92) and `thermoddem.dat`:
+- [x] Which activity model for `hkf.dat` (SUPCRT92) and `thermoddem.dat`:
       B-dot (`LLNL_AQUEOUS_MODEL_PARAMETERS`, what Thermoddem specifies, the
       EQ3/6 tradition), with A and B from the water model at T and P
       (`-use_phreeqc_dha_dhb true`) or from the tables; or another model.
-- [ ] Ion sizes for `hkf.dat`: SUPCRT92 gives none. Candidates: `llnl.dat`
+- [x] Ion sizes for `hkf.dat`: SUPCRT92 gives none. Candidates: `llnl.dat`
       (EQ3/6 data0, B-dot, many of the same species), Thermoddem's
       `RayonIonique` for the shared species, or a default by charge.
-- [ ] Ḃ above 300 °C (both tables stop there), and for neutral species
+- [x] Ḃ above 300 °C (both tables stop there), and for neutral species
       (EQ3/6 uses a separate treatment, e.g. CO₂ activity coefficient).
 
-To decide:
+Decided (the expert chose option B, see "Activity model of the HKF
+databases" in "Decisions taken"): the activity model of Helgeson, Kirkham and
+Flowers (1981), revised by Oelkers and Helgeson (1990), for NaCl-dominated
+solutions.
 
-- [ ] Model to use with each database.
-- [ ] Whether `database/thermoddem.dat` sets `-use_phreeqc_dha_dhb true` (A and B
-      from the water model) by default.
+- [x] Model to use with each database: option B for both.
+- [x] Whether `database/thermoddem.dat` sets `-use_phreeqc_dha_dhb true` (A and B
+      from the water model) by default: A_γ and B_γ come from the water model
+      in option B.
 - [x] Whether to default to 1 bar below 100 °C (the SUPCRT convention) when HKF
       is selected, rather than PHREEQC's 1 atm: no, PHREEQC's 1 atm is kept
       (see "Decisions taken").
@@ -403,6 +407,28 @@ tolerances that depend on the conditions, or compare the HKF equations with
   goes back to `si` in each block, so that a database's choice does not
   carry over into the user's blocks.
 
+- **Activity model of the HKF databases** (question 1, option B, chosen by
+  the expert): the model of Helgeson, Kirkham and Flowers (1981), revised
+  with the equations of Tanger and Helgeson (1988) by Oelkers and Helgeson
+  (1990, appendix B):
+  log γⱼ = −A_γ zⱼ² √Ī / (1 + å B_γ √Ī) + Γ_γ + b_γ Ī for charged species,
+  with A_γ and B_γ from the water model; b_γ of NaCl at T and P from their
+  eq. B-12 (Born functions of the selected water model); å = rₑ(Na⁺) +
+  rₑ(Cl⁻) at T and P (rₑ = rₑ,ref + |z| g, 3.72 Å at 25 °C);
+  Γ_γ = −log(1 + 0.0180153 m*). Neutral species: γ = 1 apart from Γ_γ
+  (to be refined if needed). For NaCl-dominated solutions only; more complex
+  brines are future work (see "Things to do"). Chosen over B-dot with
+  Thermoddem's and data0's Ḃ table, which stops at 300 °C, ignores pressure,
+  and needs an ion size per species that SUPCRT92 does not give.
+  Corrections to the paper, established by reproducing its Table A-2 (rms
+  0.0012 up to 300 °C and 5 kb with IAPWS-95 and Johnson and Norton's
+  dielectric constant): eq. B-13 must read b_γ = −b_G / (2(2.303)RT), as
+  eqs. C-14 to C-17 of Helgeson et al. (1981) imply; in Table A-1, â₄ is
+  2.0302 × 10⁴ (the factor 10⁴ is missing), the value given as b_G at
+  25 °C, 1 bar (0.064) is b_γ there, and the consistent b_S is
+  2.162 cal kg mol⁻² K⁻¹, from b_H = 470 cal kg mol⁻² (Helgeson et al.,
+  1981, Table 9) and b_G = b_H − T b_S (eq. B-11), not −22.0.
+
 - **Reference values of water with HKF:** per database, given by the entry
   `H2O` of `CALCULISTO_HKF_SPECIES`: `-supcrt H2O` for SUPCRT92's convention
   (Helgeson and Kirkham's triple-point values applied to IAPWS-95's enthalpy
@@ -515,6 +541,22 @@ tolerances that depend on the conditions, or compare the HKF equations with
   - [x] `hkf`'s Johnson and Norton coefficient a₄ corrected: 19.55210925
         instead of 19.55210915 (Johnson et al., 1992, Table 1, and
         SUPCRT92's `h2o92d.for`); negligible effect.
+- [ ] Activity model for more complex brines (future work; the HKF activity
+      model is limited to NaCl-dominated solutions for now). Options, by
+      increasing originality:
+  - the mixture formulation of Helgeson, Kirkham and Flowers (1981): b_γ
+    of the solution as a sum over the electrolytes weighted by their
+    ionic-strength fractions (eq. A-1 of Oelkers and Helgeson, 1990), with
+    the extended-term parameters of HKF IV for KCl, CaCl₂, MgCl₂, NaOH…
+    (to 600 °C and 5 kb). Published, but those parameters belong to the
+    original 1981 equations; only NaCl's were recomputed with the revised
+    ones (Oelkers and Helgeson, 1990): mixing both versions needs care;
+  - recomputing the other electrolytes' parameters with the revised
+    equations, as Oelkers and Helgeson did for NaCl: regression of
+    experimental data, that is, research (ask the expert);
+  - Pitzer's model, available in PHREEQC, for complex brines at lower
+    temperature (≤ 250-300 °C); it needs its own interaction parameters,
+    which neither SUPCRT92 nor Thermoddem provides.
 - [ ] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with

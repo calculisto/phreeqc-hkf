@@ -279,7 +279,8 @@ the thermodynamic behavior of aqueous electrolytes by high pressures and
 temperatures: IV. Calculation of activity coefficients, osmotic
 coefficients, and apparent molal and standard and relative partial molal
 properties to 600 °C and 5 kb, Am. J. Sci. 281, 1249-1516 (1981); errata in
-Am. J. Sci. 282 (1982) and 285 (1985). *Skimmed.*
+Am. J. Sci. 282 (1982) and 285 (1985). *Consulted (appendix C, eqs. C-14
+to C-17; Table 9).*
 
 - **Brings:** the original HKF equation of state, and the activity model of
   the HKF tradition: a one-parameter extension of the Debye-Hückel equation,
@@ -288,9 +289,13 @@ Am. J. Sci. 282 (1982) and 285 (1985). *Skimmed.*
 - **Superseded by:** Tanger and Helgeson (1988) for the standard partial
   molal properties. The activity model was revised with the 1988 equations
   by Oelkers and Helgeson (1990, 1991).
-- **Implemented:** the equation numbers of `hkf.hpp` refer to it. The
-  activity model is not implemented: it is option B of the open question on
-  the activity model (question 1 in `TODO.md`).
+- **Implemented:** the equation numbers of `hkf.hpp` refer to it. Its
+  activity model, as revised by Oelkers and Helgeson (1990), for NaCl:
+  `helgeson_nacl`. Its definitions of the extended term parameters (eqs.
+  C-14 to C-17) and its b_H of NaCl at 25 °C (Table 9, 470 cal kg mol⁻²)
+  served to correct Oelkers and Helgeson's eq. B-13 and Table A-1. Its
+  mixture formulation and the parameters of other electrolytes are future
+  work (`TODO.md`).
 
 ## Minerals and gases
 
@@ -344,11 +349,14 @@ complexing in supercritical electrolyte solutions, Geochim. Cosmochim. Acta
     complexes above the critical point at concentrations above about 0.5 to
     1 mol/kg: a speciation limited to ion pairs is then wrong, whatever the
     activity model.
-- **Implemented:** nothing yet. Its b_γ is the basis of option B of
-  question 1 in `TODO.md` (submitted to the expert). Its b_γ (0.064 at
-  25 °C, −0.029 at 300 °C along the saturation curve) and the tabulated Ḃ of
-  Helgeson (1969) (0.041 and 0) are two different parameter sets, which do
-  not join at 300 °C.
+- **Implemented:** the activity model `helgeson_nacl`
+  (`CALCULISTO_ACTIVITY_MODEL`, chosen by the expert; `hkf_logk.cpp`,
+  `nacl_activity`, and the hook `gammas` in `extension.cpp`), with its
+  b_γ of NaCl at T and P (eq. B-12), å from the effective radii, Γ_γ, and
+  γ = 1 apart from Γ_γ for neutral species. Three misprints were
+  corrected, by reproducing Table A-2 (see "Findings" below). Its b_γ (0.064
+  at 25 °C, −0.029 at 300 °C along the saturation curve) and the tabulated Ḃ
+  of Helgeson (1969) (0.041 and 0) are two different parameter sets.
 
 ### Pitzer et al. (1984)
 
@@ -401,6 +409,13 @@ equations for adjoining regions, Geochim. Cosmochim. Acta 53, 973-987
   SUPCRT92's code is right (`doc/models.md` in `hkf`).
 - **Johnson et al. (1992), eqs. 78-80** and SUPCRT92's code differ for the
   transitions crossed back by compression (question 11 in `TODO.md`).
+- **Oelkers and Helgeson (1990), appendix B:** eq. B-13 must read
+  b_γ = −b_G / (2(2.303)RT) (as Helgeson et al., 1981, eqs. C-14 to C-17,
+  imply), not −2(2.303) b_G / RT; in Table A-1, â₄ is 2.0302 × 10⁴ (the
+  factor 10⁴ is missing), the value given as b_G at 25 °C (0.064) is b_γ,
+  and b_S is 2.162 cal kg mol⁻² K⁻¹ (from b_H = 470, Helgeson et al., 1981,
+  Table 9), not −22.0. Established by reproducing their Table A-2 within
+  0.005 up to 300 °C and 5 kb.
 - **SUPCRT92's data** are not always consistent between ΔfG, ΔfH and S
   (calcite dissolution: ΔG + TΔS = −2622.9 cal/mol, ΔH = −2633 cal/mol).
 - **SUPCRT92's constants:** 41.84004 cm³ bar/cal (hkf: 41.84, from

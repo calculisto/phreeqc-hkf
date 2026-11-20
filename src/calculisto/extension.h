@@ -33,6 +33,15 @@ namespace calculisto::phreeqc
         uematsu_franck_1980,    // Uematsu and Franck 1980
     };
 
+    // Activity model of the aqueous species (CALCULISTO_ACTIVITY_MODEL
+    // -model).
+    enum class activity_model
+    {
+        database,       // the database's own (PHREEQC's gammas)
+        helgeson_nacl,  // Helgeson et al. (1981), revised by Oelkers and
+                        // Helgeson (1990), NaCl-dominated solutions
+    };
+
     // The dielectric model that goes with an equation of state, unless
     // -dielectric is given explicitly.
     inline dielectric_model
@@ -47,6 +56,7 @@ namespace calculisto::phreeqc
     public:
         water_eos eos = water_eos::phreeqc;
         dielectric_model dielectric = dielectric_model::phreeqc;
+        activity_model activity = activity_model::database;
 
         // True when every selected model is PHREEQC's own: the hooks then
         // leave all calculations to PHREEQC, without any warning.

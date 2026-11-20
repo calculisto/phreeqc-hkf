@@ -35,9 +35,9 @@ extension (`src/calculisto/CMakeLists.txt`). As a consequence, the patched
 
 | File | Function | Change |
 |---|---|---|
-| `PhreeqcKeywords/Keywords.h` | enum `KEYWORDS` | `KEY_CALCULISTO_WATER_MODEL`, `KEY_CALCULISTO_HKF_SPECIES`, `KEY_CALCULISTO_HKF_PHASES`, before `KEY_COUNT_KEYWORDS` |
-| `PhreeqcKeywords/Keywords.cpp` | `temp_keywords`, `temp_keyword_names` | the names of the three keywords (and a comma added to the previous last entry of each table) |
-| `read.cpp` | `read_input` | one `case` for the three keywords, which calls `calculisto::phreeqc::read_keyword` |
+| `PhreeqcKeywords/Keywords.h` | enum `KEYWORDS` | `KEY_CALCULISTO_WATER_MODEL`, `KEY_CALCULISTO_HKF_SPECIES`, `KEY_CALCULISTO_HKF_PHASES`, `KEY_CALCULISTO_ACTIVITY_MODEL`, before `KEY_COUNT_KEYWORDS` |
+| `PhreeqcKeywords/Keywords.cpp` | `temp_keywords`, `temp_keyword_names` | the names of the four keywords (and a comma added to the previous last entry of each table) |
+| `read.cpp` | `read_input` | one `case` for the four keywords, which calls `calculisto::phreeqc::read_keyword` |
 
 ## Water properties and volumes
 
@@ -59,6 +59,7 @@ function's work and its result is returned.
 | File | Function | Change |
 |---|---|---|
 | `model.cpp` | `gammas` | the `LLNL_AQUEOUS_MODEL_PARAMETERS` tables are read at `tc_llnl`, given by `calculisto::phreeqc::llnl_temperature` when the extension exists: outside the tables, their nearest end, with a warning, instead of PHREEQC's error (which is kept without the extension) |
+| `model.cpp` | `gammas` | at the end (not reached with the Pitzer and SIT models), hook `calculisto::phreeqc::gammas`, which replaces the activity coefficients of the aqueous species when an activity model is selected with `CALCULISTO_ACTIVITY_MODEL` |
 
 ## Log K
 

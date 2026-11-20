@@ -124,6 +124,11 @@ ctest -L calculisto --output-on-failure
   ionic-strength terms, the volumes used for the density against Basic
   `VM()`, LLNL-type databases, species without HKF data, and the warning above
   350 °C below 1000 bar.
+- `calculisto.activity` (`tests/activity.cpp`): the activity model
+  `helgeson_nacl`: b_γ of NaCl against Oelkers and Helgeson (1990), the mean
+  activity coefficient of NaCl at 25 °C against Pitzer et al. (1984), the
+  activity coefficients PHREEQC uses against the formula, the warnings, and
+  its incompatibility with the Pitzer model.
 - `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
   `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
   kinetics, solid solutions, transport, inverse modeling, pressure, and the

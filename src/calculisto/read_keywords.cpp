@@ -132,6 +132,64 @@ namespace
             access::invalidate_k_temp (p);
     }
 
+    // CALCULISTO_ACTIVITY_MODEL
+    //     -model  database | helgeson_nacl
+    //
+    // helgeson_nacl: the model of Helgeson, Kirkham and Flowers (1981),
+    // revised by Oelkers and Helgeson (1990), for NaCl-dominated solutions
+    // (doc/plan.md, "Activity model"). It replaces the activity coefficients
+    // of the aqueous species computed by PHREEQC, and so cannot be used with
+    // the Pitzer or SIT models.
+    void
+    read_activity_model (Phreeqc& p, extension& e)
+    {
+        const std::string keyword = "CALCULISTO_ACTIVITY_MODEL";
+        const char* opt_list[] = {
+            "model",        // 0
+        };
+        const int count_opt_list = 1;
+        for (bool done = false; !done;)
+        {
+            const char* next_char = nullptr;
+            switch (access::get_option (p, opt_list, count_opt_list, &next_char))
+            {
+            case OPTION_EOF:
+            case OPTION_KEYWORD:
+                done = true;
+                break;
+            case 0:
+            {
+                const std::string value = next_token (next_char);
+                if (value == "database")
+                    e.activity = activity_model::database;
+                else if (value == "helgeson_nacl")
+                {
+                    if (access::pitzer_model (p) || access::sit_model (p))
+                    {
+                        access::input_error (p, keyword + ": -model "
+                            "helgeson_nacl cannot be used with the Pitzer or "
+                            "SIT models of the database.");
+                        access::error_detail (p, access::line_save (p));
+                        break;
+                    }
+                    e.activity = activity_model::helgeson_nacl;
+                }
+                else
+                    bad_value (p, keyword, "-model", value,
+                        "database, helgeson_nacl");
+                break;
+            }
+            case OPTION_ERROR:
+                break;
+            default:
+                bad_line (p, keyword);
+                break;
+            }
+        }
+        // The activity coefficients change with the model.
+        access::invalidate_k_temp (p);
+    }
+
     // The values of an option line (numbers only). Returns false, after
     // reporting the error, if a token is not a number.
     bool
@@ -327,6 +385,9 @@ namespace
             // The log K change with the data.
             e->hkf.clear ();
             access::invalidate_k_temp (p);
+            break;
+        case Keywords::KEY_CALCULISTO_ACTIVITY_MODEL:
+            read_activity_model (p, *e);
             break;
         default:
             break;

@@ -69,6 +69,12 @@ namespace phreeqc
     // end of the tables, with a warning (PHREEQC stops with an error there).
     LDBLE llnl_temperature (Phreeqc& p, LDBLE tc);
 
+    // Activity coefficients, called at the end of Phreeqc::gammas (not with
+    // the Pitzer or SIT models): replaces the log gamma (lg) and the
+    // d(ln gamma)/d(mu) times moles (dg) of the aqueous species when an
+    // activity model is selected with CALCULISTO_ACTIVITY_MODEL.
+    void gammas (Phreeqc& p, LDBLE mu);
+
     // Molar volumes, called at the start of Phreeqc::calc_vm and
     // Phreeqc::calc_vm0 (before the LLNL early return), with the same
     // contract.

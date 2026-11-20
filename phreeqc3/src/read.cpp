@@ -175,6 +175,7 @@ read_input(void)
 		case Keywords::KEY_CALCULISTO_WATER_MODEL: // calculisto
 		case Keywords::KEY_CALCULISTO_HKF_SPECIES: // calculisto
 		case Keywords::KEY_CALCULISTO_HKF_PHASES: // calculisto
+		case Keywords::KEY_CALCULISTO_ACTIVITY_MODEL: // calculisto
 			calculisto::phreeqc::read_keyword(*this, next_keyword); // calculisto
 			break; // calculisto
 		case Keywords::KEY_USE:

@@ -872,6 +872,8 @@ gammas(LDBLE mu)
 		}
  */
 	}
+	if (calculisto_extension) // calculisto
+		calculisto::phreeqc::gammas(*this, mu); // calculisto
 	return (OK);
 }
 /* ------------------------------------------------------------------------------- */

@@ -69,6 +69,17 @@ namespace calculisto::phreeqc::hkf_logk
         // unit of partial pressures in PHREEQC (SUPCRT92's is 1 bar).
         double phase (const std::string& name, const hkf_data::phase& data);
 
+        // Parameters of the activity model of Helgeson, Kirkham and Flowers
+        // (1981), revised by Oelkers and Helgeson (1990), for NaCl-dominated
+        // solutions, at the state of water (see activity_nacl in
+        // hkf_logk.cpp).
+        struct nacl_activity_t
+        {
+            double b_gamma;     // extended term parameter b_γ of NaCl, kg/mol
+            double ion_size;    // å = rₑ(Na+) + rₑ(Cl-), Å
+        };
+        nacl_activity_t nacl_activity ();
+
     private:
         // G and V of an aqueous species (cached together).
         std::pair<double, double> species_properties (const std::string& name,

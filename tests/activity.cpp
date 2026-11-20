@@ -1,0 +1,226 @@
+// Tests of the activity model helgeson_nacl (CALCULISTO_ACTIVITY_MODEL): the
+// model of Helgeson, Kirkham and Flowers (1981), revised by Oelkers and
+// Helgeson (1990), for NaCl-dominated solutions (doc/plan.md, "Activity
+// model").
+//
+// - b_γ of NaCl against Table A-2 of Oelkers and Helgeson (1990), with the
+//   dielectric constant of Johnson and Norton (1991) (as SUPCRT92), and å;
+// - the mean activity coefficient of NaCl at 25 °C against Pitzer et al.
+//   (1984);
+// - the activity coefficients PHREEQC uses against the formula;
+// - -model database restores PHREEQC's activity coefficients;
+// - the warnings, and the incompatibility with the Pitzer model.
+//
+// Usage: test_activity DATABASE_DIRECTORY
+
+#include <cmath>
+#include <iostream>
+#include <string>
+#include <vector>
+
+#include "access.h"
+#include "harness.h"
+#include "hkf_logk.h"
+#include "water.h"
+
+using calculisto::phreeqc::access;
+using namespace calculisto::phreeqc::tests;
+namespace water = calculisto::phreeqc::water;
+namespace hkf_logk = calculisto::phreeqc::hkf_logk;
+
+namespace
+{
+    const std::string blocks = R"(
+CALCULISTO_WATER_MODEL
+    -eos iapws95
+CALCULISTO_ACTIVITY_MODEL
+    -model helgeson_nacl
+)";
+
+    // A solution of NaCl (or other salts), in mol/kgw.
+    std::string
+    solution (const std::string& composition, double T = 25, double P = 1)
+    {
+        return "SOLUTION 1\n    -units mol/kgw\n    -temp " + std::to_string (T)
+            + "\n    -pressure " + std::to_string (P) + "\n    pH 7\n    pe -2\n"
+            + composition + "END\n";
+    }
+
+    void
+    check_abs (double a, double b, double tolerance, const std::string& what)
+    {
+        std::ostringstream text;
+        text.precision (8);
+        text << what << " (" << a << " vs " << b << ", tolerance "
+             << tolerance << ")";
+        check (std::fabs (a - b) <= tolerance, text.str ());
+    }
+
+    species*
+    find (Phreeqc& p, const char* name)
+    {
+        return access::s_search (p, name);
+    }
+
+    void
+    test_b_gamma ()
+    {
+        std::cout << "-- b_γ of NaCl against Oelkers and Helgeson (1990), "
+            "Table A-2\n";
+        // T (C), P (bar; 0: saturation, 1 bar below 100 C), b_γ (kg/mol).
+        struct point { double T, P, b; };
+        const std::vector<point> table = {
+            { 0, 0, .041 }, { 25, 0, .064 }, { 100, 0, .076 }, { 200, 0, .046 },
+            { 300, 0, -.029 }, { 25, 5000, .100 }, { 100, 2000, .089 },
+            { 200, 500, .056 }, { 300, 1000, .028 }, { 300, 5000, .088 },
+            { 400, 1000, -.027 }, { 400, 2000, .020 }, { 500, 2000, -.027 },
+            { 500, 5000, .053 }, { 600, 2000, -.078 }, { 700, 4000, -.013 },
+            { 800, 5000, -.002 }, { 1000, 5000, -.048 },
+        };
+        hkf_logk::calculator c;
+        for (const auto& t : table)
+        {
+            const double T = t.T + 273.15;
+            const bool subcritical = T < water::critical_temperature;
+            water::saturation_t sat {};
+            if (subcritical)
+                sat = water::saturation (T);
+            const double P = t.P > 0 ? t.P * 1e5
+                : t.T < 100 ? 1e5 : sat.pressure * 1.0001;
+            const double rho = water::density (T, P, subcritical ? &sat : nullptr);
+            c.set_state (T, P, rho, hkf_logk::dielectric::johnson_norton_1991);
+            // The water models differ (IAPWS-95 here, Haar, Gallagher and
+            // Kell there), most at high temperature and low density.
+            const double tolerance = t.T <= 300 ? 0.005 : t.T < 1000 ? 0.01 : 0.03;
+            check_abs (c.nacl_activity ().b_gamma, t.b, tolerance, "b_γ at "
+                + std::to_string (int (t.T)) + " C, " + (t.P > 0
+                ? std::to_string (int (t.P)) + " bar" : std::string ("P_sat")));
+        }
+        c.set_state (298.15, 1e5, water::density (298.15, 1e5,
+            nullptr), hkf_logk::dielectric::iapws_r8_97);
+        check_abs (c.nacl_activity ().ion_size, 3.72, 0.005,
+            "å = rₑ(Na+) + rₑ(Cl-) at 25 C, 1 bar");
+    }
+
+    void
+    test_pitzer_1984 (const std::string& database)
+    {
+        std::cout << "-- mean activity coefficient of NaCl at 25 C against "
+            "Pitzer et al. (1984)\n";
+        struct point { double m, gamma; };
+        for (const auto [m, gamma] : { point { 0.1, 0.778 }, point { 0.5, 0.681 },
+                 point { 1, 0.657 }, point { 2, 0.668 }, point { 3, 0.714 },
+                 point { 4, 0.783 }, point { 6, 0.986 } })
+        {
+            instance i (database);
+            const std::string c = std::to_string (m);
+            check (i.run (blocks + solution ("    Na " + c + "\n    Cl " + c
+                + "\n")) == 0, "accepted");
+            const double g = std::pow (10., (find (*i, "Na+")->lg
+                + find (*i, "Cl-")->lg) / 2);
+            check_abs (g, gamma, 0.03 * gamma, "γ± NaCl at " + c + " mol/kgw");
+        }
+    }
+
+    void
+    test_formula (const std::string& database)
+    {
+        std::cout << "-- the activity coefficients PHREEQC uses\n";
+        instance i (database);
+        check (i.run (blocks + solution ("    Na 1\n    Cl 1\n    C(4) 0.01\n",
+            200, 500)) == 0, "accepted");
+        Phreeqc& p = *i;
+        auto& e = *access::ext (p);
+        const auto nacl = e.hkf.nacl_activity ();
+        const double A = access::DH_A (p), B = access::DH_B (p);
+        const double I = access::mu_x (p);
+        double moles = 0;
+        for (const species* s : access::s_x (p))
+            if (s->type == AQ || s->type == HPLUS)
+                moles += s->moles;
+        const double Gamma = -std::log10 (1 + 0.0180153 * moles
+            / access::mass_water_aq_x (p));
+        for (const char* name : { "Na+", "Cl-", "HCO3-", "CO3-2", "H+" })
+        {
+            const species* s = find (p, name);
+            const double z2 = s->z * s->z;
+            check_abs (s->lg, -A * z2 * std::sqrt (I) / (1 + nacl.ion_size * B
+                * std::sqrt (I)) + Gamma + nacl.b_gamma * I, 1e-7,
+                std::string ("log γ of ") + name);
+        }
+        // (The species' moles change slightly after the last call of
+        // gammas, hence the tolerances.)
+        check_abs (find (p, "CO2")->lg, Gamma, 1e-7, "log γ of CO2 = Γ");
+        check (Gamma < -0.01, "Γ significant at 1 mol/kgw");
+
+        // -model database: PHREEQC's activity coefficients again.
+        instance original (database);
+        check (i.run ("CALCULISTO_ACTIVITY_MODEL\n    -model database\n"
+            + solution ("    Na 1\n    Cl 1\n", 200, 500)) == 0
+            && original.run ("CALCULISTO_WATER_MODEL\n    -eos iapws95\n"
+            + solution ("    Na 1\n    Cl 1\n", 200, 500)) == 0, "accepted");
+        check (find (*i, "Na+")->lg == find (*original, "Na+")->lg,
+            "-model database: PHREEQC's activity coefficients");
+    }
+
+    void
+    test_warnings (const std::string& phreeqc_dat, const std::string& pitzer_dat)
+    {
+        std::cout << "-- warnings\n";
+        const std::string nacl = "NaCl-dominated solutions";
+        const std::string ionic = "up to 6 mol/kg only";
+        const std::string range = "beyond 1000 C or 5 kb";
+        {
+            instance i (phreeqc_dat);
+            i.run (blocks + solution ("    Na 1\n    Cl 1\n"));
+            check (i.count (nacl) == 0 && i.count (ionic) == 0
+                && i.count (range) == 0, "NaCl 1 mol/kgw at 25 C: no warning");
+        }
+        {
+            instance i (phreeqc_dat);
+            i.run (blocks + solution ("    Ca 1\n    Cl 2\n"));
+            check (i.count (nacl) == 1, "CaCl2: warning, once");
+        }
+        {
+            instance i (phreeqc_dat);
+            i.run (blocks + solution ("    Na 7\n    Cl 7\n"));
+            check (i.count (ionic) == 1, "7 mol/kgw: warning, once");
+        }
+        {
+            instance i (phreeqc_dat);
+            i.run (blocks + solution ("    Na 1\n    Cl 1\n", 300, 6000));
+            check (i.count (range) == 1, "6000 atm: warning, once");
+        }
+        {
+            // Pitzer's model computes its own activity coefficients.
+            instance i (pitzer_dat);
+            check (i.run (blocks) > 0 && i.count ("cannot be used with the "
+                "Pitzer or SIT models") == 1, "Pitzer database: input error");
+        }
+    }
+} // namespace
+
+int
+main (int argc, char* argv[])
+{
+    if (argc != 2)
+    {
+        std::cerr << "Usage: test_activity DATABASE_DIRECTORY\n";
+        return 2;
+    }
+    try
+    {
+        const std::string directory = argv[1];
+        const std::string phreeqc_dat = read_file (directory + "/phreeqc.dat");
+        test_b_gamma ();
+        test_pitzer_1984 (phreeqc_dat);
+        test_formula (phreeqc_dat);
+        test_warnings (phreeqc_dat, read_file (directory + "/pitzer.dat"));
+    }
+    catch (const std::exception& x)
+    {
+        std::cout << "FAILED: exception: " << x.what () << '\n';
+        ++failures;
+    }
+    return report ();
+}

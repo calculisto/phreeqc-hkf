@@ -91,6 +91,7 @@ public:
 		KEY_CALCULISTO_WATER_MODEL, // calculisto
 		KEY_CALCULISTO_HKF_SPECIES, // calculisto
 		KEY_CALCULISTO_HKF_PHASES, // calculisto
+		KEY_CALCULISTO_ACTIVITY_MODEL, // calculisto
 		KEY_COUNT_KEYWORDS // must be last in list
 	};
 
