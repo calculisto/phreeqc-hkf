@@ -481,6 +481,11 @@ tolerances that depend on the conditions, or compare the HKF equations with
       a second warning says so, once per simulation, when a log K is
       computed with HKF data and this model (`check_hkf`; tested in
       `tests/hkf_logk.cpp`).
+- [ ] HKF databases we provide (`hkf.dat`, `thermoddem.dat`, Phase 5): check
+      which data are missing (species and phases without HKF or Maier-Kelley
+      data, which keep a log K polynomial or PHREEQC's log K, and their
+      volumes), and how important they are for typical uses (major species,
+      common minerals and gases), to decide what must be completed.
 - [ ] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with
@@ -561,7 +566,8 @@ tolerances that depend on the conditions, or compare the HKF equations with
         `SI()` and `LK_PHASE()` functions, the solid-solution calculations and
         inverse modeling all use the same log K (`tests/hkf_logk.cpp`, with
         also `LK_SPECIES`, `DELTA_H_PHASE` and the pe of redox couples);
-  - [ ] volumes: solution density and Basic `VM()` with HKF volumes;
+  - [x] volumes: solution density and Basic `VM()` with HKF volumes
+        (`tests/hkf_volumes.cpp`);
   - [ ] databases: `database/hkf.dat` against SUPCRT92 for a set of reactions,
         `database/thermoddem.dat` against Thermoddem's log K points (0–300 °C, at
         the pressures given with the points);

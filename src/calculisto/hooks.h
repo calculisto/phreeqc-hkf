@@ -22,6 +22,7 @@
 class Phreeqc;
 class CReaction;
 class reaction_temp;
+class species;
 
 namespace calculisto
 {
@@ -84,6 +85,12 @@ namespace phreeqc
     // are used.
     bool k_calc (Phreeqc& p, const reaction_temp& rxn, std::size_t count,
         LDBLE tempk, LDBLE presPa, LDBLE& logk);
+
+    // The molar volume of species s that PHREEQC's own pressure correction
+    // of log K uses (Phreeqc::calc_delta_v): PHREEQC's volume, also for the
+    // species whose volume (logk[vm_tc]) the extension replaced with HKF's,
+    // so that the reactions that keep PHREEQC's log K stay PHREEQC's.
+    LDBLE delta_v_volume (const Phreeqc& p, const species* s);
 
     // True when log K depends on pressure even for a reaction whose delta V
     // is 0, so that Phreeqc::k_temp must not skip it on a pressure-only

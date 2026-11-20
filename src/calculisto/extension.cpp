@@ -182,6 +182,82 @@ namespace
             && (t.size () == 2 || t[2].s == nullptr);
     }
 
+    // True when the water model allows HKF: IAPWS-95 and a dielectric model
+    // based on the density of water.
+    bool
+    hkf_water_model (const extension& e)
+    {
+        return e.eos == water_eos::iapws95
+            && e.dielectric != dielectric_model::phreeqc;
+    }
+
+    // Sets the HKF calculator to the state of water at T (K) and P (Pa), with
+    // the selected dielectric model and reference values of water; returns
+    // the density of water, kg/m3.
+    double
+    set_hkf_state (extension& e, double T, double P)
+    {
+        double rho, d_rho_d_p;
+        iapws_density (e, T, P, rho, d_rho_d_p);
+        hkf_logk::dielectric model = hkf_logk::dielectric::iapws_r8_97;
+        if (e.dielectric == dielectric_model::sverjensky_2014)
+            model = hkf_logk::dielectric::sverjensky_2014;
+        else if (e.dielectric == dielectric_model::uematsu_1980)
+            model = hkf_logk::dielectric::uematsu_1980;
+        e.hkf.set_state (T, P, rho, model);
+        e.hkf.set_water_reference (e.hkf_water);
+        return rho;
+    }
+
+    // Molar volume (cm3/mol) of an aqueous species with HKF data at T (K)
+    // and P (Pa), at ionic strength mu (doc/plan.md, "Decisions", molar
+    // volumes with HKF): V = V°(HKF) + z^2 A_v sqrt(I) / 2, in the extended
+    // form with b_Av, plus the ionic-strength terms vmi1...vmi4, as in
+    // Phreeqc::calc_vm (b_Av and vmi default to 0). With
+    // LLNL_AQUEOUS_MODEL_PARAMETERS tables (without -use_phreeqc_dha_dhb),
+    // the activity coefficients do not depend on pressure: V = V°(HKF).
+    // The calculator must be set to T and P.
+    double
+    hkf_volume (Phreeqc& p, extension& e, const species* s,
+        const hkf_data::aqueous_species& data, double T, double P, double mu)
+    {
+        double V = e.hkf.volume (s->name, data, s->z) * 1e6;
+        const double tc = T - kelvin;
+        if (s->z != 0)
+        {
+            double rho, d_rho_d_p;
+            iapws_density (e, T, P, rho, d_rho_d_p);
+            if (tc > 350 && P / 1e5 < 1000 && rho >= 350)
+                warn_once (p, e, "hkf.volume.charged", "HKF: volumes of "
+                    "charged species above 350 C below 1000 bar" + at (T, P)
+                    + ": the uncertainties of the derivatives of the g "
+                    "function are too large there, and SUPCRT92 computes "
+                    "only the Gibbs energy of charged species (e.g. "
+                    + std::string (s->name) + ").");
+        }
+        if (!access::llnl_temp (p).empty () && !access::use_phreeqc_dha_dhb (p))
+            return V;
+        if (s->z == 0)
+            return V;
+        const double sqrt_mu = std::sqrt (mu), z2 = s->z * s->z;
+        const double DH_Av = access::DH_Av (p), DH_B = access::DH_B (p);
+        if (s->logk[b_Av] < 1e-5)
+            V += z2 * 0.5 * DH_Av * sqrt_mu;
+        else
+            V += z2 * 0.5 * DH_Av * sqrt_mu
+                / (1 + s->logk[b_Av] * DH_B * sqrt_mu);
+        if (s->logk[vmi1] != 0.0 || s->logk[vmi2] != 0.0
+            || s->logk[vmi3] != 0.0)
+        {
+            const double TK_s = tc + 45.15;
+            const double bi = s->logk[vmi1] + s->logk[vmi2] / TK_s
+                + s->logk[vmi3] * TK_s;
+            V += s->logk[vmi4] == 1.0 ? bi * mu
+                                      : bi * std::pow (mu, s->logk[vmi4]);
+        }
+        return V;
+    }
+
     // A token of a PHREEQC reaction: its species (null for the phase of a
     // phase reaction), name and coefficient.
     struct token_t
@@ -315,8 +391,7 @@ namespace
         if (!with_data)
             return false;
 
-        if (e.eos != water_eos::iapws95
-            || e.dielectric == dielectric_model::phreeqc)
+        if (!hkf_water_model (e))
         {
             access::fatal (p, std::string ("HKF data (") + with_data + ") "
                 "require -eos iapws95 and a dielectric model based on the "
@@ -328,15 +403,7 @@ namespace
         std::string failure;
         try
         {
-            double rho, d_rho_d_p;
-            iapws_density (e, T, P, rho, d_rho_d_p);
-            hkf_logk::dielectric model = hkf_logk::dielectric::iapws_r8_97;
-            if (e.dielectric == dielectric_model::sverjensky_2014)
-                model = hkf_logk::dielectric::sverjensky_2014;
-            else if (e.dielectric == dielectric_model::uematsu_1980)
-                model = hkf_logk::dielectric::uematsu_1980;
-            e.hkf.set_state (T, P, rho, model);
-            e.hkf.set_water_reference (e.hkf_water);
+            const double rho = set_hkf_state (e, T, P);
 
             // G of each token, J/mol.
             const auto gibbs = [&] (const token_t& t) {
@@ -562,15 +629,112 @@ namespace
         return false;
     }
 
+    // Molar volumes of the aqueous species: PHREEQC's, except for the
+    // species with HKF data (hkf_volume). PHREEQC's own calc_vm is called
+    // first (this hook then returns false to it), so that every species
+    // without HKF data keeps its volume and every side effect is kept.
     bool
-    calc_vm (Phreeqc&, LDBLE, LDBLE)
+    calc_vm (Phreeqc& p, LDBLE tc, LDBLE pa)
     {
+        extension* e = access::ext (p);
+        if (!e || e->in_calc_vm || e->hkf_species.empty ()
+            || !hkf_water_model (*e))
+            return false;
+        e->in_calc_vm = true;
+        struct reset
+        {
+            bool& flag;
+            ~reset () { flag = false; }
+        } guard { e->in_calc_vm };
+        access::calc_vm (p, tc, pa);
+
+        std::string failure;
+        try
+        {
+            const double T = tc + kelvin, P = pa * atm;
+            const double mu = access::mu_x (p);
+            const species* h2o = access::s_h2o (p);
+            bool state = false;
+            e->phreeqc_volumes.clear ();
+            for (species* s : access::s_x (p))
+            {
+                if (s == h2o || s->type >= EMINUS)
+                    continue;
+                const auto it = e->hkf_species.find (s->name);
+                if (it == e->hkf_species.end ())
+                    continue;
+                if (!state)
+                {
+                    set_hkf_state (*e, T, P);
+                    state = true;
+                }
+                const double V = hkf_volume (p, *e, s, it->second, T, P, mu);
+                e->phreeqc_volumes[s->name] = s->logk[vm_tc];
+                s->rxn_x.logk[vm_tc] = V;
+                s->logk[vm_tc] = V;
+            }
+            return true;
+        }
+        catch (const water::failure_e& x)
+        {
+            failure = x.what ();
+        }
+        catch (const std::exception& x)
+        {
+            failure = std::string ("HKF: ") + x.what () + at (tc + kelvin,
+                pa * atm) + ".";
+        }
+        access::fatal (p, failure);
         return false;
     }
 
-    bool
-    calc_vm0 (Phreeqc&, const char*, LDBLE, LDBLE, LDBLE, LDBLE&)
+    LDBLE
+    delta_v_volume (const Phreeqc& p, const species* s)
     {
+        const extension* e = access::ext (p);
+        if (e && !e->phreeqc_volumes.empty ())
+        {
+            const auto it = e->phreeqc_volumes.find (s->name);
+            if (it != e->phreeqc_volumes.end ())
+                return it->second;
+        }
+        return s->logk[vm_tc];
+    }
+
+    // The molar volume of one species (Basic VM): HKF's for a species with
+    // HKF data, at tc and pa, with the current A_v and B (as PHREEQC's).
+    bool
+    calc_vm0 (Phreeqc& p, const char* species_name, LDBLE tc, LDBLE pa,
+        LDBLE mu, LDBLE& result)
+    {
+        extension* e = access::ext (p);
+        if (!e || e->hkf_species.empty () || !hkf_water_model (*e))
+            return false;
+        species* s = access::s_search (p, species_name);
+        if (!s || s == access::s_h2o (p) || s->in == FALSE
+            || s->type >= EMINUS)
+            return false;
+        const auto it = e->hkf_species.find (s->name);
+        if (it == e->hkf_species.end ())
+            return false;
+        std::string failure;
+        try
+        {
+            const double T = tc + kelvin, P = pa * atm;
+            set_hkf_state (*e, T, P);
+            result = hkf_volume (p, *e, s, it->second, T, P, mu);
+            return true;
+        }
+        catch (const water::failure_e& x)
+        {
+            failure = x.what ();
+        }
+        catch (const std::exception& x)
+        {
+            failure = std::string ("HKF: ") + x.what () + at (tc + kelvin,
+                pa * atm) + ".";
+        }
+        access::fatal (p, failure);
         return false;
     }
 

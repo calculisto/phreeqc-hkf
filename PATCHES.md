@@ -52,6 +52,7 @@ function's work and its result is returned.
 | `utilities.cpp` | `calc_dielectrics` | hook `calculisto::phreeqc::calc_dielectrics`; the same condition on the LLNL early return |
 | `prep.cpp` | `calc_vm` | hook `calculisto::phreeqc::calc_vm` |
 | `prep.cpp` | `calc_vm0` | hook `calculisto::phreeqc::calc_vm0` |
+| `utilities.cpp` | `calc_delta_v` | the volume of each species is `calculisto::phreeqc::delta_v_volume` when the extension exists: PHREEQC's volume, also for the species whose volume was replaced with HKF's, so that the pressure correction of the log K that PHREEQC computes stays PHREEQC's (2 lines) |
 
 ## Activity model
 

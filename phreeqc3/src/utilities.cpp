@@ -62,7 +62,7 @@ calc_delta_v(CReaction& r_ref, bool phase)
 		{
 			if (!r_ref.Get_tokens()[i].s)
 				continue;
-			d_v += r_ref.Get_tokens()[i].coef * r_ref.Get_tokens()[i].s->logk[vm_tc];
+			d_v += r_ref.Get_tokens()[i].coef * (calculisto_extension ? calculisto::phreeqc::delta_v_volume(*this, r_ref.Get_tokens()[i].s) : r_ref.Get_tokens()[i].s->logk[vm_tc]); // calculisto
 		}
 	}
 	else
@@ -71,7 +71,7 @@ calc_delta_v(CReaction& r_ref, bool phase)
 		{
 			if (!r_ref.Get_tokens()[i].s)
 				continue;
-			d_v -= r_ref.Get_tokens()[i].coef * r_ref.Get_tokens()[i].s->logk[vm_tc];
+			d_v -= r_ref.Get_tokens()[i].coef * (calculisto_extension ? calculisto::phreeqc::delta_v_volume(*this, r_ref.Get_tokens()[i].s) : r_ref.Get_tokens()[i].s->logk[vm_tc]); // calculisto
 		}
 	}
 	return d_v;
