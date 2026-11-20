@@ -248,8 +248,11 @@ namespace
                 "sverjensky_2014\nEND\n" + solution (100., 1.)) == 0
                 && access::eps_r (*i) > 45. && access::eps_r (*i) < 65.,
                 "sverjensky_2014 at 100 C");
-            check (i.count ("Sverjensky et al. (2014)") == 1,
-                "sverjensky_2014 below 1 kbar: warning");
+            check (i.count ("Sverjensky et al. (2014)") == 1
+                && i.count ("the authors state explicitly that this "
+                    "empirical equation should not be used outside") == 1,
+                "sverjensky_2014 below 1 kbar: warning, with the authors' "
+                "statement");
         }
     }
 

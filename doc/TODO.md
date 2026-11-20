@@ -467,24 +467,17 @@ tolerances that depend on the conditions, or compare the HKF equations with
       reinitialized; and `InternalCopy` (`Phreeqc.cpp`) overwrites the
       `user_print` allocated by `initialize` with a copy, which leaks it (copy
       constructor and `operator=`).
-- [ ] The dielectric constant of Sverjensky et al. (2014) must not be used
+- [x] The dielectric constant of Sverjensky et al. (2014) should not be used
       outside its range of validity. The authors say so explicitly (p. 131,
       just after eq. 8): the equation "is completely empirical and should only
       be used between 100 and 1200 °C when the pressure is at least 1.0 kb";
-      no extrapolation was made below 1 kb or above 60 kb. Currently
-      `-dielectric sverjensky_2014` is only warned about outside 100–1200 °C,
-      1–60 kbar (`extension.cpp`, `check_dielectric`), following the general
-      rule "warn, never refuse" ("Validity ranges" in `plan.md`). Decide how
-      to enforce it: an error outside the range, or a fallback to another
-      model there (for example R8-97 below 1 kbar), and how HKF handles it
-      (its reference state, 25 °C and 1 bar, is outside the range: see
+      no extrapolation was made below 1 kb or above 60 kb. Decided: a warning
+      only, following the rule "warn, never refuse" ("Validity ranges" in
+      `plan.md`), which says that the authors state explicitly that the model
+      should not be used there (`extension.cpp`, `check_dielectric`; tested in
+      `tests/water.cpp`). Note that with HKF, the reference Born functions are
+      always evaluated at 25 °C, 1 bar, outside that range (see
       `doc/models.md` in `hkf`).
-- [ ] Phase 6 (H, S, Cp of reactions): SUPCRT92's data are not always
-      consistent between ΔfG, ΔfH and S. For calcite dissolution, ΔG + T·ΔS
-      from its data gives −2622.9 cal/mol at 25 °C, while ΔH from its
-      enthalpies of formation is −2633. PHREEQC's `DELTA_H_PHASE` (from the
-      temperature derivative of log K) follows G and S; `hkf`'s H follows
-      ΔfH. Decide which to report, and say so in the documentation.
 - [ ] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with
