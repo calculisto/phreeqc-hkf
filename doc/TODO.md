@@ -95,6 +95,18 @@ that depart from their log K points, and 20 implausible mineral Cp° values.
 
 - [ ] Decide with the BRGM, after they have reviewed the summary below, whether
       to compute log K from ΔG or keep Thermoddem's published log K.
+- [ ] Ask the BRGM about the unit of `Tmax`: kelvin for almost all minerals
+      (848 for α-quartz, 368.54 for α-sulfur), but 8 values at or below
+      300 K (ferrihydrites 100, pyrrhotites 150 to 275, phillipsites 300)
+      would limit the heat capacity to room temperature or less; they may be
+      in °C (section 1.5 of the report). The converter uses them as kelvin
+      and leaves out those at or below 298.15 K.
+- [ ] Ask the BRGM about SO₂(g) and H₂S(g): with HKF, their log K agree with
+      Thermoddem's points up to 100 °C (within the 0.0057 of the 1 atm
+      standard state), then depart from them (−0.44 and +0.12 at 300 °C),
+      while their aqueous partners (SO₃²⁻, HS⁻) agree within 0.001 and the
+      other 21 gases within 0.02. Their Maier-Kelley coefficients, or the
+      data used for the points, may differ.
 
 ### 3. Redistribution of the source databases
 
@@ -429,6 +441,27 @@ tolerances that depend on the conditions, or compare the HKF equations with
   2.162 cal kg mol⁻² K⁻¹, from b_H = 470 cal kg mol⁻² (Helgeson et al.,
   1981, Table 9) and b_G = b_H − T b_S (eq. B-11), not −22.0.
 
+- **Dielectric model of the HKF databases:** R8-97 (`iapws`), the default
+  with `-eos iapws95`, everywhere: `hkf.dat` and `thermoddem.dat` select
+  `-eos iapws95` and the activity model, not the dielectric model. Reason:
+  a user who adds the new models one at a time (the planned tutorials:
+  IAPWS water, then HKF data inline, then the activity model, then a
+  standalone database) must see one change per step; and a
+  `CALCULISTO_WATER_MODEL` block with `-eos iapws95` alone resets the
+  dielectric model to its default, so a database default other than the
+  global one would be undone silently by such a block. The HKF parameters
+  of SUPCRT92 were fitted with SUPCRT92's dielectric constant (Johnson and
+  Norton, 1991): `hkf.dat`'s header says that `-dielectric
+  johnson_norton_1991` reproduces SUPCRT92's log K, a tutorial step shows
+  the difference, and the validation of `hkf.dat` against SUPCRT92 selects
+  it explicitly. Thermoddem's published log K, on the other hand, were
+  computed with R8-97: with it, `thermoddem.dat` reproduces them within
+  0.015 for 99 % of the entries up to 250 °C (median 0.0006), against 0.075
+  at 200 °C and 0.43 at 300 °C with Johnson and Norton's.
+  Measured with SUPCRT92's data (R8-97 minus Johnson-Norton): below 200 °C,
+  at most 0.02 (calcite); at the saturation pressure at 300 °C, −0.04
+  (Kw), −0.10 (calcite); at 400 °C, 500 atm, −0.10 and −0.26; at 600 °C,
+  2000 atm, −0.19 and −0.51; neutral species (quartz) at most 0.014.
 - **Reference values of water with HKF:** per database, given by the entry
   `H2O` of `CALCULISTO_HKF_SPECIES`: `-supcrt H2O` for SUPCRT92's convention
   (Helgeson and Kirkham's triple-point values applied to IAPWS-95's enthalpy
@@ -572,7 +605,9 @@ tolerances that depend on the conditions, or compare the HKF equations with
       geothermal fluid analysis for example 2 (its brine is synthetic), and
       measured water contents of compressed CO₂ for example 4 (for example
       those compiled by Spycher et al., 2003). After all the phases are done.
-- [ ] Complete the Thermoddem section of `plan.md` once the activity model is chosen.
+- [x] Complete the Thermoddem section of `plan.md` once the activity model is chosen.
+      Done: activity model, dielectric model, reactions with O₂ kept,
+      `-analytic` for every entry.
 - [x] `hkf`: checked against SUPCRT92 (its source code and its output on all
       its species) and fixed during Phase 3; see `doc/models.md` in `hkf` for
       the models, the comparison and the remaining differences:
@@ -624,6 +659,17 @@ tolerances that depend on the conditions, or compare the HKF equations with
       lists, for each database pair, the entries matched by name or formula
       and the differences, to build and check the `-supcrt` mappings and
       `-hydration` of the generated databases (Phase 5).
+- [ ] The extension should warn when an entry of `CALCULISTO_HKF_SPECIES`
+      or `CALCULISTO_HKF_PHASES` matches no species or phase: its data are
+      then never used, silently. Found with Thermoddem's `BeF3-1`, which
+      PHREEQC names `BeF3-` (a charge of 1 is written as its sign alone);
+      the converter writes PHREEQC's name, but a user could make the same
+      mistake.
+- [ ] Thermoddem at high temperature: with PHREEQC's default pe of 4, a
+      solution at 300 °C does not converge, with our conversion as with the
+      one shipped with PHREEQC (`PHREEQC_ThermoddemV1.10_15Dec2020.dat`):
+      O₂'s log K makes O₂ absurdly concentrated, as with SUPCRT92's O₂ in
+      Phase 3. Give a lower pe; say so in the documentation and tutorials.
 - [ ] Note for the Phase 3 tests and the examples: `phreeqc.dat`'s log K of
       `O2` (`2 H2O = O2 + 4 H+ + 4 e-`) at high temperature is far from
       SUPCRT92's (−51.3 against −37.95 at 300 °C; its analytical expression

@@ -47,6 +47,10 @@ The calculisto libraries also need these libraries installed on the system:
 - [Eigen](https://eigen.tuxfamily.org), version 3 or later (found by CMake as
   `Eigen3`; version 5.0.1 is used in development)
 
+Python 3 (standard library only) runs the database converters
+(`tools/thermoddem/`) and their test (`calculisto.thermoddem`, skipped
+without it).
+
 ## Building
 
 The top-level `CMakeLists.txt` builds PHREEQC from `phreeqc3/` with PHREEQC's own
@@ -143,6 +147,25 @@ ctest -L calculisto --output-on-failure
   rejected with the expected message, and so are HKF data that cannot be used
   when a log K is computed (PHREEQC's water models, a charge or a composition
   that differs from the species', with or without `-hydration`).
+- `calculisto.thermoddem` (`tests/thermoddem.py`, run when Python 3 is
+  found): `database/thermoddem.dat` is up to date with the converter, and its
+  log K agree with Thermoddem's log K points (HKF data) or polynomials (the
+  other entries), from 0 to 300 °C; see "The Thermoddem database" in
+  `plan.md`.
+
+## Databases
+
+`database/thermoddem.dat` is converted from Thermoddem's XML file
+(`assets/`) by `tools/thermoddem/thermoddem_to_dat.py`. After a change to
+the converter or to the XML file, regenerate it, with the report of missing
+and inconsistent entries (`doc/thermoddem_fixme.md`):
+
+```sh
+make -C tools/thermoddem
+```
+
+The test `calculisto.thermoddem` fails while the committed file is not up to
+date.
 
 The tests share the helpers of `tests/harness.h` (checks, and `Phreeqc`
 instances fed from strings).

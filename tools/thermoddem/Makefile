@@ -1,13 +1,15 @@
-# Generates doc/thermoddem_fixme.md, the report of missing and inconsistent
-# entries of the Thermoddem database.
+# Generates database/thermoddem.dat, the PHREEQC database converted from
+# Thermoddem, and doc/thermoddem_fixme.md, the report of missing and
+# inconsistent entries of the Thermoddem database.
 #
-#   make          build hkf25 and generate the report
+#   make          convert the database, build hkf25 and generate the report
 #   make clean    remove hkf25
 
 ROOT     = ../..
 EXTERNAL = $(ROOT)/external/calculisto
 XML      = $(ROOT)/assets/xml_thermoddem_lvl2_no-org_10jul26.xml
 REPORT   = $(ROOT)/doc/thermoddem_fixme.md
+DATABASE = $(ROOT)/database/thermoddem.dat
 
 CXXFLAGS = -std=c++26 -O2 \
 	-I$(EXTERNAL)/hkf/include \
@@ -19,7 +21,11 @@ CXXFLAGS = -std=c++26 -O2 \
 LDLIBS   = -lfmt
 
 .PHONY: all clean
-all: $(REPORT)
+all: $(DATABASE) $(REPORT)
+
+$(DATABASE): thermoddem_to_dat.py thermoddem.py $(XML)
+	mkdir -p $(dir $@)
+	python3 -I -B thermoddem_to_dat.py $(XML) $@
 
 hkf25: hkf25.cpp
 	$(CXX) $(CXXFLAGS) $< -o $@ $(LDLIBS)
