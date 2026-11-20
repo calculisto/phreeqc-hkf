@@ -55,6 +55,19 @@ incompressible liquid. As in PHREEQC, a_w comes from the previous iteration
       law: 0.9). Beyond the liquid branch (the liquid spinodal, near the critical
       point), the calculation stops with an error (see "Decisions taken").
 
+Questions for the expert, raised when starting Phase 5 (the expert expected
+this issue and may have a preferred approach):
+
+- [ ] Which activity model for `hkf.dat` (SUPCRT92) and `thermoddem.dat`:
+      B-dot (`LLNL_AQUEOUS_MODEL_PARAMETERS`, what Thermoddem specifies, the
+      EQ3/6 tradition), with A and B from the water model at T and P
+      (`-use_phreeqc_dha_dhb true`) or from the tables; or another model.
+- [ ] Ion sizes for `hkf.dat`: SUPCRT92 gives none. Candidates: `llnl.dat`
+      (EQ3/6 data0, B-dot, many of the same species), Thermoddem's
+      `RayonIonique` for the shared species, or a default by charge.
+- [ ] Ḃ above 300 °C (both tables stop there), and for neutral species
+      (EQ3/6 uses a separate treatment, e.g. CO₂ activity coefficient).
+
 To decide:
 
 - [ ] Model to use with each database.
@@ -486,6 +499,18 @@ tolerances that depend on the conditions, or compare the HKF equations with
       data, which keep a log K polynomial or PHREEQC's log K, and their
       volumes), and how important they are for typical uses (major species,
       common minerals and gases), to decide what must be completed.
+- [ ] `-dielectric uematsu_1980` is Johnson and Norton (1991), not Uematsu and
+      Franck (1980): `hkf`'s `dielectric_constant_uematsu_1980.hpp` uses the
+      coefficients of Johnson et al. (1992, Table 1), "modified from Johnson
+      and Norton (1991)", that is, SUPCRT92's dielectric constant (see
+      "Findings" in `bibliography.md`). Decide: rename the option (for
+      example `johnson_norton_1991`, keeping `uematsu_1980` as an alias, or
+      adding Uematsu and Franck's original coefficients as a separate model),
+      and correct its validity range in `check_dielectric` (Johnson and
+      Norton: 0-1000 °C, 1-5000 bar, 0.05-1.10 g/cm³, instead of 0-550 °C
+      and 500 MPa). In `hkf`: rename the file and namespace, and correct the
+      comment of `dielectric_constant_sverjensky_2014.hpp` that gives its
+      lower pressure limit as 0.1 kbar (the paper says 1.0 kb).
 - [ ] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with
