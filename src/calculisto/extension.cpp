@@ -1,8 +1,8 @@
 // Lifetime of the extension, and the hooks called by PHREEQC (see hooks.h).
 //
 // Phase 2 of doc/plan.md: the water models of CALCULISTO_WATER_MODEL (IAPWS-95
-// equation of state, and the IAPWS R8-97, Sverjensky et al. 2014 and Uematsu
-// and Franck 1980 dielectric constants), the log K of H2O(g) from IAPWS-95,
+// equation of state, and the IAPWS R8-97, Sverjensky et al. 2014, Johnson and
+// Norton 1991 and Uematsu and Franck 1980 dielectric constants), the log K of H2O(g) from IAPWS-95,
 // the validity warnings, and the LLNL tables beyond their temperatures.
 // Phase 3: the log K of reactions from the HKF data.
 //
@@ -159,13 +159,37 @@ namespace
                     "et al., 2014, p. 131, after eq. 8). The results are not "
                     "reliable there.");
             break;
-        case dielectric_model::uematsu_1980:
-            if (tc < 0. || tc > 550. || P > 500e6)
-                warn_once (p, e, "uematsu_1980.range", "Outside the validity "
-                    "range of the dielectric constant of Uematsu and Franck "
-                    "(1980)" + at (T, P) + ": it is valid from 0 to 550 C, at "
-                    "pressures up to 500 MPa (4935 atm).");
+        case dielectric_model::johnson_norton_1991:
+        {
+            // Johnson et al. (1992), Fig. 2: 0 to 1000 C, 1 to 5000 bar,
+            // densities of water from 0.05 to 1.10 g/cm3.
+            double rho, d_rho_d_p;
+            iapws_density (e, T, P, rho, d_rho_d_p);
+            if (tc < 0. || tc > 1000. || P < 1e5 || P > 5000e5
+                || rho < 50. || rho > 1100.)
+                warn_once (p, e, "johnson_norton_1991.range", "Outside the "
+                    "validity range of the dielectric constant of Johnson and "
+                    "Norton (1991)" + at (T, P) + ", density of water "
+                    + num (rho / 1e3) + " g/cm3: it is valid from 0 to 1000 C, "
+                    "1 to 5000 bar, and densities from 0.05 to 1.10 g/cm3 "
+                    "(Johnson et al., 1992).");
             break;
+        }
+        case dielectric_model::uematsu_franck_1980:
+        {
+            // Uematsu and Franck (1980): 273.15 to 823.15 K, densities up to
+            // 1150 kg/m3, about 500 MPa.
+            double rho, d_rho_d_p;
+            iapws_density (e, T, P, rho, d_rho_d_p);
+            if (T < 273.15 || T > 823.15 || rho > 1150. || P > 500e6)
+                warn_once (p, e, "uematsu_franck_1980.range", "Outside the "
+                    "validity range of the dielectric constant of Uematsu and "
+                    "Franck (1980)" + at (T, P) + ", density of water "
+                    + num (rho / 1e3) + " g/cm3: it is valid from 0 to 550 C, "
+                    "densities up to 1.15 g/cm3 and pressures up to about "
+                    "500 MPa (4935 atm).");
+            break;
+        }
         case dielectric_model::phreeqc:
             break;
         }
@@ -202,8 +226,10 @@ namespace
         hkf_logk::dielectric model = hkf_logk::dielectric::iapws_r8_97;
         if (e.dielectric == dielectric_model::sverjensky_2014)
             model = hkf_logk::dielectric::sverjensky_2014;
-        else if (e.dielectric == dielectric_model::uematsu_1980)
-            model = hkf_logk::dielectric::uematsu_1980;
+        else if (e.dielectric == dielectric_model::johnson_norton_1991)
+            model = hkf_logk::dielectric::johnson_norton_1991;
+        else if (e.dielectric == dielectric_model::uematsu_franck_1980)
+            model = hkf_logk::dielectric::uematsu_franck_1980;
         e.hkf.set_state (T, P, rho, model);
         e.hkf.set_water_reference (e.hkf_water);
         return rho;
@@ -395,8 +421,9 @@ namespace
         {
             access::fatal (p, std::string ("HKF data (") + with_data + ") "
                 "require -eos iapws95 and a dielectric model based on the "
-                "density of water (-dielectric iapws, sverjensky_2014 or "
-                "uematsu_1980) in CALCULISTO_WATER_MODEL.");
+                "density of water (-dielectric iapws, sverjensky_2014, "
+                "johnson_norton_1991 or uematsu_franck_1980) in "
+                "CALCULISTO_WATER_MODEL.");
             return false;
         }
 
@@ -579,8 +606,11 @@ namespace
             case dielectric_model::sverjensky_2014:
                 d = water::dielectric_sverjensky_2014 (T, rho, d_rho_d_p);
                 break;
-            case dielectric_model::uematsu_1980:
-                d = water::dielectric_uematsu_1980 (T, rho, d_rho_d_p);
+            case dielectric_model::johnson_norton_1991:
+                d = water::dielectric_johnson_norton_1991 (T, rho, d_rho_d_p);
+                break;
+            case dielectric_model::uematsu_franck_1980:
+                d = water::dielectric_uematsu_franck_1980 (T, rho, d_rho_d_p);
                 break;
             case dielectric_model::phreeqc:
                 break;

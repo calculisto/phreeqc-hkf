@@ -29,7 +29,8 @@ namespace calculisto::phreeqc
         phreeqc,            // PHREEQC's own fit (Bradley and Pitzer 1979)
         iapws,              // IAPWS R8-97
         sverjensky_2014,    // Sverjensky et al. 2014
-        uematsu_1980,       // Uematsu and Franck 1980
+        johnson_norton_1991,    // Johnson and Norton 1991 (SUPCRT92's)
+        uematsu_franck_1980,    // Uematsu and Franck 1980
     };
 
     // The dielectric model that goes with an equation of state, unless

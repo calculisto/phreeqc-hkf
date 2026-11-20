@@ -152,8 +152,8 @@ Dielectric properties of water and Debye-Hückel parameters to 350 °C and
 ### Uematsu and Franck (1980); Johnson and Norton (1991)
 
 M. Uematsu and E. U. Franck, Static dielectric constant of water and steam,
-J. Phys. Chem. Ref. Data 9, 1291 (1980). *Not read (described by
-Fernández et al., 1997, and Johnson et al., 1992).*
+J. Phys. Chem. Ref. Data 9, 1291 (1980), with the IAPS release of 1977.
+*Consulted (eq. 1, Table 3, the release and its table).*
 J. W. Johnson and D. Norton, Critical phenomena in hydrothermal systems:
 state, thermodynamic, electrostatic, and transport properties of H₂O in the
 critical region, Am. J. Sci. 291, 541 (1991). *Not read (its
@@ -165,10 +165,17 @@ coefficients are reproduced by Johnson et al., 1992, Table 1).*
   the properties join those of Helgeson and Kirkham (1974a) below 350 °C and
   those of Pitzer (1983) above 550 °C; it is SUPCRT92's dielectric constant,
   valid from 0 to 1000 °C, 1 to 5000 bar and 0.05 to 1.10 g/cm³.
-- **Implemented:** `hkf`'s `dielectric_constant_uematsu_1980.hpp`, selected
-  by `-dielectric uematsu_1980`. **Its coefficients are Johnson and
-  Norton's (1991)**, identical to Table 1 of Johnson et al. (1992), not
-  Uematsu and Franck's original ones (see "Findings" below).
+- **Implemented:** both, in `hkf`, with their ranges of validity in the
+  warnings of `check_dielectric`:
+  - Johnson and Norton: `dielectric_constant_johnson_norton_1991.hpp`,
+    `-dielectric johnson_norton_1991`; first named after Uematsu and Franck
+    (see "Findings" below);
+  - Uematsu and Franck: `dielectric_constant_uematsu_franck_1980.hpp`,
+    `-dielectric uematsu_franck_1980` (273.15-823.15 K, densities up to
+    1150 kg/m³, about 500 MPa). Its test compares it with the release's
+    table, computed with IFC-68 densities: within 0.3 % up to 100 MPa with
+    IAPWS-95 densities; 1.1 % at 500 MPa, where the table used Juza's
+    equation of state.
 
 ### Sverjensky et al. (2014)
 
@@ -377,15 +384,19 @@ equations for adjoining regions, Geochim. Cosmochim. Acta 53, 973-987
 
 ## Findings from the sources
 
-- **`uematsu_1980` is Johnson and Norton (1991).** The coefficients of
-  `hkf`'s `dielectric_constant_uematsu_1980.hpp` are those of Johnson et al.
-  (1992, Table 1), "modified from Johnson and Norton (1991, table 19)": the
-  functional form of Uematsu and Franck (1980) refitted by Johnson and
-  Norton. `-dielectric uematsu_1980` is therefore SUPCRT92's dielectric
-  constant (which explains why it reproduces SUPCRT92's ε at 25 °C, 78.24
-  against 78.25), and its range is Johnson and Norton's (0-1000 °C,
-  1-5000 bar, 0.05-1.10 g/cm³), not the 0-550 °C and 500 MPa used by the
-  warning of `check_dielectric`. See `TODO.md`.
+- **`uematsu_1980` was Johnson and Norton (1991).** The coefficients of
+  `hkf`'s `dielectric_constant_uematsu_1980.hpp` were those of Johnson et
+  al. (1992, Table 1), "modified from Johnson and Norton (1991, table 19)":
+  the functional form of Uematsu and Franck (1980) refitted by Johnson and
+  Norton, that is, SUPCRT92's dielectric constant (which explains why it
+  reproduced SUPCRT92's ε at 25 °C, 78.24 against 78.25), with Johnson and
+  Norton's range (0-1000 °C, 1-5000 bar, 0.05-1.10 g/cm³), not the
+  0-550 °C and 500 MPa its warning used. Renamed `johnson_norton_1991`, with
+  the right range. Uematsu and Franck's own formulation was added as
+  `uematsu_franck_1980`.
+- **`hkf`'s Johnson and Norton coefficient a₄** was 19.55210925 instead of
+  19.55210915 (Johnson et al., 1992, Table 1; SUPCRT92's `h2o92d.for`).
+  Corrected; the effect was negligible.
 - **Johnson et al. (1992), eqs. 59 and 60:** the c₁ terms are misprinted;
   SUPCRT92's code is right (`doc/models.md` in `hkf`).
 - **Johnson et al. (1992), eqs. 78-80** and SUPCRT92's code differ for the
@@ -395,8 +406,9 @@ equations for adjoining regions, Geochim. Cosmochim. Acta 53, 973-987
 - **SUPCRT92's constants:** 41.84004 cm³ bar/cal (hkf: 41.84, from
   4.184 J/cal), molar mass of water 18.0152 g/mol, gas constant
   1.9872 cal/mol/K.
-- **`hkf`'s Sverjensky et al. (2014)**: a comment gives its lower pressure
-  limit as 0.1 kbar; the paper says 1.0 kb (the code itself does not use it).
+- **`hkf`'s Sverjensky et al. (2014)**: a comment gave its lower pressure
+  limit as 0.1 kbar; the paper says 1.0 kb (the code itself does not use
+  it). Corrected.
 
 ## Available but not yet read
 
@@ -429,8 +441,8 @@ In the project's library, relevant to the open questions:
 - C. E. Harvie and J. H. Weare (1980), C. E. Harvie et al. (1984),
   L. N. Plummer et al. (1988, PHRQPITZ): PHREEQC's Pitzer model.
 
-Not in the library, cited by the project: Uematsu and Franck (1980), Johnson
-and Norton (1991, available but scanned without text, not read),
+Not in the library, cited by the project: Johnson and Norton (1991,
+available but scanned without text, not read),
 Shock et al. (1992), Helgeson (1969), Bradley and Pitzer (1979), Cox et al.
 (1989, CODATA key values), Maier and Kelley (1932), Huber et al. (2009,
 viscosity of water, IAPWS R12-08, used by PHREEQC), Appelo et al. (2014,
