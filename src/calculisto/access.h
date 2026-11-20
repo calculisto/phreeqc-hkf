@@ -102,6 +102,8 @@ namespace calculisto::phreeqc
         // State of the calculation.
         CALCULISTO_MEMBER (ah2o_x)
         CALCULISTO_MEMBER (tc_x)
+        CALCULISTO_MEMBER (tk_x)
+        CALCULISTO_MEMBER (mass_water_aq_x)
         CALCULISTO_MEMBER (patm_x)
 
         static bool

@@ -155,7 +155,8 @@ std::map<const std::string, Keywords::KEYWORDS>::value_type("surface_mix", 	    
 std::map<const std::string, Keywords::KEYWORDS>::value_type("mix_surface", 	                Keywords::KEY_SURFACE_MIX), // calculisto: comma added
 std::map<const std::string, Keywords::KEYWORDS>::value_type("calculisto_water_model",       Keywords::KEY_CALCULISTO_WATER_MODEL), // calculisto
 std::map<const std::string, Keywords::KEYWORDS>::value_type("calculisto_hkf_species",       Keywords::KEY_CALCULISTO_HKF_SPECIES), // calculisto
-std::map<const std::string, Keywords::KEYWORDS>::value_type("calculisto_hkf_phases",        Keywords::KEY_CALCULISTO_HKF_PHASES) // calculisto
+std::map<const std::string, Keywords::KEYWORDS>::value_type("calculisto_hkf_phases",        Keywords::KEY_CALCULISTO_HKF_PHASES), // calculisto
+std::map<const std::string, Keywords::KEYWORDS>::value_type("calculisto_activity_model",    Keywords::KEY_CALCULISTO_ACTIVITY_MODEL) // calculisto
 };
 const std::map<const std::string, Keywords::KEYWORDS> Keywords::phreeqc_keywords(temp_keywords, temp_keywords + sizeof temp_keywords / sizeof temp_keywords[0]);
 
@@ -243,6 +244,7 @@ std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_SSASSE
 std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_SURFACE_MIX,		            "SURFACE_MIX"), // calculisto: comma added
 std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_CALCULISTO_WATER_MODEL,    "CALCULISTO_WATER_MODEL"), // calculisto
 std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_CALCULISTO_HKF_SPECIES,    "CALCULISTO_HKF_SPECIES"), // calculisto
-std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_CALCULISTO_HKF_PHASES,     "CALCULISTO_HKF_PHASES") // calculisto
+std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_CALCULISTO_HKF_PHASES,     "CALCULISTO_HKF_PHASES"), // calculisto
+std::map<Keywords::KEYWORDS, const std::string>::value_type(Keywords::KEY_CALCULISTO_ACTIVITY_MODEL, "CALCULISTO_ACTIVITY_MODEL") // calculisto
 };
 const std::map<Keywords::KEYWORDS, const std::string> Keywords::phreeqc_keyword_names(temp_keyword_names, temp_keyword_names + sizeof temp_keyword_names / sizeof temp_keyword_names[0]);

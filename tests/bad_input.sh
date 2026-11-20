@@ -236,4 +236,19 @@ SOLUTION 1
     Ca 1
 END'
 
+check activity_model_unknown \
+    'CALCULISTO_ACTIVITY_MODEL: -model: unknown value "davies" (available: database, helgeson_nacl).' \
+    'CALCULISTO_ACTIVITY_MODEL
+    -model davies
+END'
+
+check activity_model_without_iapws95 \
+    'CALCULISTO_ACTIVITY_MODEL: -model helgeson_nacl requires -eos iapws95 and a dielectric model based on the density of water (-dielectric iapws, sverjensky_2014, johnson_norton_1991 or uematsu_franck_1980) in CALCULISTO_WATER_MODEL.' \
+    'CALCULISTO_ACTIVITY_MODEL
+    -model helgeson_nacl
+SOLUTION 1
+    Na 1
+    Cl 1
+END'
+
 exit $status

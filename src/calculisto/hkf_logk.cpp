@@ -86,6 +86,7 @@ namespace
 
         double T = -1, P = -1, rho = -1;
         std::optional<double> water_G;
+        std::optional<calculator::nacl_activity_t> nacl;
         std::optional<hkf::properties_h2o_t<double>> h2o;
         std::optional<double> electron;
         // Aqueous species: G (J/mol) and V (m3/mol).
@@ -109,6 +110,7 @@ namespace
         {
             h2o.reset ();
             water_G.reset ();
+            nacl.reset ();
             electron.reset ();
             species.clear ();
             phases.clear ();
@@ -234,5 +236,73 @@ namespace
                 .gibbs_energy;
         d->phases.emplace (name, G);
         return G;
+    }
+
+    // The activity model of Helgeson, Kirkham and Flowers (1981), revised
+    // with the equations of Tanger and Helgeson (1988) by Oelkers and
+    // Helgeson (1990, appendix B), for NaCl:
+    //
+    // - b_γ of NaCl from eq. B-12 (ν = 2):
+    //     −b_G = −b_G,ref + b_S,ref (T − Tr) + F (T, P),
+    //   where F has the form of the HKF equation for the Gibbs energy, with
+    //   the coefficients of Table A-1 and the Born term
+    //     â5 {ω (1/ε − 1) − ω_ref (1/ε_ref − 1) + ω_ref Y_ref (T − Tr)},
+    //   ω being the Born coefficient of NaCl, ω(Na+) + ω(Cl-), at T and P;
+    //   and b_γ = −b_G / (2 (2.303) R T).
+    // - å = rₑ(Na+) + rₑ(Cl-), rₑ = rₑ,ref + |z| g.
+    //
+    // Corrections to the paper (doc/TODO.md, "Activity model of the HKF
+    // databases"): eq. B-13 must read b_γ = −b_G / (2 (2.303) R T) (Helgeson
+    // et al., 1981, eqs. C-14 to C-17); â4 is 2.0302e4 in Table A-1 (the
+    // factor 1e4 is missing); the reference values are b_γ = 0.064 kg/mol
+    // (Table A-1 lists it as b_G) and b_S = (b_H − b_G) / Tr with
+    // b_H = 470 cal kg mol-2 (Helgeson et al., 1981, Table 9). With them,
+    // Table A-2 is reproduced within 0.005 up to 300 °C and 5 kb.
+    calculator::nacl_activity_t
+    calculator::nacl_activity ()
+    {
+        if (d->nacl)
+            return *d->nacl;
+        // cal, kg, mol, K, bar (Oelkers and Helgeson, 1990, Table A-1).
+        constexpr double a1 = 0.030056, a2 = -202.55, a3 = -2.9092,
+            a4 = 2.0302e4, a5 = -0.206, c1 = -1.50, c2 = 53300.;
+        constexpr double R = 1.987, ln10 = 2.303;   // as in the paper
+        constexpr double Tr = 298.15, Pr = 1., Theta = 228., Psi = 2600.;
+        constexpr double b_gamma_ref = 0.064;       // kg/mol
+        constexpr double b_H_ref = 470.;            // cal kg mol-2
+        const double b_G_ref = -2 * ln10 * R * Tr * b_gamma_ref;
+        const double b_S_ref = (b_H_ref - b_G_ref) / Tr;
+
+        const auto& h2o = d->water ();
+        const double T = d->T, P = d->P / 1e5;      // K, bar
+        static const auto na = hkf::database::supcrt92_prons.get_aqueous_species ("Na+");
+        static const auto cl = hkf::database::supcrt92_prons.get_aqueous_species ("Cl-");
+        const auto omega_na = std::get<0> (hkf::detail::omega_and_derivatives (na, h2o));
+        const auto omega_cl = std::get<0> (hkf::detail::omega_and_derivatives (cl, h2o));
+        const double omega = omega_na + omega_cl;
+        const double omega_ref = na.omega + cl.omega;
+        const double eps = -1 / h2o.born_z, eps_ref = -1 / h2o.born_z_ref;
+
+        const double lnP = std::log ((Psi + P) / (Psi + Pr));
+        const double F =
+            - c1 * (T * std::log (T / Tr) - T + Tr)
+            + a1 * (P - Pr) + a2 * lnP
+            - c2 * ((1 / (T - Theta) - 1 / (Tr - Theta)) * ((Theta - T) / Theta)
+                - T / (Theta * Theta) * std::log (Tr * (T - Theta) / (T * (Tr - Theta))))
+            + (a3 * (P - Pr) + a4 * lnP) / (T - Theta)
+            + a5 * (omega * (1 / eps - 1) - omega_ref * (1 / eps_ref - 1)
+                + omega_ref * h2o.born_y_ref * (T - Tr));
+        const double minus_b_G = -b_G_ref + b_S_ref * (T - Tr) + F;
+
+        // Effective electrostatic radii (Å): rₑ,ref = z² / (ω_ref / η + z / 3.082).
+        constexpr double eta = 0.166027e6;         // Å cal/mol
+        const double g = h2o.hkf_g;
+        const auto radius = [&] (const hkf::data_aqueous_species_t& s) {
+            return s.charge * s.charge / (s.omega / eta + s.charge / 3.082)
+                + std::fabs (s.charge) * g;
+        };
+        d->nacl = nacl_activity_t { minus_b_G / (2 * ln10 * R * T),
+            radius (na) + radius (cl) };
+        return *d->nacl;
     }
 } // namespace calculisto::phreeqc::hkf_logk

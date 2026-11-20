@@ -36,6 +36,7 @@
 | Default pressure with HKF | PHREEQC's: 1 atm, raised to the saturation pressure of the solution when lower (not SUPCRT92's 1 bar). |
 | Reference values of water with HKF | Per database: entry `H2O` of `CALCULISTO_HKF_SPECIES` (`-supcrt H2O` for SUPCRT92's convention, `-parameters G H S` otherwise); CODATA's by default. |
 | Standard state of gases with HKF | 1 atm, as PHREEQC's partial pressures: SUPCRT92's G (1 bar) + RT·ln(1.01325). |
+| Activity model of the HKF databases | Helgeson, Kirkham and Flowers (1981), revised by Oelkers and Helgeson (1990), for NaCl-dominated solutions (`CALCULISTO_ACTIVITY_MODEL -model helgeson_nacl`, see "Activity model"); chosen by the expert. More complex brines: future work. |
 | Units of inline HKF data | `-units si` (plain SI, the default) or `-units supcrt92` (SUPCRT92's printed values: cal, bar, cm³, with its scale factors); `hkf.dat` uses `supcrt92`. |
 
 Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
@@ -312,7 +313,7 @@ Lifetime:
 | `read.cpp` | one `case` per new keyword, forwarding to the extension's parsers |
 | `utilities.cpp` | hooks in `calc_rho_0` and `calc_dielectrics`, before the LLNL early return; in `calc_delta_v`, PHREEQC's volumes for the species whose volume HKF replaced |
 | `prep.cpp` | a `k_calc` variant taking the reaction itself; hooks in `calc_vm` and `calc_vm0`, before the LLNL early return; in `k_temp`, no skipping of species log K on pressure-only changes when HKF is active |
-| `model.cpp` | in `gammas`, outside the B-dot table's temperatures: a hook replaces the error by a warning and the nearest end of the table when the extension is active (Phase 2) |
+| `model.cpp` | in `gammas`, outside the B-dot table's temperatures: a hook replaces the error by a warning and the nearest end of the table when the extension is active (Phase 2); at the end of `gammas`, a hook for the activity model of `CALCULISTO_ACTIVITY_MODEL` |
 | `prep.cpp`, `print.cpp`, `basicsubs.cpp`, `tidy.cpp`, `inverse.cpp` | the ~15 calls of `k_calc` on a species' or phase's reaction switched to the reaction-based variant (see the list above) |
 
 The reaction-based `k_calc` asks the extension first: if HKF data are available
@@ -322,7 +323,7 @@ from `NAMED_EXPRESSIONS` or from `-add_logk`/`-add_constant` remain array-based.
 
 When no `CALCULISTO_` keyword is used, the extension pointer is null and PHREEQC
 behaves exactly as before. Every patched line carries a `// calculisto` marker and
-is listed in `PATCHES.md` (97 lines in 14 files), to keep `git subtree pull`
+is listed in `PATCHES.md` (103 lines in 14 files), to keep `git subtree pull`
 merges manageable. PHREEQC's own `CMakeLists.txt` is not modified.
 
 ## Keywords
@@ -431,6 +432,45 @@ HKF data require `-eos iapws95` and a density-based dielectric model (see
 `CALCULISTO_WATER_MODEL` can also be used on its own with PHREEQC's original
 databases (for example `phreeqc.dat`), to get IAPWS water with the original species
 models.
+
+## Activity model
+
+```
+CALCULISTO_ACTIVITY_MODEL
+    -model  helgeson_nacl           # or database (the default)
+```
+
+- `database` (the default): the activity model of the database, computed by
+  PHREEQC (Davies, WATEQ, B-dot of `LLNL_AQUEOUS_MODEL_PARAMETERS`…).
+- `helgeson_nacl`: the model of Helgeson, Kirkham and Flowers (1981), revised
+  with the equations of Tanger and Helgeson (1988) by Oelkers and Helgeson
+  (1990, appendix B), for NaCl-dominated solutions, chosen by the expert for
+  the HKF databases (see "Activity model of the HKF databases" in `TODO.md`):
+  - charged species: log γⱼ = −A_γ zⱼ² √Ī / (1 + å B_γ √Ī) + Γ_γ + b_γ Ī;
+  - neutral species: log γ = Γ_γ (γ = 1 on the mole fraction scale);
+  - A_γ and B_γ: PHREEQC's Debye-Hückel parameters from the selected water
+    model; Ī: PHREEQC's ionic strength; Γ_γ = −log(1 + 0.0180153 m*), m* the
+    sum of the molalities of the solute species;
+  - b_γ: the extended term parameter of NaCl at T and P, from eq. B-12 of
+    Oelkers and Helgeson with the Born functions of the selected water
+    model, corrected as described in `TODO.md` (`hkf_logk.cpp`,
+    `nacl_activity`);
+  - å = rₑ(Na⁺) + rₑ(Cl⁻) at T and P (rₑ = rₑ,ref + |z| g; 3.72 Å at 25 °C).
+- It requires `-eos iapws95` and a density-based dielectric model (an error
+  otherwise, when the activity coefficients are computed), and cannot be
+  used with the Pitzer or SIT models (an input error).
+- Implementation: a hook at the end of `Phreeqc::gammas` replaces the
+  activity coefficient (`lg`) and its derivative with respect to the ionic
+  strength (`dg`, for the Jacobian) of the aqueous species. The water
+  activity is still PHREEQC's.
+- Warnings: beyond 1000 °C or 5 kb (the range of b_γ); above an ionic
+  strength of 6 mol/kgw (the range of the comparison with Pitzer et al.,
+  1984); when Na⁺ and Cl⁻ make less than half of the ionic strength.
+- Tests (`tests/activity.cpp`): b_γ against Oelkers and Helgeson's Table A-2
+  (within 0.005 up to 300 °C and 5 kb, 0.01 to 800 °C, with Johnson and
+  Norton's dielectric constant); the mean activity coefficient of NaCl at
+  25 °C against Pitzer et al. (1984) (within 2.5 % from 0.1 to 6 mol/kg);
+  the activity coefficients PHREEQC uses against the formula; the warnings.
 
 ## IAPWS water
 
@@ -745,7 +785,9 @@ match the code.
    Born function Q; 0.1 cm³/mol for CO₂), the ionic-strength terms, the
    volumes of the model (density) against Basic `VM()`, LLNL-type databases
    (V = V°), species without HKF data, and the warning.
-5. **Standalone databases:** generator for `database/hkf.dat` (validated against
+5. **Standalone databases:** prerequisite done: the activity model
+   (`CALCULISTO_ACTIVITY_MODEL`, see "Activity model").
+   Generator for `database/hkf.dat` (validated against
    SUPCRT92 for a set of reactions) and converter for `database/thermoddem.dat`
    (validated against Thermoddem's log K points from 0 to 300 °C, at the pressures
    given with the points).
