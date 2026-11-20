@@ -235,6 +235,43 @@ compressibility is the more accurate).
       expressions and volume model) are used close to the critical point with
       IAPWS-95, until HKF (Phase 3) provides consistent log K there.
 
+### 11. Phase transitions crossed back by compression (HKF minerals)
+
+Found while checking `hkf` against SUPCRT92 (`doc/models.md` in `hkf`,
+"Transitions crossed back by compression"). For quartz, ferrosilite and
+enstatite, whose transition temperature depends on pressure, Johnson et al.
+(1992, eqs. 78–80) and SUPCRT92's code (`pttrms`, `reac92d.f`) differ above
+the 1-bar transition temperature when pressure brings back the
+low-temperature phase. The analysis in `hkf` shows that G from the paper is
+the consistent one (the code's G jumps across the phase boundary), S from the
+code is, and neither H is. `hkf` follows SUPCRT92's code for now. Effect: up
+to 43 cal/mol in G (0.01 in log K) for quartz at 700 °C, 4850 bar; 290 cal/mol
+in H.
+
+- [ ] Ask the expert: keep SUPCRT92's results (reproducibility), or switch to
+      the consistent form (G from eq. 78, S from the code, H corrected)?
+
+### 12. HKF outside SUPCRT92's range of validity
+
+SUPCRT92 doesn't report the properties of aqueous species outside the range
+of its equations (`blanks`, `rep92d.f`): for charged species, none where the
+density of water is below 0.35 g/cm³, nor where P < 500 bar and
+350 < T < 400 °C, and only G where P < 1000 bar and T > 350 °C; for neutral
+species, none below 0.05 g/cm³. It also sets the g-function to 0 above
+1000 °C or 5000 bar. `hkf` computes everywhere and flags nothing: the client
+applies the limits. Our principle is to warn, never refuse ("Validity
+ranges" in `plan.md`).
+
+Decided (see "Decisions taken", "Validity warnings of HKF").
+
+Note on expected differences with SUPCRT92: the water models differ (IAPWS-95
+and R8-97 against Haar-Gallagher-Kell and Johnson-Norton). End to end, log K
+of single species differ by up to 0.1–0.3 below 400 °C (worst: PO4-3),
+up to 1.7 between 400 and 600 °C and 4.7 up to 1000 °C at low density;
+common ions differ much less. The Phase 3 tests against SUPCRT92 use
+tolerances that depend on the conditions, or compare the HKF equations with
+`hkf` directly.
+
 ## Decisions taken
 
 - **Lifetime of the `CALCULISTO_` settings:** they persist across simulations: a
@@ -311,10 +348,11 @@ compressibility is the more accurate).
 - **Dielectric constant used by HKF:** the one selected by `-dielectric`
   (`iapws`, `sverjensky_2014` or `uematsu_1980`), so that HKF's Born functions
   and PHREEQC's Debye-Hückel parameters describe the same water. Rejected
-  alternative: always R8-97 (what `hkf::iapws_eos_t` does), with a warning
-  when `-dielectric` differs. `hkf` already provides the three models with the
+  alternative: always R8-97 (what `hkf::iapws_eos_t` did), with a warning
+  when `-dielectric` differs. `hkf` provides the three models with the
   derivatives the Born functions need (ε, ∂ε/∂ρ, ∂ε/∂T and their second
-  derivatives); `iapws_eos_t` must be made to accept the choice of model.
+  derivatives); `iapws_eos_t` takes the choice of model in its constructor
+  (`hkf::dielectric_model_t`, done before Phase 3).
   `-dielectric phreeqc` (allowed with `-eos iapws95`) is a fit in T and P
   only, without the second derivatives the Born functions need: HKF with it is
   an error, as with `-eos phreeqc` below.
@@ -338,6 +376,64 @@ compressibility is the more accurate).
   `CALCULISTO_HKF_SPECIES` and `CALCULISTO_HKF_PHASES` blocks taking their data
   from SUPCRT92 (`-supcrt`). A reaction for which any species lacks HKF data
   keeps PHREEQC's log K (see "Patches to PHREEQC" in `plan.md`).
+- **Units of the HKF data given inline** (`-parameters`): an option `-units`
+  in `CALCULISTO_HKF_SPECIES` and `CALCULISTO_HKF_PHASES`, with two values:
+  `si` (the default: plain SI, without scale factors) and `supcrt92`
+  (SUPCRT92's printed values: calorie, bar, cm³, with its scale factors).
+  Users familiar with SUPCRT92 can copy its values, but SI is the default, to
+  steer users towards it. `hkf.dat` sets `-units supcrt92`; the Thermoddem
+  converter writes SI. SUPCRT92's source code (`sup92d.f`, `reac92d.f`)
+  confirms its units, which are not CGS (whose energy unit is the erg), and
+  its scale factors. The option applies to the entries that follow it, and
+  goes back to `si` in each block, so that a database's choice does not
+  carry over into the user's blocks.
+
+- **Reference values of water with HKF:** per database, given by the entry
+  `H2O` of `CALCULISTO_HKF_SPECIES`: `-supcrt H2O` for SUPCRT92's convention
+  (Helgeson and Kirkham's triple-point values applied to IAPWS-95's enthalpy
+  and entropy), or `-parameters G H S` at 25 °C, 1 bar; CODATA's (Cox et al.,
+  1989) by default. Found while testing Phase 3: `hkf`'s water is CODATA's,
+  9.2 cal/mol above SUPCRT92's in G at 25 °C, which shifted log K by 0.0067
+  per H₂O with SUPCRT92's data (Kw −13.988 instead of −13.995). SUPCRT92's
+  species data were fitted with its values, Thermoddem's with CODATA's.
+  Rejected alternatives: always SUPCRT92's (Thermoddem would be off), or
+  keeping CODATA's (SUPCRT92's data would be off).
+- **Standard state of gases with HKF:** 1 atm, the unit of PHREEQC's partial
+  pressures, as for `H2O(g)` with IAPWS: SUPCRT92's Gibbs energy (1 bar) +
+  RT·ln(1.01325), +0.0057 in log K. The electron keeps SUPCRT92's convention
+  (the hydrogen electrode with H₂ at 1 bar).
+
+- **Validity warnings of HKF** (question 12): the reasons for SUPCRT92's limits
+  (Johnson et al., 1992, pp. 905–906 and 920–921) decide which ones still
+  apply with IAPWS water:
+  - the g function of charged species (Shock et al., 1992) was fitted to
+    values retrieved from supercritical dissociation constants of NaCl, which
+    exist only for densities ≥ 0.35 g/cm³: still applies (`hkf` uses the same
+    g);
+  - near the critical point, the uncertainties of g's derivatives are too
+    large: SUPCRT92 computes nothing for charged species between 350 and
+    400 °C below 500 bar, and only G below 1000 bar above 350 °C: still
+    applies (same g). The second region concerns the derivative properties
+    only (V, H, S, Cp), so not log K; it will matter for the volumes (Phase 4);
+  - 0.05–1.10 g/cm³ for neutral species, 1000 °C and 5 kbar: the range of
+    Johnson and Norton's (1991) dielectric constant, which we replaced (each
+    dielectric model has its own warning). 1000 °C and 5 kbar remain as the
+    range of the data the species' parameters were fitted to; below
+    0.05 g/cm³, the continuum picture of the solvent fails as well;
+  - minerals and gases: no limit in SUPCRT92, but extrapolations beyond
+    10 kbar and beyond the maximum temperature of the Maier-Kelley
+    coefficients (Helgeson et al., 1978).
+  Underlying all of these, the Born model treats water as a continuous
+  dielectric, which fails at low density, and near the critical point the
+  compressibility, and with it the volumes and heat capacities of ions,
+  diverge.
+  Warnings for log K, once per simulation (`extension.cpp`, `check_hkf`):
+  charged species below 0.35 g/cm³, and between 350 and 400 °C below
+  500 bar; neutral species below 0.05 g/cm³; aqueous species beyond 1000 °C
+  or 5 kbar; minerals and gases above 10 kbar, and each phase above its
+  maximum temperature. SUPCRT92's g = 0 above 1000 °C or 5000 bar, where
+  Shock et al.'s coefficients stop, is not followed: `hkf`'s g stays
+  continuous, with the warning.
 
 - **Thermoddem entries without HKF or Cp data** (173 of 1076 aqueous species
   without HKF parameters, 73 of them also without S; 204 of 776 minerals without
@@ -359,6 +455,11 @@ compressibility is the more accurate).
       `calc_rho_0` without assigning the result, which leaves `rho_0` in kg/m³
       instead of g/cm³ (see "Side effects of the hooked functions" in `plan.md`).
       Check first with a test case that it has a visible effect.
+- [ ] Report upstream (USGS): in `SOLID_SOLUTIONS`, `-temp` and `-tempc` add
+      298.15 instead of 273.15 to the temperature (`read.cpp`,
+      `read_solid_solutions`, `Set_tk(dummy + 298.15)`): `-temp 80` gives
+      378.15 K, as the printed description of the solid solution shows.
+      `-tempk` is right.
 - [ ] Report upstream (USGS) two memory issues found by AddressSanitizer while
       testing the extension's lifetime: `clean_up` (`structures.cpp`) deletes
       `user_print` without resetting the pointer, so a second `clean_up` (for
@@ -366,6 +467,31 @@ compressibility is the more accurate).
       reinitialized; and `InternalCopy` (`Phreeqc.cpp`) overwrites the
       `user_print` allocated by `initialize` with a copy, which leaks it (copy
       constructor and `operator=`).
+- [ ] The dielectric constant of Sverjensky et al. (2014) must not be used
+      outside its range of validity. The authors say so explicitly (p. 131,
+      just after eq. 8): the equation "is completely empirical and should only
+      be used between 100 and 1200 °C when the pressure is at least 1.0 kb";
+      no extrapolation was made below 1 kb or above 60 kb. Currently
+      `-dielectric sverjensky_2014` is only warned about outside 100–1200 °C,
+      1–60 kbar (`extension.cpp`, `check_dielectric`), following the general
+      rule "warn, never refuse" ("Validity ranges" in `plan.md`). Decide how
+      to enforce it: an error outside the range, or a fallback to another
+      model there (for example R8-97 below 1 kbar), and how HKF handles it
+      (its reference state, 25 °C and 1 bar, is outside the range: see
+      `doc/models.md` in `hkf`).
+- [ ] Phase 6 (H, S, Cp of reactions): SUPCRT92's data are not always
+      consistent between ΔfG, ΔfH and S. For calcite dissolution, ΔG + T·ΔS
+      from its data gives −2622.9 cal/mol at 25 °C, while ΔH from its
+      enthalpies of formation is −2633. PHREEQC's `DELTA_H_PHASE` (from the
+      temperature derivative of log K) follows G and S; `hkf`'s H follows
+      ΔfH. Decide which to report, and say so in the documentation.
+- [ ] Tutorials: step-by-step guides that show users what the extension
+      brings, one feature at a time: IAPWS water against PHREEQC's fits, the
+      dielectric models, HKF log K at high temperature and pressure (with
+      SUPCRT92's data, then inline data), the reference values of water, the
+      validity warnings, and the standalone databases. Each step runs as is
+      and compares with PHREEQC's original results. After the phases, with
+      the documentation (Phase 7).
 - [ ] Examples (`examples/`): add example 5 (quartz solubility at high
       temperature and pressure, compared with Manning, 1994) once HKF is
       available, and the HKF variants of examples 1 to 4.
@@ -375,6 +501,49 @@ compressibility is the more accurate).
       measured water contents of compressed CO₂ for example 4 (for example
       those compiled by Spycher et al., 2003). After all the phases are done.
 - [ ] Complete the Thermoddem section of `plan.md` once the activity model is chosen.
+- [x] `hkf`: checked against SUPCRT92 (its source code and its output on all
+      its species) and fixed during Phase 3; see `doc/models.md` in `hkf` for
+      the models, the comparison and the remaining differences:
+  - minerals: the heat capacity was not integrated beyond Tmax (aragonite
+    off by 7.9 kcal/mol at 1000 °C), and the segments and transition terms
+    across phase transitions were wrong (albite, 26 kcal/mol at 900 °C);
+    all 133 minerals with data now agree within 1 cal/mol;
+  - aqueous species: the a3/a4 term of H was wrong (up to 17 kcal/mol; G and
+    log K were not affected); the reference Born terms Z and Y at 25 °C,
+    1 bar were SUPCRT92's constants (Johnson-Norton dielectric constant)
+    whatever the water model, so that G ≠ ΔG°f at 25 °C, 1 bar (up to
+    15 cal/mol with R8-97, 280 cal/mol with Sverjensky et al., 2014): they
+    now come from the selected dielectric model;
+  - SUPCRT92's missing a1–a4 markers (`HNO3,aq`) are now recognised by
+    `get_aqueous_species`, which replaces them by 0 as SUPCRT92 does; the
+    extension still rejects such species (`hkf_data.cpp`, raw data);
+  - not relevant to us: SUPCRT92 computes STEAM (`H2O,g`) from its own water
+    equation of state above 99.63 °C, hkf from its Maier-Kelley coefficients.
+- [ ] `hkf`: the Gibbs energy of water of `iapws_eos_t` is anchored on CODATA's
+      values (G = −237.140 kJ/mol at 25 °C), while SUPCRT92's data, built
+      into `hkf`, were fitted with −56687 cal/mol (9.2 cal/mol lower). The
+      extension doesn't use it (it computes G of water from IAPWS-95's h and
+      s with the reference values of the database, see "Computing log K with
+      HKF" in `plan.md`), but `hkf`'s reaction code does. Consider taking the
+      reference values as a parameter in `hkf`. Minor: its G uses
+      s + 3.51562 kJ/kg/K and its S s + 3.515615 (a difference of
+      9·10⁻⁵ J/mol/K, negligible).
+- [ ] HKF data of gases given inline: `-parameters` in
+      `CALCULISTO_HKF_PHASES` describes a mineral, so a gas given that way
+      gets no conversion of its standard state to 1 atm (0.0057 in log K).
+      Needed for Thermoddem's gases (Phase 5): add a way to mark an entry as
+      a gas (an option, or the phase's critical constants in PHREEQC).
+- [ ] `-supcrt` maps a PHREEQC name to a SUPCRT92 name without checking that
+      they are the same chemical formula. A species written differently
+      (phreeqc.dat's `H4SiO4` against SUPCRT92's `SiO2,aq`, which differ by
+      2 H₂O) gives a wrong log K silently. Consider checking the elemental
+      composition and charge against SUPCRT92's formula.
+- [ ] Note for the Phase 3 tests and the examples: `phreeqc.dat`'s log K of
+      `O2` (`2 H2O = O2 + 4 H+ + 4 e-`) at high temperature is far from
+      SUPCRT92's (−51.3 against −37.95 at 300 °C; its analytical expression
+      contradicts its own ΔH, which gives about −37.4). With SUPCRT92's O₂,
+      PHREEQC's default pe of 4 makes O₂ absurdly concentrated above about
+      250 °C, and the calculation fails to converge: give a lower pe.
 - [ ] Compare our Thermoddem conversion with the one shipped with PHREEQC,
       `phreeqc3/database/PHREEQC_ThermoddemV1.10_15Dec2020.dat` (Thermoddem
       MAJ2020, converted by the BRGM's ThermoBridge 1.0.3.4): choice of master
@@ -392,9 +561,10 @@ compressibility is the more accurate).
         law at low salinity, and against measured vapor pressures of brines;
   - [ ] HKF: standard properties of species and log K of reactions against SUPCRT92
         reference values, with tolerances for the different water models;
-  - [ ] consistency: the equilibrium, the printed saturation indices, the Basic
+  - [x] consistency: the equilibrium, the printed saturation indices, the Basic
         `SI()` and `LK_PHASE()` functions, the solid-solution calculations and
-        inverse modeling all use the same log K;
+        inverse modeling all use the same log K (`tests/hkf_logk.cpp`, with
+        also `LK_SPECIES`, `DELTA_H_PHASE` and the pe of redox couples);
   - [ ] volumes: solution density and Basic `VM()` with HKF volumes;
   - [ ] databases: `database/hkf.dat` against SUPCRT92 for a set of reactions,
         `database/thermoddem.dat` against Thermoddem's log K points (0–300 °C, at

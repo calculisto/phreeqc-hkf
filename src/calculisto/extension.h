@@ -9,6 +9,8 @@
 #include <string>
 
 #include "hooks.h"
+#include "hkf_data.h"
+#include "hkf_logk.h"
 #include "water.h"
 
 namespace calculisto::phreeqc
@@ -51,6 +53,26 @@ namespace calculisto::phreeqc
         {
             return eos == water_eos::phreeqc
                 && dielectric == dielectric_model::phreeqc;
+        }
+
+        // HKF data read from CALCULISTO_HKF_SPECIES and
+        // CALCULISTO_HKF_PHASES, by PHREEQC name (species or phase). Like
+        // PHREEQC's own species data, they persist until another block
+        // redefines them or a new database is loaded.
+        std::map<std::string, hkf_data::aqueous_species> hkf_species;
+        std::map<std::string, hkf_data::phase> hkf_phases;
+        // Reference values of water (entry H2O of CALCULISTO_HKF_SPECIES).
+        hkf_data::water_reference hkf_water;
+
+        // Gibbs energies from the HKF data at the last state of water used
+        // (a cache, cleared when the data change).
+        hkf_logk::calculator hkf;
+
+        // True when HKF data have been read.
+        bool
+        has_hkf_data () const
+        {
+            return !hkf_species.empty () || !hkf_phases.empty ();
         }
 
         // Caches (not settings) of the last values computed: the IAPWS-95

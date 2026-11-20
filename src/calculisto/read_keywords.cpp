@@ -1,9 +1,9 @@
 // Parsers for the data blocks of the CALCULISTO_ keywords (doc/plan.md,
 // "Keywords").
-//
-// HKF data are not supported yet (Phase 3): they are an input error.
 
+#include <cstdlib>
 #include <string>
+#include <vector>
 
 #include "access.h"
 
@@ -127,24 +127,179 @@ namespace
             access::invalidate_k_temp (p);
     }
 
-    // CALCULISTO_HKF_SPECIES and CALCULISTO_HKF_PHASES: HKF data are not
-    // supported yet; an empty block is accepted.
-    void
-    read_hkf_data (Phreeqc& p, const std::string& keyword)
+    // The values of an option line (numbers only). Returns false, after
+    // reporting the error, if a token is not a number.
+    bool
+    read_numbers (Phreeqc& p, const std::string& context, const char* next_char,
+        std::vector<double>& values)
     {
-        for (;;)
+        values.clear ();
+        for (std::string token; Phreeqc::copy_token (token, &next_char) != EMPTY;)
+        {
+            char* end = nullptr;
+            const double value = std::strtod (token.c_str (), &end);
+            if (end == token.c_str () || *end != '\0')
+            {
+                access::input_error (p, context + ": \"" + token
+                    + "\" is not a number.");
+                access::error_detail (p, access::line_save (p));
+                return false;
+            }
+            values.push_back (value);
+        }
+        return true;
+    }
+
+    // CALCULISTO_HKF_SPECIES and CALCULISTO_HKF_PHASES
+    //     -units  si | supcrt92     # for the -parameters lines that follow
+    // NAME                          # PHREEQC species or phase
+    //     -supcrt      SUPCRT92_NAME
+    //     -parameters  values...
+    //
+    // Each entry takes its data either from SUPCRT92 or from -parameters
+    // (doc/plan.md, "Keywords"). The units go back to SI at the start of
+    // each block.
+    void
+    read_hkf_data (Phreeqc& p, extension& e, bool phases)
+    {
+        const std::string keyword = phases ? "CALCULISTO_HKF_PHASES"
+                                           : "CALCULISTO_HKF_SPECIES";
+        const char* opt_list[] = {
+            "units",        // 0
+            "supcrt",       // 1
+            "parameters",   // 2
+        };
+        const int count_opt_list = 3;
+        hkf_data::units units = hkf_data::units::si;
+        std::string name;           // current entry
+        bool has_data = false;
+        std::vector<double> values;
+
+        // An entry without data is an error.
+        const auto finish_entry = [&] {
+            if (!name.empty () && !has_data)
+                access::input_error (p, keyword + ": " + name
+                    + ": no data (-supcrt or -parameters).");
+        };
+        // An option that needs an entry, and at most one source of data.
+        const auto check_entry = [&] (const std::string& option) {
+            if (name.empty ())
+            {
+                access::input_error (p, keyword + ": " + option
+                    + " before the name of a "
+                    + (phases ? "phase." : "species."));
+                access::error_detail (p, access::line_save (p));
+                return false;
+            }
+            if (has_data)
+            {
+                access::input_error (p, keyword + ": " + name + ": data "
+                    "given twice (use either -supcrt or -parameters).");
+                access::error_detail (p, access::line_save (p));
+                return false;
+            }
+            return true;
+        };
+        const auto report = [&] (const hkf_data::failure_e& error) {
+            access::input_error (p, keyword + ": " + name + ": " + error.what ());
+            access::error_detail (p, access::line_save (p));
+        };
+
+        for (bool done = false; !done;)
         {
             const char* next_char = nullptr;
-            switch (access::get_option (p, nullptr, 0, &next_char))
+            switch (access::get_option (p, opt_list, count_opt_list, &next_char))
             {
             case OPTION_EOF:
             case OPTION_KEYWORD:
-                return;
-            default:
-                access::input_error (p, keyword
-                    + ": HKF data are not supported yet.");
-                access::error_detail (p, access::line_save (p));
+                finish_entry ();
+                done = true;
                 break;
+            case OPTION_ERROR:
+                break;
+            case OPTION_DEFAULT:
+            {
+                // A new entry: the name of a species or phase.
+                finish_entry ();
+                std::string token;
+                Phreeqc::copy_token (name, &next_char);
+                has_data = false;
+                if (Phreeqc::copy_token (token, &next_char) != EMPTY)
+                {
+                    access::input_error (p, keyword + ": " + name
+                        + ": unexpected \"" + token + "\" after the name.");
+                    access::error_detail (p, access::line_save (p));
+                }
+                break;
+            }
+            case 0:
+            {
+                const std::string value = next_token (next_char);
+                if (value == "si")
+                    units = hkf_data::units::si;
+                else if (value == "supcrt92")
+                    units = hkf_data::units::supcrt92;
+                else
+                    bad_value (p, keyword, "-units", value, "si, supcrt92");
+                break;
+            }
+            case 1:
+            {
+                if (!check_entry ("-supcrt"))
+                    break;
+                std::string supcrt_name, extra;
+                Phreeqc::copy_token (supcrt_name, &next_char);
+                if (supcrt_name.empty ()
+                    || Phreeqc::copy_token (extra, &next_char) != EMPTY)
+                {
+                    access::input_error (p, keyword + ": " + name
+                        + ": -supcrt takes one SUPCRT92 name.");
+                    access::error_detail (p, access::line_save (p));
+                    break;
+                }
+                try
+                {
+                    if (phases)
+                        e.hkf_phases[name] = hkf_data::supcrt92_phase (supcrt_name);
+                    else if (name == "H2O")
+                        e.hkf_water = hkf_data::supcrt92_water (supcrt_name);
+                    else
+                        e.hkf_species[name]
+                            = hkf_data::supcrt92_aqueous_species (supcrt_name);
+                    has_data = true;
+                }
+                catch (const hkf_data::failure_e& error)
+                {
+                    report (error);
+                }
+                break;
+            }
+            case 2:
+            {
+                if (!check_entry ("-parameters"))
+                    break;
+                if (!read_numbers (p, keyword + ": " + name + ": -parameters",
+                        next_char, values))
+                    break;
+                try
+                {
+                    if (phases)
+                        e.hkf_phases[name]
+                            = hkf_data::phase_from_parameters (values, units);
+                    else if (name == "H2O")
+                        e.hkf_water
+                            = hkf_data::water_from_parameters (values, units);
+                    else
+                        e.hkf_species[name]
+                            = hkf_data::aqueous_from_parameters (values, units);
+                    has_data = true;
+                }
+                catch (const hkf_data::failure_e& error)
+                {
+                    report (error);
+                }
+                break;
+            }
             }
         }
     }
@@ -162,10 +317,11 @@ namespace
             read_water_model (p, *e);
             break;
         case Keywords::KEY_CALCULISTO_HKF_SPECIES:
-            read_hkf_data (p, "CALCULISTO_HKF_SPECIES");
-            break;
         case Keywords::KEY_CALCULISTO_HKF_PHASES:
-            read_hkf_data (p, "CALCULISTO_HKF_PHASES");
+            read_hkf_data (p, *e, key == Keywords::KEY_CALCULISTO_HKF_PHASES);
+            // The log K change with the data.
+            e->hkf.clear ();
+            access::invalidate_k_temp (p);
             break;
         default:
             break;
