@@ -6,6 +6,7 @@
 #pragma once
 
 #include <map>
+#include <set>
 #include <string>
 #include <unordered_map>
 
@@ -75,6 +76,10 @@ namespace calculisto::phreeqc
         std::map<std::string, hkf_data::phase> hkf_phases;
         // Reference values of water (entry H2O of CALCULISTO_HKF_SPECIES).
         hkf_data::water_reference hkf_water;
+        // Entries whose SUPCRT92 formula was checked against the PHREEQC
+        // species or phase ("s:NAME" or "p:NAME"); cleared when the data
+        // change.
+        std::set<std::string> formulas_checked;
 
         // Gibbs energies from the HKF data at the last state of water used
         // (a cache, cleared when the data change).

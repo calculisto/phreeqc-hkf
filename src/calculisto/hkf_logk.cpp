@@ -213,8 +213,14 @@ namespace
             auto x = data.data;
             x.charge = charge;
             const auto p = hkf::compute_properties (x, d->T, d->P, d->water ());
-            it = d->species.emplace (name, impl::gv { p.gibbs_energy,
-                p.volume }).first;
+            double G = p.gibbs_energy, V = p.volume;
+            if (data.hydration != 0)
+            {
+                namespace iapws = calculisto::thermodynamics::iapws;
+                G += data.hydration * water ();
+                V += data.hydration * iapws::molar_mass / d->rho;
+            }
+            it = d->species.emplace (name, impl::gv { G, V }).first;
         }
         return { it->second.G, it->second.V };
     }

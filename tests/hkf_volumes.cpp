@@ -7,8 +7,9 @@
 // computed by SUPCRT92 itself (with tolerances for the different water
 // models), the ionic-strength terms, the agreement of the volumes of the
 // model (calc_vm, used for the density) with Basic VM (calc_vm0), LLNL-type
-// databases, species without HKF data, and the warning where SUPCRT92
-// computes only the Gibbs energy of charged species.
+// databases, species without HKF data, the warning where SUPCRT92
+// computes only the Gibbs energy of charged species, and volumes asked at
+// 1 atm above 100 C.
 //
 // Usage: test_hkf_volumes DATABASE_DIRECTORY
 
@@ -219,6 +220,21 @@ Ca+2
         check (a.count (warning) == 1, "400 C, 500 bar: warning, once");
         check (b.count (warning) == 0, "300 C, 500 bar: no warning");
     }
+
+    // PHREEQC's specific conductance (calc_SC) asks for volumes at 1 atm
+    // (calc_vm0) at the temperature of the solution: at 350 C, there is no
+    // liquid water at 1 atm, and the pressure is raised to the saturation
+    // pressure.
+    void
+    test_conductance (const std::string& database)
+    {
+        std::cout << "-- volumes at 1 atm above 100 C (specific conductance)\n";
+        instance i (database);
+        check (i.run (hkf_blocks + solution (350, 1, 1, 1, 0)) == 0,
+            "350 C: the specific conductance is computed");
+        check (std::isfinite (i.p->calc_SC ()) && i.p->calc_SC () > 0,
+            "350 C: specific conductance positive");
+    }
 } // namespace
 
 int
@@ -237,6 +253,7 @@ main (int argc, char* argv[])
         test_ionic_strength (phreeqc_dat);
         test_llnl (read_file (directory + "/llnl.dat"));
         test_warning (phreeqc_dat);
+        test_conductance (phreeqc_dat);
     }
     catch (const std::exception& x)
     {

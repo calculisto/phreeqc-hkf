@@ -600,16 +600,30 @@ tolerances that depend on the conditions, or compare the HKF equations with
       reference values as a parameter in `hkf`. Minor: its G uses
       s + 3.51562 kJ/kg/K and its S s + 3.515615 (a difference of
       9·10⁻⁵ J/mol/K, negligible).
-- [ ] HKF data of gases given inline: `-parameters` in
+- [x] HKF data of gases given inline: `-parameters` in
       `CALCULISTO_HKF_PHASES` describes a mineral, so a gas given that way
       gets no conversion of its standard state to 1 atm (0.0057 in log K).
       Needed for Thermoddem's gases (Phase 5): add a way to mark an entry as
       a gas (an option, or the phase's critical constants in PHREEQC).
-- [ ] `-supcrt` maps a PHREEQC name to a SUPCRT92 name without checking that
+      Done: `-gas_parameters G H S a b c [Tmax]`.
+- [x] `-supcrt` maps a PHREEQC name to a SUPCRT92 name without checking that
       they are the same chemical formula. A species written differently
       (phreeqc.dat's `H4SiO4` against SUPCRT92's `SiO2,aq`, which differ by
       2 H₂O) gives a wrong log K silently. Consider checking the elemental
       composition and charge against SUPCRT92's formula.
+      Done: the elemental composition is checked the first time the entry is
+      used (the charge was already checked); `-hydration n` gives a species
+      the data of one written with n fewer waters (`H4SiO4` from `SiO2,aq`),
+      and the error suggests it when the difference is n H₂O.
+- [ ] Check systematically the mismatches between the databases we use
+      (phreeqc.dat, llnl.dat, Thermoddem, SUPCRT92 and its successors): the
+      same species or phase written with other formulas (waters of hydration:
+      `H4SiO4`/`SiO2,aq`, `H3SiO4-`/`HSiO3-`, `Al(OH)3`/`HAlO2,aq`,
+      `B(OH)4-`/`BO2-`; minerals per other formula units), other names for
+      the same entry, and the same name for different entries. A tool that
+      lists, for each database pair, the entries matched by name or formula
+      and the differences, to build and check the `-supcrt` mappings and
+      `-hydration` of the generated databases (Phase 5).
 - [ ] Note for the Phase 3 tests and the examples: `phreeqc.dat`'s log K of
       `O2` (`2 H2O = O2 + 4 H+ + 4 e-`) at high temperature is far from
       SUPCRT92's (−51.3 against −37.95 at 300 °C; its analytical expression

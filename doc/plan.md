@@ -396,10 +396,27 @@ CO2(g)
   rejects entries without usable data: SUPCRT92's markers of missing values
   (999999 for the Gibbs energy of minerals and gases, 999 for a1–a4 of
   aqueous species) are errors. Missing phase-transition values are taken as 0,
-  as SUPCRT92 does (`rep92d.f`).
-- `-parameters` of a phase describes a mineral without phase transition (a
-  gas is given with V = 0, as in SUPCRT92); minerals with phase transitions
-  come from `-supcrt`. Without Tmax, the heat capacity has no maximum
+  as SUPCRT92 does (`rep92d.f`). The first time a log K uses the entry, its
+  elemental composition (SUPCRT92's elemental formula) is compared with that
+  of the PHREEQC species or phase: a difference is an error (a species
+  written differently, as `H4SiO4` and `SiO2,aq`, would otherwise give a
+  wrong log K silently). When an aqueous species differs by n H₂O, the
+  message suggests `-hydration`.
+- `-hydration n` (aqueous species only, before or after the data): the
+  PHREEQC species is the species of the data plus n H₂O, by the convention
+  that waters of hydration are part of the solvent: G = G(data) + n G(H₂O)
+  and V = V(data) + n V(H₂O) at any T and P, with G(H₂O) from the reference
+  values of the database. For example `H4SiO4` with `-supcrt SiO2,aq` and
+  `-hydration 2`, or `H3SiO4-` with `HSiO3-` and `-hydration 1`; n may be
+  negative. The formula check then includes the n H₂O. It is refused for
+  phases: a hydrated mineral (gypsum) is a different phase from the
+  anhydrous one (anhydrite), not the same phase written differently.
+- `-parameters` of a phase describes a mineral without phase transition;
+  minerals with phase transitions come from `-supcrt`. A gas is given with
+  `-gas_parameters G H S a b c [Tmax]` (no volume; standard state the ideal
+  gas at 1 bar, converted to 1 atm like SUPCRT92's gases; in the units of
+  `-units`, with SUPCRT92's scale factors b × 10³ and c × 10⁻⁵ for
+  `supcrt92`). Without Tmax, the heat capacity has no maximum
   temperature. The charge of an aqueous species given with `-parameters` is
   taken from the PHREEQC species.
 - `-units` applies to the `-parameters` lines that follow it in the block, and
@@ -608,7 +625,11 @@ Warnings are issued for:
   outside that model's range whatever the conditions;
 - the activity model: B-dot parameters tabulated over a limited temperature
   range (0–300 °C for Thermoddem and `llnl.dat`), see below;
-- the log K polynomials used as fallback (0–300 °C, saturation pressure);
+- the log K polynomials used as fallback (0–300 °C, saturation pressure):
+  when HKF data are present, a reaction that keeps the database's log K
+  expression (one of its species or phases has no HKF data) gives a warning,
+  and another one outside 0–300 °C or above the saturation pressure
+  (`warn_fallback` in `extension.cpp`);
 - Thermoddem's per-mineral `Tmax` and the temperature range of the
   Maier-Kelley heat capacities.
 

@@ -284,6 +284,77 @@ namespace
         return V;
     }
 
+    // The elemental composition of a PHREEQC species or phase.
+    hkf_data::composition
+    composition_of (const std::vector<elt_list>& elements)
+    {
+        hkf_data::composition c;
+        for (const auto& e : elements)
+        {
+            if (e.elt == nullptr)
+                break;
+            if (e.coef != 0)
+                c[e.elt->name] += e.coef;
+        }
+        return c;
+    }
+
+    // Checks, once, that the SUPCRT92 entry given to a PHREEQC species or
+    // phase, plus its waters of hydration (-hydration, aqueous species
+    // only), has the same elemental composition (a species written
+    // differently, as H4SiO4 and SiO2,aq without -hydration 2, would give a
+    // wrong log K).
+    void
+    check_formula (extension& e, const std::string& key, const char* name,
+        std::string source, hkf_data::composition supcrt,
+        const std::vector<elt_list>& phreeqc, bool species = false,
+        double hydration = 0)
+    {
+        if (supcrt.empty () || e.formulas_checked.contains (key))
+            return;
+        if (hydration != 0)
+        {
+            supcrt["H"] += 2 * hydration;
+            supcrt["O"] += hydration;
+            std::erase_if (supcrt, [] (const auto& x) {
+                return std::fabs (x.second) < 1e-6; });
+            source += " with -hydration " + num (hydration);
+        }
+        const auto c = composition_of (phreeqc);
+        bool same = c.size () == supcrt.size ();
+        for (const auto& [element, n] : supcrt)
+        {
+            const auto it = c.find (element);
+            same = same && it != c.end () && std::fabs (it->second - n) < 1e-6;
+        }
+        if (!same)
+        {
+            // An aqueous species that differs by n H2O may be the same
+            // species written with other waters of hydration.
+            std::string hint;
+            if (species)
+            {
+                auto diff = c;
+                for (const auto& [element, n] : supcrt)
+                    diff[element] -= n;
+                std::erase_if (diff, [] (const auto& x) {
+                    return std::fabs (x.second) < 1e-6; });
+                if (diff.size () == 2 && diff.contains ("H")
+                    && diff.contains ("O")
+                    && std::fabs (diff["H"] - 2 * diff["O"]) < 1e-6)
+                    hint = " The difference is " + num (diff["O"]) + " H2O: if "
+                        "the species is the same, written with other waters "
+                        "of hydration, add -hydration " + num (diff["O"]
+                        + hydration) + ".";
+            }
+            throw water::failure_e ("HKF data of " + std::string (name) + " ("
+                + source + "): its composition, " + hkf_data::to_string (supcrt)
+                + ", differs from that of " + name + ", "
+                + hkf_data::to_string (c) + "." + hint);
+        }
+        e.formulas_checked.insert (key);
+    }
+
     // A token of a PHREEQC reaction: its species (null for the phase of a
     // phase reaction), name and coefficient.
     struct token_t
@@ -379,6 +450,41 @@ namespace
         }
     }
 
+    // A reaction that keeps the log K of the database (its log K expression)
+    // although HKF data are present: one of its species or phases has no
+    // HKF data (for example a Thermoddem entry without HKF parameters).
+    // Warns once per simulation, and again outside the range in which such
+    // expressions are usually fitted (0 to 300 C, along the saturation curve).
+    // Identity reactions, and those of H2O, H+, e-, exchange and surface
+    // species, are not concerned.
+    void
+    warn_fallback (Phreeqc& p, extension& e, const std::vector<token_t>& tokens,
+        double T, double P)
+    {
+        const token_t& t0 = tokens[0];
+        if (t0.s != nullptr && t0.s->type != AQ)
+            return;
+        if (tokens.size () == 2 && tokens[1].s == t0.s && t0.s != nullptr)
+            return;
+        for (const auto& t : tokens)
+            if (t.s != nullptr && t.s->type >= EX)
+                return;
+        const std::string name = t0.s ? t0.s->name : (t0.name ? t0.name : "?");
+        warn_once (p, e, "hkf.fallback", "HKF: some species or phases have no "
+            "HKF data (or a species of their reaction has none): their log K "
+            "is computed from the database's log K expression (e.g. " + name
+            + ").");
+        const double tc = T - kelvin;
+        const double p_sat = T < water::critical_temperature
+            ? saturation (e, T).pressure : 0.;
+        if (tc < 0. || tc > 300. || P > 1.05 * std::max (atm, p_sat))
+            warn_once (p, e, "hkf.fallback.range", "HKF: log K of species or "
+                "phases without HKF data, computed from the database's log K "
+                "expressions" + at (T, P) + ": such expressions are usually "
+                "fitted from 0 to 300 C along the saturation curve, and may be "
+                "inaccurate here (e.g. " + name + ").");
+    }
+
     // The log K of a reaction from the HKF data (doc/plan.md, "Computing log K
     // with HKF"), when every token has HKF data (H2O, H+ and e- have
     // theirs implicitly) and at least one has explicit data. tokens[0] is
@@ -404,13 +510,19 @@ namespace
             if (t.s == nullptr)
             {
                 if (!t.name || !e.hkf_phases.contains (t.name))
+                {
+                    warn_fallback (p, e, tokens, T, P);
                     return false;
+                }
                 with_data = t.name;
             }
             else if (t.s == h2o || t.s == hplus || t.s == eminus)
                 continue;
             else if (!e.hkf_species.contains (t.s->name))
+            {
+                warn_fallback (p, e, tokens, T, P);
                 return false;
+            }
             else
                 with_data = t.s->name;
         }
@@ -435,7 +547,14 @@ namespace
             // G of each token, J/mol.
             const auto gibbs = [&] (const token_t& t) {
                 if (t.s == nullptr)
-                    return e.hkf.phase (t.name, e.hkf_phases.at (t.name));
+                {
+                    const auto& data = e.hkf_phases.at (t.name);
+                    if (!data.elements.empty ())
+                        if (const phase* ph = access::phase_bsearch (p, t.name))
+                            check_formula (e, std::string ("p:") + t.name,
+                                t.name, data.source, data.elements, ph->next_elt);
+                    return e.hkf.phase (t.name, data);
+                }
                 if (t.s == h2o)
                     return e.hkf.water ();
                 if (t.s == hplus)
@@ -443,6 +562,9 @@ namespace
                 if (t.s == eminus)
                     return e.hkf.electron ();
                 const auto& data = e.hkf_species.at (t.s->name);
+                check_formula (e, std::string ("s:") + t.s->name, t.s->name,
+                    data.source, data.elements, t.s->next_elt, true,
+                    data.hydration);
                 if (data.charge_known && data.data.charge != t.s->z)
                     throw water::failure_e ("HKF data of " + std::string (
                         t.s->name) + " (" + data.source + "): charge "
@@ -750,7 +872,16 @@ namespace
         std::string failure;
         try
         {
-            const double T = tc + kelvin, P = pa * atm;
+            // The pressure is raised to the saturation pressure of pure water
+            // (below the critical temperature), or to the pressure of the
+            // solution (above), where liquid water exists: PHREEQC asks for
+            // volumes at 1 atm (in calc_SC) at any temperature.
+            const double T = tc + kelvin;
+            double P = pa * atm;
+            if (T < water::critical_temperature)
+                P = std::max (P, saturation (*e, T).pressure);
+            else
+                P = std::max (P, access::patm_x (p) * atm);
             set_hkf_state (*e, T, P);
             result = hkf_volume (p, *e, s, it->second, T, P, mu);
             return true;

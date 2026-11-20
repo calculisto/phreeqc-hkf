@@ -59,10 +59,12 @@ namespace calculisto::phreeqc::hkf_logk
         // SUPCRT92 (standard state 1 bar).
         double electron ();
         // An aqueous species, with the given charge (used for its Born
-        // coefficient). name is the key of the cache.
+        // coefficient), and its waters of hydration if any. name is the key
+        // of the cache.
         double species (const std::string& name,
             const hkf_data::aqueous_species& data, double charge);
-        // The standard molal volume of an aqueous species, m3/mol.
+        // The standard molal volume of an aqueous species, m3/mol (with its
+        // waters of hydration).
         double volume (const std::string& name,
             const hkf_data::aqueous_species& data, double charge);
         // A phase. The standard state of gases is converted to 1 atm, the

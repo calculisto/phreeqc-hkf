@@ -226,15 +226,111 @@ SOLUTION 1
 END'
 
 check hkf_logk_charge \
-    'HKF data of Ca+2 (SUPCRT92 Na+): charge 1, while the species has charge 2.' \
+    'HKF data of Fe+3 (SUPCRT92 Fe+2): charge 2, while the species has charge 3.' \
+    'CALCULISTO_WATER_MODEL
+    -eos iapws95
+CALCULISTO_HKF_SPECIES
+Fe+2
+    -supcrt Fe+2
+Fe+3
+    -supcrt Fe+2
+SOLUTION 1
+    Fe(3) 1
+    pe 15
+END'
+
+check hkf_logk_composition \
+    'HKF data of H4SiO4 (SUPCRT92 SiO2,aq): its composition, O2 Si1, differs from that of H4SiO4, H4 O4 Si1. The difference is 2 H2O: if the species is the same, written with other waters of hydration, add -hydration 2.' \
+    'CALCULISTO_WATER_MODEL
+    -eos iapws95
+CALCULISTO_HKF_SPECIES
+H4SiO4
+    -supcrt SiO2,aq
+SOLUTION 1
+    Si 1
+END'
+
+check hkf_hydration_wrong \
+    'HKF data of H4SiO4 (SUPCRT92 SiO2,aq with -hydration 1): its composition, H2 O3 Si1, differs from that of H4SiO4, H4 O4 Si1. The difference is 1 H2O: if the species is the same, written with other waters of hydration, add -hydration 2.' \
+    'CALCULISTO_WATER_MODEL
+    -eos iapws95
+CALCULISTO_HKF_SPECIES
+H4SiO4
+    -supcrt SiO2,aq
+    -hydration 1
+SOLUTION 1
+    Si 1
+END'
+
+check hkf_composition_mineral_no_hint \
+    'HKF data of Gypsum (SUPCRT92 ANHYDRITE): its composition, Ca1 O4 S1, differs from that of Gypsum, Ca1 H4 O6 S1.' \
     'CALCULISTO_WATER_MODEL
     -eos iapws95
 CALCULISTO_HKF_SPECIES
 Ca+2
-    -supcrt Na+
+    -supcrt Ca+2
+SO4-2
+    -supcrt SO4-2
+CALCULISTO_HKF_PHASES
+Gypsum
+    -supcrt ANHYDRITE
 SOLUTION 1
     Ca 1
+    S(6) 1
 END'
+
+check hkf_hydration_phase \
+    'CALCULISTO_HKF_PHASES: -hydration is for aqueous species (a hydrated mineral is a different phase).' \
+    'CALCULISTO_HKF_PHASES
+Gypsum
+    -supcrt ANHYDRITE
+    -hydration 2
+END'
+
+check hkf_hydration_twice \
+    'CALCULISTO_HKF_SPECIES: H4SiO4: -hydration given twice.' \
+    'CALCULISTO_HKF_SPECIES
+H4SiO4
+    -hydration 2
+    -supcrt SiO2,aq
+    -hydration 2
+END'
+
+check hkf_hydration_count \
+    'CALCULISTO_HKF_SPECIES: H4SiO4: -hydration takes one number (the waters of hydration).' \
+    'CALCULISTO_HKF_SPECIES
+H4SiO4
+    -supcrt SiO2,aq
+    -hydration 2 3
+END'
+
+check hkf_hydration_before_name \
+    'CALCULISTO_HKF_SPECIES: -hydration before the name of a species.' \
+    'CALCULISTO_HKF_SPECIES
+    -hydration 2
+END'
+
+check hkf_hydration_no_data \
+    'CALCULISTO_HKF_SPECIES: H4SiO4: no data (-supcrt or -parameters).' \
+    'CALCULISTO_HKF_SPECIES
+H4SiO4
+    -hydration 2
+END'
+
+check hkf_gas_parameters_in_species \
+    'CALCULISTO_HKF_SPECIES: -gas_parameters is for phases (CALCULISTO_HKF_PHASES).' \
+    'CALCULISTO_HKF_SPECIES
+CO2
+    -gas_parameters 1 2 3 4 5 6
+END'
+
+check hkf_gas_parameters_count \
+    'CALCULISTO_HKF_PHASES: CO2(g): -gas_parameters: 6 values expected (G H S a b c, and optionally Tmax), 5 given.' \
+    'CALCULISTO_HKF_PHASES
+CO2(g)
+    -gas_parameters 1 2 3 4 5
+END'
+
 
 check activity_model_unknown \
     'CALCULISTO_ACTIVITY_MODEL: -model: unknown value "davies" (available: database, helgeson_nacl).' \
