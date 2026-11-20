@@ -15,11 +15,12 @@
 // within a simulation, and every other use of log K: the equilibrium, the
 // printed saturation indices, the Basic functions SI, LK_PHASE, LK_SPECIES
 // and DELTA_H_PHASE, the pe of redox couples, the solid-solution parameters
-// and the saturation indices of inverse modeling. Input errors are tested by
-// bad_input.sh.
+// and the saturation indices of inverse modeling; and the validity warnings
+// of HKF. Input errors are tested by bad_input.sh.
 //
 // Usage: test_hkf_logk DATABASE
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <iostream>
@@ -469,6 +470,65 @@ END
                     "DELTA_H_PHASE of calcite at 25 C (kJ/mol)");
         }
     }
+
+    // The validity warnings of HKF (question 12 of doc/TODO.md), each issued
+    // once per simulation, and only where expected.
+    void
+    test_warnings (const std::string& database)
+    {
+        std::cout << "-- validity warnings\n";
+        const std::string charged_density = "HKF: density of water below 0.35";
+        const std::string charged_critical = "HKF: between 350 and 400 C";
+        const std::string neutral_density = "HKF: density of water below 0.05";
+        const std::string aqueous_range = "HKF: aqueous species beyond 1000 C";
+        const std::string phase_pressure = "HKF: minerals and gases above 10 kbar";
+        const std::string tmax = "above the maximum temperature of its heat "
+            "capacity coefficients";
+        struct case_t
+        {
+            double T, P;    // C, atm
+            std::vector<std::string> expected;
+        };
+        const std::vector<case_t> cases = {
+            { 25, 1, {} },
+            { 200, 500, {} },
+            { 380, 300, { charged_critical } },
+            { 500, 500, { charged_density } },
+            { 600, 100, { charged_density, neutral_density } },
+            { 300, 6000, { aqueous_range } },
+            { 300, 11000, { aqueous_range, phase_pressure } },
+        };
+        const std::vector<std::string> all = { charged_density,
+            charged_critical, neutral_density, aqueous_range, phase_pressure,
+            tmax };
+        for (const auto& c : cases)
+        {
+            instance i (database);
+            // The calculation may fail to converge at the most extreme
+            // conditions (water vapor-like at 600 C, 100 atm): the warnings
+            // are issued before.
+            i.run (hkf_blocks + solution (c.T, c.P));
+            const std::string at = " at " + std::to_string (int (c.T)) + " C, "
+                + std::to_string (int (c.P)) + " atm";
+            for (const auto& w : all)
+            {
+                const bool expected = std::find (c.expected.begin (),
+                    c.expected.end (), w) != c.expected.end ();
+                check (i.count (w) == (expected ? 1 : 0), (expected
+                    ? "warning, once: \"" : "no warning: \"") + w + "\"" + at);
+            }
+        }
+        {
+            // A phase given with -parameters and a maximum temperature of
+            // 400 K, used at 150 C.
+            instance i (database);
+            i.run (hkf_blocks + "CALCULISTO_HKF_PHASES\nCalcite\n    -parameters "
+                "-1129178 -1207301 92.68 36.934e-6 104.52 0.02192 -2594080 400\n"
+                + solution (150, 10));
+            check (i.count ("HKF: Calcite " + tmax) == 1,
+                "warning, once: Calcite above its Tmax");
+        }
+    }
 } // namespace
 
 int
@@ -487,6 +547,7 @@ main (int argc, char* argv[])
         test_fallback (database);
         test_consistency (database);
         test_other_uses (database);
+        test_warnings (database);
     }
     catch (const std::exception& x)
     {

@@ -262,10 +262,7 @@ species, none below 0.05 g/cm³. It also sets the g-function to 0 above
 applies the limits. Our principle is to warn, never refuse ("Validity
 ranges" in `plan.md`).
 
-- [ ] Decide the warnings for HKF: these limits (per charged / neutral
-      species), plus 0–1000 °C and 5 kbar; and whether to follow SUPCRT92 in
-      setting g to 0 above 1000 °C or 5000 bar (recommended: no, keep `hkf`'s
-      continuous g, with the warning).
+Decided (see "Decisions taken", "Validity warnings of HKF").
 
 Note on expected differences with SUPCRT92: the water models differ (IAPWS-95
 and R8-97 against Haar-Gallagher-Kell and Johnson-Norton). End to end, log K
@@ -405,6 +402,38 @@ tolerances that depend on the conditions, or compare the HKF equations with
   pressures, as for `H2O(g)` with IAPWS: SUPCRT92's Gibbs energy (1 bar) +
   RT·ln(1.01325), +0.0057 in log K. The electron keeps SUPCRT92's convention
   (the hydrogen electrode with H₂ at 1 bar).
+
+- **Validity warnings of HKF** (question 12): the reasons for SUPCRT92's limits
+  (Johnson et al., 1992, pp. 905–906 and 920–921) decide which ones still
+  apply with IAPWS water:
+  - the g function of charged species (Shock et al., 1992) was fitted to
+    values retrieved from supercritical dissociation constants of NaCl, which
+    exist only for densities ≥ 0.35 g/cm³: still applies (`hkf` uses the same
+    g);
+  - near the critical point, the uncertainties of g's derivatives are too
+    large: SUPCRT92 computes nothing for charged species between 350 and
+    400 °C below 500 bar, and only G below 1000 bar above 350 °C: still
+    applies (same g). The second region concerns the derivative properties
+    only (V, H, S, Cp), so not log K; it will matter for the volumes (Phase 4);
+  - 0.05–1.10 g/cm³ for neutral species, 1000 °C and 5 kbar: the range of
+    Johnson and Norton's (1991) dielectric constant, which we replaced (each
+    dielectric model has its own warning). 1000 °C and 5 kbar remain as the
+    range of the data the species' parameters were fitted to; below
+    0.05 g/cm³, the continuum picture of the solvent fails as well;
+  - minerals and gases: no limit in SUPCRT92, but extrapolations beyond
+    10 kbar and beyond the maximum temperature of the Maier-Kelley
+    coefficients (Helgeson et al., 1978).
+  Underlying all of these, the Born model treats water as a continuous
+  dielectric, which fails at low density, and near the critical point the
+  compressibility, and with it the volumes and heat capacities of ions,
+  diverge.
+  Warnings for log K, once per simulation (`extension.cpp`, `check_hkf`):
+  charged species below 0.35 g/cm³, and between 350 and 400 °C below
+  500 bar; neutral species below 0.05 g/cm³; aqueous species beyond 1000 °C
+  or 5 kbar; minerals and gases above 10 kbar, and each phase above its
+  maximum temperature. SUPCRT92's g = 0 above 1000 °C or 5000 bar, where
+  Shock et al.'s coefficients stop, is not followed: `hkf`'s g stays
+  continuous, with the warning.
 
 - **Thermoddem entries without HKF or Cp data** (173 of 1076 aqueous species
   without HKF parameters, 73 of them also without S; 204 of 776 minerals without

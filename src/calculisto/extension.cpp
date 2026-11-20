@@ -13,6 +13,7 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <variant>
 #include <vector>
 
 #include "access.h"
@@ -187,6 +188,78 @@ namespace
         double coef;
     };
 
+    // Validity ranges of the HKF equations and of the data of the species
+    // and phases of a reaction (doc/plan.md, "Validity ranges"; Johnson et
+    // al., 1992; question 12 of doc/TODO.md). rho in kg/m3.
+    void
+    check_hkf (Phreeqc& p, extension& e, const std::vector<token_t>& tokens,
+        double T, double P, double rho)
+    {
+        const species* h2o = access::s_h2o (p);
+        const species* hplus = access::s_hplus (p);
+        const species* eminus = access::s_eminus (p);
+        const double tc = T - kelvin, P_bar = P / 1e5, D = rho / 1e3;
+        const std::string where = " (T = " + num (tc) + " C, P = "
+            + num (P / atm) + " atm, density of water " + num (D) + " g/cm3)";
+        for (const auto& t : tokens)
+        {
+            if (t.s == nullptr)
+            {
+                // A mineral or a gas.
+                const auto& data = e.hkf_phases.at (t.name).data;
+                double t_max = 0;
+                if (const auto* g = std::get_if<hkf_data::hkf::data_gas_t> (&data))
+                    t_max = g->T_max;
+                else
+                {
+                    const auto& m = std::get<hkf_data::hkf::data_mineral_t> (data);
+                    t_max = m.T[static_cast<std::size_t> (m.max_phase_transition_count)];
+                }
+                if (t_max > 0 && T > t_max)
+                    warn_once (p, e, std::string ("hkf.tmax.") + t.name, "HKF: "
+                        + std::string (t.name) + " above the maximum temperature "
+                        "of its heat capacity coefficients, " + num (t_max
+                        - kelvin) + " C" + where + ": its properties are "
+                        "extrapolated.");
+                if (P_bar > 10000)
+                    warn_once (p, e, "hkf.phase.P", "HKF: minerals and gases "
+                        "above 10 kbar" + where + ": their properties are "
+                        "extrapolated (Helgeson et al., 1978; e.g. "
+                        + std::string (t.name) + ").");
+                continue;
+            }
+            if (t.s == h2o || t.s == hplus || t.s == eminus)
+                continue;
+            const std::string name = t.s->name;
+            if (tc > 1000 || P_bar > 5000)
+                warn_once (p, e, "hkf.aqueous.range", "HKF: aqueous species "
+                    "beyond 1000 C or 5 kbar" + where + ": their parameters "
+                    "were fitted with data up to about 1000 C and 5 kbar, and "
+                    "are extrapolated (e.g. " + name + ").");
+            if (t.s->z != 0)
+            {
+                if (D < 0.35)
+                    warn_once (p, e, "hkf.charged.density", "HKF: density of "
+                        "water below 0.35 g/cm3" + where + ": the g function "
+                        "of charged species (Shock et al., 1992) is not "
+                        "constrained by data there, and SUPCRT92 does not "
+                        "compute charged species (e.g. " + name + ").");
+                else if (tc > 350 && tc < 400 && P_bar < 500)
+                    warn_once (p, e, "hkf.charged.critical", "HKF: between 350 "
+                        "and 400 C below 500 bar" + where + ": near the "
+                        "critical point, the uncertainties of the g function "
+                        "are too large for the properties of charged species, "
+                        "which SUPCRT92 does not compute there (e.g. " + name
+                        + ").");
+            }
+            else if (D < 0.05)
+                warn_once (p, e, "hkf.neutral.density", "HKF: density of water "
+                    "below 0.05 g/cm3" + where + ": the properties of neutral "
+                    "species are extrapolated, and SUPCRT92 does not compute "
+                    "them (e.g. " + name + ").");
+        }
+    }
+
     // The log K of a reaction from the HKF data (doc/plan.md, "Computing log K
     // with HKF"), when every token has HKF data (H2O, H+ and e- have
     // theirs implicitly) and at least one has explicit data. tokens[0] is
@@ -278,6 +351,7 @@ namespace
                 throw water::failure_e (std::string ("HKF: invalid log K for ")
                     + (tokens[0].s ? tokens[0].s->name : tokens[0].name)
                     + at (T, P) + ".");
+            check_hkf (p, e, tokens, T, P, rho);
             return true;
         }
         catch (const water::failure_e& x)

@@ -117,7 +117,8 @@ ctest -L calculisto --output-on-failure
   pressure change within a simulation; and every other use of log K (the
   equilibrium with a mineral, the printed saturation indices, the Basic
   functions, the pe of redox couples, solid-solution parameters and inverse
-  modeling).
+  modeling); and the validity warnings of HKF, each issued once and only
+  where expected.
 - `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
   `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
   kinetics, solid solutions, transport, inverse modeling, pressure, and the

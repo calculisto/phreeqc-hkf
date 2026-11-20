@@ -541,8 +541,12 @@ Warnings are issued for:
 - the other dielectric models (Sverjensky et al. 2014, Uematsu and Franck
   1980), and PHREEQC's dielectric constant fit (0–350 °C) when it is combined
   with IAPWS-95 (`-eos iapws95 -dielectric phreeqc`, see "Keywords");
-- the HKF equations (about 0–1000 °C, up to 5 kbar; the g-function requires a
-  water density of at least 0.35 g/cm³);
+- the HKF equations and data (see "Validity warnings of HKF" in `TODO.md`):
+  charged species below a water density of 0.35 g/cm³ (the range of the
+  g function) and between 350 and 400 °C below 500 bar (near the critical
+  point); neutral species below 0.05 g/cm³; aqueous species beyond 1000 °C or
+  5 kbar; minerals and gases above 10 kbar, and each phase above the maximum
+  temperature of its heat capacity coefficients;
 - the activity model: B-dot parameters tabulated over a limited temperature
   range (0–300 °C for Thermoddem and `llnl.dat`), see below;
 - the log K polynomials used as fallback (0–300 °C, saturation pressure);
@@ -710,6 +714,8 @@ match the code.
    Guggenheim parameters of a solid solution derived from a distribution
    coefficient (from the components' K at 1 atm, `ss_calc_a0_a1`), and the
    saturation indices printed by inverse modeling. No code change was needed.
+   Step 4, done: the validity warnings of HKF (`extension.cpp`, `check_hkf`;
+   question 12 of `TODO.md`), tested in `tests/hkf_logk.cpp`.
 4. **HKF volumes in `calc_vm` and `calc_vm0`** (solution density, pressure effect,
    Basic `VM()`).
 5. **Standalone databases:** generator for `database/hkf.dat` (validated against
