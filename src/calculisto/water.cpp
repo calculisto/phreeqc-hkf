@@ -13,7 +13,8 @@
 #include <calculisto/iapws/r7.hpp>
 #include <calculisto/iapws/r8.hpp>
 #include <calculisto/hkf/dielectric_constant_sverjensky_2014.hpp>
-#include <calculisto/hkf/dielectric_constant_uematsu_1980.hpp>
+#include <calculisto/hkf/dielectric_constant_johnson_norton_1991.hpp>
+#include <calculisto/hkf/dielectric_constant_uematsu_franck_1980.hpp>
 
 namespace calculisto::phreeqc::water
 {
@@ -275,10 +276,18 @@ namespace
     }
 
     dielectric_t
-    dielectric_uematsu_1980 (double T, double rho, double d_rho_d_p)
+    dielectric_johnson_norton_1991 (double T, double rho, double d_rho_d_p)
     {
-        return { dielectric::uematsu_1980::dielectric_constant_dt (rho, T),
-            dielectric::uematsu_1980::d_dielectric_constant_d_pressure_at_temperature_dt (
+        return { dielectric::johnson_norton_1991::dielectric_constant_dt (rho, T),
+            dielectric::johnson_norton_1991::d_dielectric_constant_d_pressure_at_temperature_dt (
+                rho, T, d_rho_d_p) };
+    }
+
+    dielectric_t
+    dielectric_uematsu_franck_1980 (double T, double rho, double d_rho_d_p)
+    {
+        return { dielectric::uematsu_franck_1980::dielectric_constant_dt (rho, T),
+            dielectric::uematsu_franck_1980::d_dielectric_constant_d_pressure_at_temperature_dt (
                 rho, T, d_rho_d_p) };
     }
 } // namespace calculisto::phreeqc::water

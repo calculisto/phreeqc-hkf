@@ -35,8 +35,10 @@ namespace
         {
         case dielectric::sverjensky_2014:
             return hkf::dielectric_model_t::sverjensky_2014;
-        case dielectric::uematsu_1980:
-            return hkf::dielectric_model_t::uematsu_1980;
+        case dielectric::johnson_norton_1991:
+            return hkf::dielectric_model_t::johnson_norton_1991;
+        case dielectric::uematsu_franck_1980:
+            return hkf::dielectric_model_t::uematsu_franck_1980;
         case dielectric::iapws_r8_97:
             break;
         }

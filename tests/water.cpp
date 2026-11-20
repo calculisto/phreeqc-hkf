@@ -241,9 +241,13 @@ namespace
                 "-eos phreeqc again: identical to the original");
             // The other dielectric models run.
             check (i.run ("CALCULISTO_WATER_MODEL\n    -eos iapws95\n"
-                "    -dielectric uematsu_1980\nEND\n" + solution (100., 1.)) == 0
+                "    -dielectric johnson_norton_1991\nEND\n" + solution (100., 1.)) == 0
                 && access::eps_r (*i) > 50. && access::eps_r (*i) < 60.,
-                "uematsu_1980 at 100 C");
+                "johnson_norton_1991 at 100 C");
+            check (i.run ("CALCULISTO_WATER_MODEL\n    -dielectric "
+                "uematsu_franck_1980\nEND\n" + solution (100., 1.)) == 0
+                && access::eps_r (*i) > 50. && access::eps_r (*i) < 60.,
+                "uematsu_franck_1980 at 100 C");
             check (i.run ("CALCULISTO_WATER_MODEL\n    -dielectric "
                 "sverjensky_2014\nEND\n" + solution (100., 1.)) == 0
                 && access::eps_r (*i) > 45. && access::eps_r (*i) < 65.,

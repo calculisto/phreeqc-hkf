@@ -55,6 +55,19 @@ incompressible liquid. As in PHREEQC, a_w comes from the previous iteration
       law: 0.9). Beyond the liquid branch (the liquid spinodal, near the critical
       point), the calculation stops with an error (see "Decisions taken").
 
+Questions for the expert, raised when starting Phase 5 (the expert expected
+this issue and may have a preferred approach):
+
+- [ ] Which activity model for `hkf.dat` (SUPCRT92) and `thermoddem.dat`:
+      B-dot (`LLNL_AQUEOUS_MODEL_PARAMETERS`, what Thermoddem specifies, the
+      EQ3/6 tradition), with A and B from the water model at T and P
+      (`-use_phreeqc_dha_dhb true`) or from the tables; or another model.
+- [ ] Ion sizes for `hkf.dat`: SUPCRT92 gives none. Candidates: `llnl.dat`
+      (EQ3/6 data0, B-dot, many of the same species), Thermoddem's
+      `RayonIonique` for the shared species, or a default by charge.
+- [ ] Ḃ above 300 °C (both tables stop there), and for neutral species
+      (EQ3/6 uses a separate treatment, e.g. CO₂ activity coefficient).
+
 To decide:
 
 - [ ] Model to use with each database.
@@ -319,7 +332,8 @@ tolerances that depend on the conditions, or compare the HKF equations with
   the critical point), the calculation stops with an error.
 - **Combinations of `-eos` and `-dielectric`:** `phreeqc` or `iapws95` for the
   equation of state; `phreeqc`, `iapws` (the IAPWS R8-97 release),
-  `sverjensky_2014` or `uematsu_1980` for the dielectric constant. The
+  `sverjensky_2014`, `johnson_norton_1991` or `uematsu_franck_1980` for the
+  dielectric constant. The
   dielectric model follows the equation of state unless it is given
   explicitly: `-eos iapws95` selects `-dielectric iapws`, `-eos phreeqc`
   selects `-dielectric phreeqc`. With `-eos iapws95`, every dielectric model
@@ -346,7 +360,8 @@ tolerances that depend on the conditions, or compare the HKF equations with
   solution density, `V_solutes` and the Basic `VM()` function; they do not enter
   log K.
 - **Dielectric constant used by HKF:** the one selected by `-dielectric`
-  (`iapws`, `sverjensky_2014` or `uematsu_1980`), so that HKF's Born functions
+  (`iapws`, `sverjensky_2014`, `johnson_norton_1991` or
+  `uematsu_franck_1980`), so that HKF's Born functions
   and PHREEQC's Debye-Hückel parameters describe the same water. Rejected
   alternative: always R8-97 (what `hkf::iapws_eos_t` did), with a warning
   when `-dielectric` differs. `hkf` provides the three models with the
@@ -486,6 +501,20 @@ tolerances that depend on the conditions, or compare the HKF equations with
       data, which keep a log K polynomial or PHREEQC's log K, and their
       volumes), and how important they are for typical uses (major species,
       common minerals and gases), to decide what must be completed.
+- [x] `-dielectric uematsu_1980` was Johnson and Norton (1991), not Uematsu and
+      Franck (1980): `hkf`'s model used the coefficients of Johnson et al.
+      (1992, Table 1), "modified from Johnson and Norton (1991)", that is,
+      SUPCRT92's dielectric constant (see "Findings" in `bibliography.md`).
+  - [x] Renamed `johnson_norton_1991` (in `hkf` too). Its validity range is Johnson and Norton's
+        (0-1000 °C, 1-5000 bar, 0.05-1.10 g/cm³). `hkf`'s comment on the
+        range of Sverjensky et al. (2014) corrected (1 kb, not 0.1 kbar).
+  - [x] Uematsu and Franck's (1980) original formulation added as
+        `uematsu_franck_1980` (coefficients from the paper's Table 3 and the
+        release, checked against the release's table to 0.3 % up to
+        100 MPa).
+  - [x] `hkf`'s Johnson and Norton coefficient a₄ corrected: 19.55210925
+        instead of 19.55210915 (Johnson et al., 1992, Table 1, and
+        SUPCRT92's `h2o92d.for`); negligible effect.
 - [ ] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with

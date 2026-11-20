@@ -40,7 +40,7 @@ check eos_unknown \
 END'
 
 check dielectric_unknown \
-    'CALCULISTO_WATER_MODEL: -dielectric: unknown value "xyz" (available: phreeqc, iapws, sverjensky_2014, uematsu_1980).' \
+    'CALCULISTO_WATER_MODEL: -dielectric: unknown value "xyz" (available: phreeqc, iapws, sverjensky_2014, johnson_norton_1991, uematsu_franck_1980).' \
     'CALCULISTO_WATER_MODEL
     -dielectric xyz
 END'
@@ -48,25 +48,25 @@ END'
 # Density-based dielectric models require -eos iapws95, in the same block or
 # from a previous one (the settings persist).
 check dielectric_without_iapws95 \
-    'CALCULISTO_WATER_MODEL: the dielectric models iapws, sverjensky_2014 and uematsu_1980 require -eos iapws95 (they depend on the density of water).' \
+    'CALCULISTO_WATER_MODEL: the dielectric models iapws, sverjensky_2014, johnson_norton_1991 and uematsu_franck_1980 require -eos iapws95 (they depend on the density of water).' \
     'CALCULISTO_WATER_MODEL
     -eos phreeqc
     -dielectric iapws
 END'
 
 check dielectric_without_iapws95_alone \
-    'CALCULISTO_WATER_MODEL: the dielectric models iapws, sverjensky_2014 and uematsu_1980 require -eos iapws95 (they depend on the density of water).' \
+    'CALCULISTO_WATER_MODEL: the dielectric models iapws, sverjensky_2014, johnson_norton_1991 and uematsu_franck_1980 require -eos iapws95 (they depend on the density of water).' \
     'CALCULISTO_WATER_MODEL
     -dielectric sverjensky_2014
 END'
 
 check dielectric_without_iapws95_later \
-    'CALCULISTO_WATER_MODEL: the dielectric models iapws, sverjensky_2014 and uematsu_1980 require -eos iapws95 (they depend on the density of water).' \
+    'CALCULISTO_WATER_MODEL: the dielectric models iapws, sverjensky_2014, johnson_norton_1991 and uematsu_franck_1980 require -eos iapws95 (they depend on the density of water).' \
     'CALCULISTO_WATER_MODEL
     -eos iapws95
 END
 CALCULISTO_WATER_MODEL
-    -dielectric uematsu_1980
+    -dielectric johnson_norton_1991
     -eos phreeqc
 END'
 
@@ -199,7 +199,7 @@ END'
 # Errors raised when a log K is computed with HKF data (not when the data
 # are read, since the settings may change between simulations).
 check hkf_logk_eos_phreeqc \
-    'HKF data (CO3-2) require -eos iapws95 and a dielectric model based on the density of water (-dielectric iapws, sverjensky_2014 or uematsu_1980) in CALCULISTO_WATER_MODEL.' \
+    'HKF data (CO3-2) require -eos iapws95 and a dielectric model based on the density of water (-dielectric iapws, sverjensky_2014, johnson_norton_1991 or uematsu_franck_1980) in CALCULISTO_WATER_MODEL.' \
     'CALCULISTO_HKF_SPECIES
 Ca+2
     -supcrt Ca+2
@@ -211,7 +211,7 @@ SOLUTION 1
 END'
 
 check hkf_logk_dielectric_phreeqc \
-    'HKF data (CO3-2) require -eos iapws95 and a dielectric model based on the density of water (-dielectric iapws, sverjensky_2014 or uematsu_1980) in CALCULISTO_WATER_MODEL.' \
+    'HKF data (CO3-2) require -eos iapws95 and a dielectric model based on the density of water (-dielectric iapws, sverjensky_2014, johnson_norton_1991 or uematsu_franck_1980) in CALCULISTO_WATER_MODEL.' \
     'CALCULISTO_WATER_MODEL
     -eos iapws95
     -dielectric phreeqc

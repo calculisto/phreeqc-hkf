@@ -24,7 +24,8 @@ namespace calculisto::phreeqc::hkf_logk
     {
         iapws_r8_97,
         sverjensky_2014,
-        uematsu_1980,
+        johnson_norton_1991,
+        uematsu_franck_1980,
     };
 
     // Gas constant (SUPCRT92's, 1.9872 cal/mol/K), J/mol/K.

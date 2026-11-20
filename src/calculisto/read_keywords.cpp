@@ -40,7 +40,8 @@ namespace
 
     // CALCULISTO_WATER_MODEL
     //     -eos         phreeqc | iapws95
-    //     -dielectric  phreeqc | iapws | sverjensky_2014 | uematsu_1980
+    //     -dielectric  phreeqc | iapws | sverjensky_2014 | johnson_norton_1991
+    //                  | uematsu_franck_1980
     //
     // The dielectric model follows the equation of state (default_dielectric)
     // unless -dielectric is given in the same block, whatever the order of
@@ -90,12 +91,15 @@ namespace
                     e.dielectric = dielectric_model::iapws;
                 else if (value == "sverjensky_2014")
                     e.dielectric = dielectric_model::sverjensky_2014;
-                else if (value == "uematsu_1980")
-                    e.dielectric = dielectric_model::uematsu_1980;
+                else if (value == "johnson_norton_1991")
+                    e.dielectric = dielectric_model::johnson_norton_1991;
+                else if (value == "uematsu_franck_1980")
+                    e.dielectric = dielectric_model::uematsu_franck_1980;
                 else
                 {
                     bad_value (p, keyword, "-dielectric", value,
-                        "phreeqc, iapws, sverjensky_2014, uematsu_1980");
+                        "phreeqc, iapws, sverjensky_2014, johnson_norton_1991, "
+                        "uematsu_franck_1980");
                     break;
                 }
                 dielectric_given = true;
@@ -115,7 +119,8 @@ namespace
             && e.dielectric != dielectric_model::phreeqc)
         {
             access::input_error (p, keyword + ": the dielectric models "
-                "iapws, sverjensky_2014 and uematsu_1980 require -eos "
+                "iapws, sverjensky_2014, johnson_norton_1991 and "
+                "uematsu_franck_1980 require -eos "
                 "iapws95 (they depend on the density of water).");
             e.eos = old_eos;
             e.dielectric = old_dielectric;

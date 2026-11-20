@@ -70,6 +70,8 @@ namespace calculisto::phreeqc::water
     dielectric_t dielectric_iapws (double T, double rho, double d_rho_d_p);
     dielectric_t dielectric_sverjensky_2014 (double T, double rho,
         double d_rho_d_p);
-    dielectric_t dielectric_uematsu_1980 (double T, double rho,
+    dielectric_t dielectric_johnson_norton_1991 (double T, double rho,
+        double d_rho_d_p);
+    dielectric_t dielectric_uematsu_franck_1980 (double T, double rho,
         double d_rho_d_p);
 } // namespace calculisto::phreeqc::water
