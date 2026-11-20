@@ -3,9 +3,12 @@
 
 #include "hkf_data.h"
 
+#include <cctype>
 #include <cstdio>
+#include <cstdlib>
 #include <limits>
 #include <string>
+#include <string_view>
 
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
 
@@ -53,6 +56,52 @@ namespace
             throw failure_e ("-supcrt: \"" + name + "\" is not in SUPCRT92's "
                 "database (names are case sensitive, as in sprons92.dat).");
         return it->second;
+    }
+
+    // The elemental composition of a SUPCRT92 entry, from whichever of its
+    // formula fields has the form Element(n)... (for aqueous species followed
+    // by the charge, +(n) or -(n), ignored here): the fourth field for
+    // minerals and aqueous species, the third for gases.
+    composition
+    supcrt92_composition (const hkf::detail::data_base_t& d)
+    {
+        for (const std::string_view f : { d.chemical_formula_elemental,
+                 d.abbreviation })
+        {
+            composition c;
+            std::size_t i = 0;
+            bool ok = !f.empty ();
+            while (ok && i < f.size () && f[i] != '+' && f[i] != '-')
+            {
+                std::size_t j = i;
+                if (!std::isupper (static_cast<unsigned char> (f[j])))
+                {
+                    ok = false;
+                    break;
+                }
+                ++j;
+                while (j < f.size () && std::islower (static_cast<unsigned char> (f[j])))
+                    ++j;
+                const std::string element (f.substr (i, j - i));
+                if (j >= f.size () || f[j] != '(')
+                {
+                    ok = false;
+                    break;
+                }
+                const std::size_t k = f.find (')', j);
+                if (k == std::string_view::npos)
+                {
+                    ok = false;
+                    break;
+                }
+                c[element] += std::strtod (std::string (f.substr (j + 1,
+                    k - j - 1)).c_str (), nullptr);
+                i = k + 1;
+            }
+            if (ok && !c.empty ())
+                return c;
+        }
+        return {};
     }
 } // namespace
 
@@ -143,7 +192,47 @@ namespace
             : std::numeric_limits<double>::infinity ();
         if (!(d.T[0] > 298.15))
             throw failure_e ("-parameters: Tmax must be above 298.15 K.");
-        return { d, "parameters" };
+        return { d, "parameters", {} };
+    }
+
+    phase
+    gas_from_parameters (const std::vector<double>& v, units u)
+    {
+        if (v.size () != gas_parameter_count
+            && v.size () != gas_parameter_count + 1)
+            throw failure_e ("-gas_parameters: " + std::to_string (
+                gas_parameter_count) + " values expected (G H S a b c, and "
+                "optionally Tmax), " + std::to_string (v.size ()) + " given.");
+        hkf::data_gas_t d {};
+        if (u == units::supcrt92)
+        {
+            // Printed values: cal; Maier-Kelley b x 1e3, c x 1e-5 (sup92d.f,
+            // getgas).
+            d.DG = v[0];
+            d.DH = v[1];
+            d.S = v[2];
+            d.a = v[3];
+            d.b = v[4] * 1e-3;
+            d.c = v[5] * 1e5;
+        }
+        else
+        {
+            // SI: J/mol, J/(mol K); Cp = a + b T + c / T^2 in J/(mol K).
+            const double cal = 1 / joule_per_calorie;
+            d.DG = v[0] * cal;
+            d.DH = v[1] * cal;
+            d.S = v[2] * cal;
+            d.a = v[3] * cal;
+            d.b = v[4] * cal;
+            d.c = v[5] * cal;
+        }
+        d.V = 0;
+        d.T_max = v.size () > gas_parameter_count
+            ? v[gas_parameter_count]
+            : std::numeric_limits<double>::infinity ();
+        if (!(d.T_max > 298.15))
+            throw failure_e ("-gas_parameters: Tmax must be above 298.15 K.");
+        return { d, "parameters", {} };
     }
 
     water_reference
@@ -192,6 +281,7 @@ namespace
                 "parameters (a1-a4) for \"" + name + "\".");
         aqueous_species r;
         r.data = prons::supcrt92_prons.get_aqueous_species (name);
+        r.elements = supcrt92_composition (r.data);
         r.charge_known = true;
         r.source = "SUPCRT92 " + name;
         return r;
@@ -211,7 +301,7 @@ namespace
             if (d.DG == null_mineral)
                 throw failure_e ("-supcrt: SUPCRT92 gives no Gibbs energy "
                     "for \"" + name + "\".");
-            return { d, source };
+            return { d, source, supcrt92_composition (d) };
         }
         // get_mineral replaces missing values by 0, as SUPCRT92 does for the
         // phase transitions (rep92d.f); a missing Gibbs energy is an error.
@@ -220,6 +310,20 @@ namespace
         if (prons::supcrt92_prons_data::minerals.at (index).DG == null_mineral)
             throw failure_e ("-supcrt: SUPCRT92 gives no Gibbs energy for \""
                 + name + "\".");
-        return { prons::supcrt92_prons.get_mineral (name), source };
+        const auto d = prons::supcrt92_prons.get_mineral (name);
+        return { d, source, supcrt92_composition (d) };
+    }
+
+    std::string
+    to_string (const composition& c)
+    {
+        std::string s;
+        for (const auto& [element, n] : c)
+        {
+            char buffer[32];
+            std::snprintf (buffer, sizeof buffer, "%g", n);
+            s += (s.empty () ? "" : " ") + element + buffer;
+        }
+        return s;
     }
 } // namespace calculisto::phreeqc::hkf_data

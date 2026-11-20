@@ -166,6 +166,13 @@ namespace calculisto::phreeqc
             return p.s_search (name);
         }
 
+        static phase*
+        phase_bsearch (Phreeqc& p, const char* name)
+        {
+            int j;
+            return p.phase_bsearch (name, &j, FALSE);
+        }
+
         // PHREEQC's own calc_vm (its hook is called first, see
         // extension::in_calc_vm).
         static void

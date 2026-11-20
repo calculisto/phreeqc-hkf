@@ -2,6 +2,7 @@
 // "Keywords").
 
 #include <cstdlib>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -216,12 +217,15 @@ namespace
     // CALCULISTO_HKF_SPECIES and CALCULISTO_HKF_PHASES
     //     -units  si | supcrt92     # for the -parameters lines that follow
     // NAME                          # PHREEQC species or phase
-    //     -supcrt      SUPCRT92_NAME
-    //     -parameters  values...
+    //     -supcrt          SUPCRT92_NAME
+    //     -parameters      values...
+    //     -gas_parameters  values...  # phases only: a gas
+    //     -hydration       n          # species only: NAME = data + n H2O
     //
     // Each entry takes its data either from SUPCRT92 or from -parameters
-    // (doc/plan.md, "Keywords"). The units go back to SI at the start of
-    // each block.
+    // (or -gas_parameters) (doc/plan.md, "Keywords"); -hydration may come
+    // before or after them. The units go back to SI at the start of each
+    // block.
     void
     read_hkf_data (Phreeqc& p, extension& e, bool phases)
     {
@@ -231,18 +235,25 @@ namespace
             "units",        // 0
             "supcrt",       // 1
             "parameters",   // 2
+            "gas_parameters", // 3
+            "hydration",    // 4
         };
-        const int count_opt_list = 3;
+        const int count_opt_list = 5;
         hkf_data::units units = hkf_data::units::si;
         std::string name;           // current entry
         bool has_data = false;
+        std::optional<double> hydration;    // of the current entry
         std::vector<double> values;
 
-        // An entry without data is an error.
+        // An entry without data is an error; -hydration applies to the data
+        // of the entry, given before or after it.
         const auto finish_entry = [&] {
             if (!name.empty () && !has_data)
                 access::input_error (p, keyword + ": " + name
                     + ": no data (-supcrt or -parameters).");
+            else if (has_data && hydration)
+                e.hkf_species[name].hydration = *hydration;
+            hydration.reset ();
         };
         // An option that needs an entry, and at most one source of data.
         const auto check_entry = [&] (const std::string& option) {
@@ -337,6 +348,67 @@ namespace
                 }
                 break;
             }
+            case 3:
+                if (!phases)
+                {
+                    access::input_error (p, keyword + ": -gas_parameters "
+                        "is for phases (CALCULISTO_HKF_PHASES).");
+                    access::error_detail (p, access::line_save (p));
+                    break;
+                }
+                if (!check_entry ("-gas_parameters"))
+                    break;
+                if (!read_numbers (p, keyword + ": " + name
+                        + ": -gas_parameters", next_char, values))
+                    break;
+                try
+                {
+                    e.hkf_phases[name] = hkf_data::gas_from_parameters (values,
+                        units);
+                    has_data = true;
+                }
+                catch (const hkf_data::failure_e& error)
+                {
+                    report (error);
+                }
+                break;
+            case 4:
+            {
+                const std::string context = keyword + ": " + name
+                    + ": -hydration";
+                if (phases || name == "H2O")
+                {
+                    access::input_error (p, keyword + ": -hydration is for "
+                        "aqueous species (a hydrated mineral is a different "
+                        "phase).");
+                    access::error_detail (p, access::line_save (p));
+                    break;
+                }
+                if (name.empty ())
+                {
+                    access::input_error (p, keyword + ": -hydration before "
+                        "the name of a species.");
+                    access::error_detail (p, access::line_save (p));
+                    break;
+                }
+                if (hydration)
+                {
+                    access::input_error (p, context + " given twice.");
+                    access::error_detail (p, access::line_save (p));
+                    break;
+                }
+                if (!read_numbers (p, context, next_char, values))
+                    break;
+                if (values.size () != 1)
+                {
+                    access::input_error (p, context + " takes one number "
+                        "(the waters of hydration).");
+                    access::error_detail (p, access::line_save (p));
+                    break;
+                }
+                hydration = values[0];
+                break;
+            }
             case 2:
             {
                 if (!check_entry ("-parameters"))
@@ -384,6 +456,7 @@ namespace
             read_hkf_data (p, *e, key == Keywords::KEY_CALCULISTO_HKF_PHASES);
             // The log K change with the data.
             e->hkf.clear ();
+            e->formulas_checked.clear ();
             access::invalidate_k_temp (p);
             break;
         case Keywords::KEY_CALCULISTO_ACTIVITY_MODEL:

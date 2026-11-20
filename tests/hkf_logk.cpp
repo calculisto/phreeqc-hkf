@@ -29,7 +29,10 @@
 #include <vector>
 
 #include "access.h"
+#include "extension.h"
 #include "harness.h"
+#include "hkf_data.h"
+#include "hkf_logk.h"
 
 using calculisto::phreeqc::access;
 using namespace calculisto::phreeqc::tests;
@@ -539,6 +542,21 @@ END
                 "default dielectric model: no warning for the reference state");
         }
         {
+            // Reactions that keep the database's log K (CaHCO3+, without
+            // HKF data): a warning, once; another one outside 0-300 C.
+            const std::string fallback = "some species or phases have no HKF "
+                "data";
+            const std::string fallback_range = "such expressions are usually "
+                "fitted from 0 to 300 C";
+            instance i25 (database), i350 (database);
+            i25.run (hkf_blocks + solution (25, 1));
+            i350.run (hkf_blocks + solution (350, 1));
+            check (i25.count (fallback) == 1 && i25.count (fallback_range) == 0,
+                "species without HKF data at 25 C: one warning");
+            check (i350.count (fallback) == 1 && i350.count (fallback_range) == 1,
+                "species without HKF data at 350 C: and the range warning");
+        }
+        {
             // A phase given with -parameters and a maximum temperature of
             // 400 K, used at 150 C.
             instance i (database);
@@ -547,6 +565,75 @@ END
                 + solution (150, 10));
             check (i.count ("HKF: Calcite " + tmax) == 1,
                 "warning, once: Calcite above its Tmax");
+        }
+    }
+
+    // A gas given with -gas_parameters (SUPCRT92's printed values for CO2,g)
+    // gives the log K of -supcrt CARBON-DIOXIDE, standard state 1 atm
+    // included.
+    void
+    test_gas_parameters (const std::string& database)
+    {
+        std::cout << "-- gases given with -gas_parameters\n";
+        instance supcrt (database), given (database);
+        check (supcrt.run (hkf_blocks + solution (200, 500)) == 0
+            && given.run (hkf_blocks + "CALCULISTO_HKF_PHASES\n"
+                "    -units supcrt92\nCO2(g)\n    -gas_parameters -94254 "
+                "-94051 51.085 10.57 2.10 -2.06 2500\n" + solution (200, 500))
+                == 0, "accepted");
+        check_abs (given.p->calc_logk_p ("CO2(g)"),
+            supcrt.p->calc_logk_p ("CO2(g)"), 1e-9,
+            "CO2(g): -gas_parameters as -supcrt");
+    }
+
+    void
+    test_hydration (const std::string& database)
+    {
+        // phreeqc.dat: SiO2 + 2 H2O = H4SiO4 (Quartz). With H4SiO4 = SiO2,aq
+        // + 2 H2O, G(H2O) cancels: log K = (G(QUARTZ) - G(SiO2,aq)) / RT ln 10,
+        // SUPCRT92's QUARTZ = SiO2,aq.
+        std::cout << "-- waters of hydration (-hydration)\n";
+        namespace hkf_data = calculisto::phreeqc::hkf_data;
+        namespace hkf_logk = calculisto::phreeqc::hkf_logk;
+        const std::string blocks = hkf_blocks + R"(
+CALCULISTO_HKF_SPECIES
+H4SiO4
+    -hydration 2
+    -supcrt SiO2,aq
+CALCULISTO_HKF_PHASES
+Quartz
+    -supcrt QUARTZ
+)";
+        for (const auto& [T, P] : { std::pair { 25., 1. }, std::pair { 200., 500. } })
+        {
+            instance i (database);
+            check (i.run (blocks + "SOLUTION 1\n    -temp " + std::to_string (T)
+                + "\n    -pressure " + std::to_string (P)
+                + "\n    pe -2\n    Si 1e-4\nEND\n") == 0, "accepted");
+            Phreeqc& p = *i;
+            const double logk = p.calc_logk_p ("Quartz");
+            // The calculator is now at the state of that log K.
+            auto& c = access::ext (p)->hkf;
+            const double G_q = c.phase ("test QUARTZ",
+                hkf_data::supcrt92_phase ("QUARTZ"));
+            const double G_aq = c.species ("test SiO2,aq",
+                hkf_data::supcrt92_aqueous_species ("SiO2,aq"), 0);
+            const double RT_ln10 = hkf_logk::gas_constant
+                * (T + 273.15) * std::log (10.);
+            const std::string at = " at " + std::to_string (int (T)) + " C";
+            check_abs (logk, (G_q - G_aq) / RT_ln10, 1e-9,
+                "Quartz = SiO2,aq (G(H2O) cancels)" + at);
+            if (T == 25)
+                // SUPCRT92: log K(QUARTZ = SiO2,aq) = -3.999 at 25 C, 1 bar.
+                check_abs (logk, -3.999, 0.005, "Quartz, as SUPCRT92" + at);
+            // V(H4SiO4) = V(SiO2,aq) + 2 V(H2O).
+            auto data = hkf_data::supcrt92_aqueous_species ("SiO2,aq");
+            const double V_aq = c.volume ("test SiO2,aq", data, 0);
+            data.hydration = 2;
+            const double V_h = c.volume ("test H4SiO4", data, 0);
+            const double V_w = 18.015268e-3 / p.calc_rho_0 (T, P) / 1e3;
+            check_abs ((V_h - V_aq) / V_w, 2, 1e-6, "V = V(SiO2,aq) + 2 V(H2O)"
+                + at);
         }
     }
 } // namespace
@@ -567,6 +654,8 @@ main (int argc, char* argv[])
         test_fallback (database);
         test_consistency (database);
         test_other_uses (database);
+        test_gas_parameters (database);
+        test_hydration (database);
         test_warnings (database);
     }
     catch (const std::exception& x)

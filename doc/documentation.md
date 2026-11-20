@@ -117,8 +117,11 @@ ctest -L calculisto --output-on-failure
   pressure change within a simulation; and every other use of log K (the
   equilibrium with a mineral, the printed saturation indices, the Basic
   functions, the pe of redox couples, solid-solution parameters and inverse
-  modeling); and the validity warnings of HKF, each issued once and only
-  where expected.
+  modeling); the validity warnings of HKF, each issued once and only
+  where expected; the warnings for reactions without HKF data; gases
+  given with `-gas_parameters`; and waters of hydration (`H4SiO4` from
+  `SiO2,aq` with `-hydration 2`: the log K of quartz, and V(H₂O) added to
+  the volume).
 - `calculisto.hkf_volumes` (`tests/hkf_volumes.cpp`): the molar volumes of
   species with HKF data against those computed by SUPCRT92, the
   ionic-strength terms, the volumes used for the density against Basic
@@ -138,8 +141,8 @@ ctest -L calculisto --output-on-failure
   outputs must be identical. A run that does not complete is a failure.
 - `calculisto.bad_input` (`tests/bad_input.sh`): invalid `CALCULISTO_` input is
   rejected with the expected message, and so are HKF data that cannot be used
-  when a log K is computed (PHREEQC's water models, a charge that differs from
-  the species').
+  when a log K is computed (PHREEQC's water models, a charge or a composition
+  that differs from the species', with or without `-hydration`).
 
 The tests share the helpers of `tests/harness.h` (checks, and `Phreeqc`
 instances fed from strings).
