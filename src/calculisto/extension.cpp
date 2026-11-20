@@ -153,8 +153,11 @@ namespace
             if (tc < 100. || tc > 1200. || P < 100e6 || P > 6000e6)
                 warn_once (p, e, "sverjensky_2014.range", "Outside the "
                     "validity range of the dielectric constant of Sverjensky "
-                    "et al. (2014)" + at (T, P) + ": it is valid from 100 to "
-                    "1200 C, at pressures from 1 to 60 kbar.");
+                    "et al. (2014)" + at (T, P) + ": the authors state "
+                    "explicitly that this empirical equation should not be "
+                    "used outside 100 to 1200 C and 1 to 60 kbar (Sverjensky "
+                    "et al., 2014, p. 131, after eq. 8). The results are not "
+                    "reliable there.");
             break;
         case dielectric_model::uematsu_1980:
             if (tc < 0. || tc > 550. || P > 500e6)
