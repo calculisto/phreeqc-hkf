@@ -234,6 +234,20 @@ namespace
             if (t.s == h2o || t.s == hplus || t.s == eminus)
                 continue;
             const std::string name = t.s->name;
+            // The reference terms of aqueous species, omega (Z + 1) and
+            // omega Y at 25 C, 1 bar, are computed with the selected
+            // dielectric model, whatever the conditions of the calculation.
+            if (e.dielectric == dielectric_model::sverjensky_2014)
+                warn_once (p, e, "hkf.sverjensky_2014.reference", "HKF with "
+                    "the dielectric constant of Sverjensky et al. (2014): the "
+                    "Born functions of the reference state of aqueous species "
+                    "(25 C, 1 bar) are computed with it, outside its validity "
+                    "range, whatever the conditions of the calculation. The "
+                    "authors state explicitly that this empirical equation "
+                    "should not be used outside 100 to 1200 C and 1 to 60 kbar "
+                    "(Sverjensky et al., 2014, p. 131, after eq. 8); the "
+                    "properties of aqueous species may not be reliable (e.g. "
+                    + name + ").");
             if (tc > 1000 || P_bar > 5000)
                 warn_once (p, e, "hkf.aqueous.range", "HKF: aqueous species "
                     "beyond 1000 C or 5 kbar" + where + ": their parameters "

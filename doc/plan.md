@@ -546,7 +546,9 @@ Warnings are issued for:
   g function) and between 350 and 400 °C below 500 bar (near the critical
   point); neutral species below 0.05 g/cm³; aqueous species beyond 1000 °C or
   5 kbar; minerals and gases above 10 kbar, and each phase above the maximum
-  temperature of its heat capacity coefficients;
+  temperature of its heat capacity coefficients; and, with Sverjensky et al.
+  (2014), the reference state of aqueous species (25 °C, 1 bar), which is
+  outside that model's range whatever the conditions;
 - the activity model: B-dot parameters tabulated over a limited temperature
   range (0–300 °C for Thermoddem and `llnl.dat`), see below;
 - the log K polynomials used as fallback (0–300 °C, saturation pressure);
