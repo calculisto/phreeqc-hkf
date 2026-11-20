@@ -519,6 +519,26 @@ END
             }
         }
         {
+            // With Sverjensky et al. (2014), the reference state of aqueous
+            // species is outside its validity range, even when the
+            // calculation is within it (500 C, 5000 atm): one warning, and
+            // none with the default dielectric model. The reaction CO2(g) =
+            // CO2 involves an aqueous species and a phase only.
+            const std::string reference = "the Born functions of the "
+                "reference state of aqueous species (25 C, 1 bar) are "
+                "computed with it";
+            instance i (database), r8 (database);
+            i.run (hkf_blocks + "CALCULISTO_WATER_MODEL\n    -dielectric "
+                "sverjensky_2014\n" + solution (500, 5000));
+            r8.run (hkf_blocks + solution (500, 5000));
+            check (i.count (reference) == 1 && i.count ("should not be used "
+                "outside 100 to 1200 C") == 1,
+                "sverjensky_2014 within its range: warning, once, for the "
+                "reference state of HKF");
+            check (r8.count (reference) == 0,
+                "default dielectric model: no warning for the reference state");
+        }
+        {
             // A phase given with -parameters and a maximum temperature of
             // 400 K, used at 150 C.
             instance i (database);

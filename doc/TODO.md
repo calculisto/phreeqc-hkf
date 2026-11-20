@@ -475,9 +475,12 @@ tolerances that depend on the conditions, or compare the HKF equations with
       only, following the rule "warn, never refuse" ("Validity ranges" in
       `plan.md`), which says that the authors state explicitly that the model
       should not be used there (`extension.cpp`, `check_dielectric`; tested in
-      `tests/water.cpp`). Note that with HKF, the reference Born functions are
-      always evaluated at 25 °C, 1 bar, outside that range (see
-      `doc/models.md` in `hkf`).
+      `tests/water.cpp`). With HKF, the reference Born functions of aqueous
+      species are always evaluated at 25 °C, 1 bar, outside that range (see
+      `doc/models.md` in `hkf`), whatever the conditions of the calculation:
+      a second warning says so, once per simulation, when a log K is
+      computed with HKF data and this model (`check_hkf`; tested in
+      `tests/hkf_logk.cpp`).
 - [ ] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with
