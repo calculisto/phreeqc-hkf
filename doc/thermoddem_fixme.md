@@ -14,7 +14,7 @@ We interpreted the file as follows. All checks below depend on these interpretat
 
 - `DeltaG` and `HF` are standard Gibbs energies and enthalpies of formation from the elements, in J/mol; `S` is in J/mol/K; `CP` in J/mol/K; `VolumeMolaire` in cm³/mol.
 - The HKF parameters (`A1`…`A4`, `C1`, `C2`, `Omega`) are the SUPCRT92-scaled values (a₁×10, a₂×10⁻², a₄×10⁻⁴, c₂×10⁻⁴, ω×10⁻⁵) expressed in joules, that is the calorie values multiplied by `Cal_Joules` = 4.184.
-- `Maier_Kelley` gives Cp = A + B·10⁻³·T + C·10⁵/T², in J/mol/K.
+- `Maier_Kelley` gives Cp = A + B·10⁻³·T + C·10⁵/T², in J/mol/K, up to `Tmax`, in K (for example 848 K for α-quartz, the α–β transition at 575 °C; 368.54 K for α-sulfur, its transition at 95.4 °C).
 - Aqueous species: `ReactionChimique` is a formation reaction. A component with a negative coefficient is a reactant, and the species is a product: Σ νᵢ·Componentᵢ + Species = 0, with log K = −(ΔfG(Species) + Σ νᵢ·ΔfG(Componentᵢ)) / (RT ln 10).
 - Minerals and gases: `ReactionChimique` is a dissolution reaction: Phase = Σ νᵢ·Componentᵢ, with log K = −(Σ νᵢ·ΔfG(Componentᵢ) − ΔfG(Phase)) / (RT ln 10).
 - `Polynome` gives log K = A + B·T + C/T + D·log₁₀T + E/T², with T in K.
@@ -29,6 +29,7 @@ With these conventions, ΔfG reproduces the published log K at 25 °C, within 0.
 | 1.2 Tabulated Cp° at 25 °C differs from the Cp° computed from the HKF parameters (deviation > 1 J/mol/K) | 185 |
 | 1.3 The log K polynomial departs from the tabulated log K points (deviation > 0.05) | 112 |
 | 1.4 Mineral Cp° at 25 °C negative or above the Dulong-Petit limit (3R per atom, +10 %) | 20 |
+| 1.5 Tmax at or below 300 K (27 °C) | 8 |
 | 2.1 Aqueous species without HKF parameters | 173 |
 | 2.2 Minerals without Maier-Kelley Cp, S, ΔfH or molar volume | 234 |
 | 2.3 Gases without molar volume | 14 |
@@ -400,6 +401,21 @@ At 25 °C, the heat capacity of a solid is positive and, in most cases, does not
 | Hg(l) | 1 | 27.98 | 24.9 | 1.12 | 98cha |
 | K2O | 3 | 83.68 | 74.8 | 1.12 | 98cha |
 
+### 1.5 Maximum temperatures at or below 300 K
+
+`Tmax` is in kelvin for almost all minerals (see "Conventions assumed"), but the values below would limit the heat capacity to room temperature or less, which is implausible for these minerals; they may be in °C. We use them as kelvin, and leave out those at or below 298.15 K.
+
+| Mineral | Tmax | Read as K, in °C | Read as °C, in K |
+|---|---:|---:|---:|
+| Ferrihydrite(2L) | 100 | -173.15 | 373.15 |
+| Ferrihydrite(6L) | 100 | -173.15 | 373.15 |
+| Fe11S12 | 150 | -123.15 | 423.15 |
+| Fe10S11 | 200 | -73.15 | 473.15 |
+| Fe9S10 | 275 | 1.85 | 548.15 |
+| Phillipsite(Ca) | 300 | 26.85 | 573.15 |
+| Phillipsite(K) | 300 | 26.85 | 573.15 |
+| Phillipsite(Na) | 300 | 26.85 | 573.15 |
+
 ## 2. Missing data
 
 ### 2.1 Aqueous species without HKF parameters
@@ -588,7 +604,7 @@ Primary species without HKF parameters, for information: `Alkalinity`, `e-`, `H+
 
 Minerals without Maier-Kelley coefficients have no Cp° function; minerals without S° or ΔfH cannot be extrapolated in temperature from ΔfG; minerals without molar volume have no pressure dependence.
 
-| Mineral | Maier-Kelley Cp | ΔfH | S° | V° | Tmax (°C) |
+| Mineral | Maier-Kelley Cp | ΔfH | S° | V° | Tmax (K) |
 |---|---|---|---|---|---:|
 | 2K2SO4.Fe2(SO4)3:14H2O | **no** | **no** | **no** | **no** |  |
 | 2KCl.FeCl3:H2O | **no** | **no** | **no** | **no** |  |

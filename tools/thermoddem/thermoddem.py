@@ -27,7 +27,10 @@ def load(path):
             d = dict(section=tag, label=label, name=e.findtext('Nom'), formula=e.findtext('FormuleChimique'),
                      charge=num(e,'Valence',None), G=num(e,'DeltaG'), Gref=(e.find('DeltaG').get('ref') if e.find('DeltaG') is not None else None),
                      H=num(e,'HF'), S=num(e,'S'), Cp=num(e,'CP'), V=num(e,'VolumeMolaire'),
-                     tmax=num(e,'Tmax',None), elt=e.findtext('ELEMENT_PHREEQC'))
+                     tmax=num(e,'Tmax',None), elt=e.findtext('ELEMENT_PHREEQC'),
+                     HR=num(e,'HR'), alk=num(e,'Alk',None), gfw_formula=e.findtext('GFW_Formula'),
+                     element_gfw=num(e,'Element_GFW',None), radius=num(e,'RayonIonique'),
+                     tc=num(e,'TCrit',None), pc=num(e,'PCrit',None), acentric=num(e,'FacteurAcentrique',None))
             d['reaction'] = [(float(c.get('stoechio')), c.get('Nom')) for c in e.find('ReactionChimique')]
             d['elements'] = {x.get('Nom'): float(x.get('stoechio')) for x in e.findall('Elemental_Formula/Element')}
             h = e.find('HKF')

@@ -94,6 +94,9 @@ for e in mins:
     n = sum(e['elements'].values()); lim = 3 * tdm.R * n
     if e['Cp'] <= 0 or e['Cp'] > 1.1 * lim: implaus.append((e['Cp'] / lim, e, n, lim))
 implaus.sort(key=lambda x: (x[0] > 0, -abs(x[0])))
+# 1.5 Tmax at or below 300 K (27 C): a heat capacity valid only up to room
+# temperature, implausible for the minerals concerned (perhaps degrees C)
+low_tmax = sorted((e for e in mins if e['tmax'] is not None and e['tmax'] <= 300), key=lambda e: (e['tmax'], e['name']))
 Y, NO = 'yes', '**no**'
 yn = lambda v: Y if v is not None else NO
 
@@ -109,7 +112,7 @@ w('## Conventions assumed\n')
 w('We interpreted the file as follows. All checks below depend on these interpretations; please tell us if any of them is wrong.\n')
 w('- `DeltaG` and `HF` are standard Gibbs energies and enthalpies of formation from the elements, in J/mol; `S` is in J/mol/K; `CP` in J/mol/K; `VolumeMolaire` in cm³/mol.')
 w(f"- The HKF parameters (`A1`…`A4`, `C1`, `C2`, `Omega`) are the SUPCRT92-scaled values (a₁×10, a₂×10⁻², a₄×10⁻⁴, c₂×10⁻⁴, ω×10⁻⁵) expressed in joules, that is the calorie values multiplied by `Cal_Joules` = {meta['cal_joules']:g}.")
-w('- `Maier_Kelley` gives Cp = A + B·10⁻³·T + C·10⁵/T², in J/mol/K.')
+w('- `Maier_Kelley` gives Cp = A + B·10⁻³·T + C·10⁵/T², in J/mol/K, up to `Tmax`, in K (for example 848 K for α-quartz, the α–β transition at 575 °C; 368.54 K for α-sulfur, its transition at 95.4 °C).')
 w('- Aqueous species: `ReactionChimique` is a formation reaction. A component with a negative coefficient is a reactant, and the species is a product: Σ νᵢ·Componentᵢ + Species = 0, with log K = −(ΔfG(Species) + Σ νᵢ·ΔfG(Componentᵢ)) / (RT ln 10).')
 w('- Minerals and gases: `ReactionChimique` is a dissolution reaction: Phase = Σ νᵢ·Componentᵢ, with log K = −(Σ νᵢ·ΔfG(Componentᵢ) − ΔfG(Phase)) / (RT ln 10).')
 w('- `Polynome` gives log K = A + B·T + C/T + D·log₁₀T + E/T², with T in K.\n')
@@ -121,6 +124,7 @@ w(f'| 1.1 ΔfG does not reproduce the published log K at 25 °C (deviation ≥ 0
 w(f'| 1.2 Tabulated Cp° at 25 °C differs from the Cp° computed from the HKF parameters (deviation > 1 J/mol/K) | {len(inc_cp)} |')
 w(f'| 1.3 The log K polynomial departs from the tabulated log K points (deviation > 0.05) | {len(inc_p)} |')
 w(f'| 1.4 Mineral Cp° at 25 °C negative or above the Dulong-Petit limit (3R per atom, +10 %) | {len(implaus)} |')
+w(f'| 1.5 Tmax at or below 300 K (27 °C) | {len(low_tmax)} |')
 w(f'| 2.1 Aqueous species without HKF parameters | {len(aq_nohkf)} |')
 w(f'| 2.2 Minerals without Maier-Kelley Cp, S, ΔfH or molar volume | {len(min_missing)} |')
 w(f'| 2.3 Gases without molar volume | {len(gas_nov)} |')
@@ -157,6 +161,13 @@ w('|---|---:|---:|---:|---:|---|')
 for r_, e, n, lim in implaus:
     w(f"| {esc(e['name'])} | {n:g} | {e['Cp']:.2f} | {lim:.1f} | {r_:.2f} | {esc(ref(e, 'CP'))} |")
 w('')
+w('### 1.5 Maximum temperatures at or below 300 K\n')
+w('`Tmax` is in kelvin for almost all minerals (see "Conventions assumed"), but the values below would limit the heat capacity to room temperature or less, which is implausible for these minerals; they may be in °C. We use them as kelvin, and leave out those at or below 298.15 K.\n')
+w('| Mineral | Tmax | Read as K, in °C | Read as °C, in K |')
+w('|---|---:|---:|---:|')
+for e in low_tmax:
+    w(f"| {esc(e['name'])} | {e['tmax']:g} | {e['tmax'] - 273.15:.2f} | {e['tmax'] + 273.15:.2f} |")
+w('')
 
 w('## 2. Missing data\n')
 w('### 2.1 Aqueous species without HKF parameters\n')
@@ -169,7 +180,7 @@ w('')
 w(f"Primary species without HKF parameters, for information: {', '.join('`'+e['name']+'`' for e in prim_nohkf)}.\n")
 w('### 2.2 Minerals with missing data\n')
 w('Minerals without Maier-Kelley coefficients have no Cp° function; minerals without S° or ΔfH cannot be extrapolated in temperature from ΔfG; minerals without molar volume have no pressure dependence.\n')
-w('| Mineral | Maier-Kelley Cp | ΔfH | S° | V° | Tmax (°C) |')
+w('| Mineral | Maier-Kelley Cp | ΔfH | S° | V° | Tmax (K) |')
 w('|---|---|---|---|---|---:|')
 for e in min_missing:
     w(f"| {esc(e['name'])} | {yn(e['mk'])} | {yn(e['H'])} | {yn(e['S'])} | {yn(e['V'])} | {'' if e['tmax'] is None else '%g' % e['tmax']} |")

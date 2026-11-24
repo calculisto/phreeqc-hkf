@@ -72,3 +72,25 @@ set_tests_properties(calculisto.lifetime calculisto.water
   calculisto.bad_input
   PROPERTIES LABELS calculisto
 )
+
+# The databases converted by the Python tools are validated in Python.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+  add_test(NAME calculisto.thermoddem
+    COMMAND Python3::Interpreter -I -B
+      "${CMAKE_CURRENT_SOURCE_DIR}/thermoddem.py"
+      $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/thermoddem"
+  )
+  add_test(NAME calculisto.hkf_dat
+    COMMAND Python3::Interpreter -I -B
+      "${CMAKE_CURRENT_SOURCE_DIR}/hkf_dat.py"
+      $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/hkf_dat"
+  )
+  set_tests_properties(calculisto.thermoddem calculisto.hkf_dat
+    PROPERTIES LABELS calculisto)
+else()
+  message(WARNING "Python 3 not found: the tests calculisto.thermoddem and
+    calculisto.hkf_dat are not run.")
+endif()
