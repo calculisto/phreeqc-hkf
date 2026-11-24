@@ -758,7 +758,9 @@ checks that it is what the generator makes.
   (`-supcrt H2O`), and `-supcrt` (and `-hydration`) for every entry but
   `H2O(g)`, whose log K comes from IAPWS-95. No ion sizes: `-model
   database` gives PHREEQC's Davies equation. Gases that Thermoddem also has
-  (8 of 16) get its critical constants (Peng-Robinson).
+  (8 of 16) get its critical constants (Peng-Robinson), and the pairs of
+  gases get `phreeqc.dat`'s binary interaction parameters
+  (`GAS_BINARY_PARAMETERS`, see "Gas binary parameters" in `TODO.md`).
 - Validation (`tests/hkf_dat.py`): the file is up to date; the log K of
   every reaction at 25 °C, 1 bar against SUPCRT92's Gibbs energies (280
   reactions, within 4·10⁻¹⁰); 22 reactions against SUPCRT92 itself, with
@@ -831,7 +833,9 @@ kept next to it, in `assets/sprons92.dat`.
     in phase names become underscores (`Berthierine_ISGS`);
   - `-Vm` (minerals) and `-T_c`, `-P_c` (converted from bar to atm),
     `-Omega` (gases) for PHREEQC's own uses (pressure correction of the
-    polynomials, Peng-Robinson); numbers are written with 15 significant
+    polynomials, Peng-Robinson), and `phreeqc.dat`'s binary interaction
+    parameters for the pairs of gases (`GAS_BINARY_PARAMETERS`, see "Gas
+    binary parameters" in `TODO.md`); numbers are written with 15 significant
     digits (reactions with coefficients such as 4/3 must balance);
   - not converted: the diffusion coefficients and viscosity parameters
     (`Dw`, `Visc`), which PHREEQC's `-dw` and `-viscosity` options would

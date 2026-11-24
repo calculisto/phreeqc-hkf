@@ -1050,6 +1050,15 @@ Xe(g)
     Xe = Xe
     log_k     -2.3582
 
+# Peng-Robinson binary interaction parameters k_ij, from phreeqc.dat (PHREEQC 3), GAS_BINARY_PARAMETERS:
+# the source data of this database do not give them.
+GAS_BINARY_PARAMETERS
+    H2O(g)   CO2(g)       0.19
+    H2O(g)   H2(g)        -0.5
+    H2O(g)   H2S(g)       0.19
+    H2O(g)   CH4(g)       0.49
+    H2O(g)   N2(g)        0.49
+
 CALCULISTO_WATER_MODEL
     -eos iapws95
 

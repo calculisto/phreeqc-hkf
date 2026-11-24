@@ -12,6 +12,6 @@ DATABASE = $(ROOT)/database/hkf.dat
 .PHONY: all
 all: $(DATABASE)
 
-$(DATABASE): supcrt92_to_dat.py sprons92.py ../thermoddem/thermoddem.py $(SPRONS) $(XML)
+$(DATABASE): supcrt92_to_dat.py sprons92.py ../thermoddem/thermoddem.py ../databases/gas_binary_parameters.py $(SPRONS) $(XML)
 	mkdir -p $(dir $@)
 	python3 -I -B supcrt92_to_dat.py $(SPRONS) $(XML) $@
