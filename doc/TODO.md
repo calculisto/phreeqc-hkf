@@ -641,6 +641,10 @@ tolerances that depend on the conditions, or compare the HKF equations with
       Needed for general use (see the findings of `missing_data.md` above:
       SUPCRT92 lacks the hydroxide complexes, `Al(OH)4-` first, and the
       major ion pairs). Ask the expert which compilation to use.
+- [ ] New Basic functions for H, S, Cp and V of species and reactions from
+      the HKF data (Phase 6 of `plan.md`, skipped for now): they need a
+      patch to PHREEQC's Basic interpreter (`PBasic`), the only larger
+      change to PHREEQC.
 - [ ] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with
@@ -750,9 +754,10 @@ tolerances that depend on the conditions, or compare the HKF equations with
         also `LK_SPECIES`, `DELTA_H_PHASE` and the pe of redox couples);
   - [x] volumes: solution density and Basic `VM()` with HKF volumes
         (`tests/hkf_volumes.cpp`);
-  - [ ] databases: `database/hkf.dat` against SUPCRT92 for a set of reactions,
+  - [x] databases: `database/hkf.dat` against SUPCRT92 for a set of reactions,
         `database/thermoddem.dat` against Thermoddem's log K points (0–300 °C, at
-        the pressures given with the points);
+        the pressures given with the points) (`tests/hkf_dat.py`,
+        `tests/thermoddem.py`);
   - [ ] warnings: each validity-range and fallback warning is issued when expected,
         and only then;
   - [x] instances: copying, resetting and reloading the database behave as

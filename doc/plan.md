@@ -906,6 +906,8 @@ match the code.
    given with the points).
 6. **Optional:** expose H, S, Cp and V of species and reactions through new Basic
    functions. This requires a patch to `PBasic`, the only larger change.
+   Skipped for now (November 2026), reserved for the future: see "Out of
+   scope for now".
 7. **Documentation and examples.**
 
 ## Out of scope for now
@@ -913,6 +915,8 @@ match the code.
 - Using PHREEQC as a library (IPhreeqc, PhreeqcRM): only the `phreeqc` program is
   built. See `TODO.md`.
 - Saving the extension's settings with `DUMP` / `_RAW` blocks.
+- New Basic functions for H, S, Cp and V of species and reactions (Phase 6),
+  reserved for the future. See `TODO.md`.
 
 ## Open questions
 
