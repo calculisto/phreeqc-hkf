@@ -46,6 +46,21 @@ namespace
             + " atm)";
     }
 
+    // Comparisons with the limits of validity ranges, with a relative
+    // tolerance: a limit given in bar or C is reached from an input in atm
+    // or K only within rounding (5000 bar is 4934.62 atm).
+    bool
+    above (double x, double limit)
+    {
+        return x > limit + 1e-9 * std::fabs (limit);
+    }
+
+    bool
+    below (double x, double limit)
+    {
+        return x < limit - 1e-9 * std::fabs (limit);
+    }
+
     // Issues a warning once per simulation for each key (doc/plan.md,
     // "Validity ranges").
     void
@@ -114,10 +129,10 @@ namespace
     {
         const std::string range = "IAPWS-95 is valid from the melting curve "
             "to 1000 C, at pressures up to 1000 MPa (9869 atm)";
-        if (T > 1273.15)
+        if (above (T, 1273.15))
             warn_once (p, e, "iapws95.T", "Temperature above the validity "
                 "range of IAPWS-95" + at (T, P) + ": " + range + ".");
-        if (P > 1000e6)
+        if (above (P, 1000e6))
             warn_once (p, e, "iapws95.P", "Pressure above the validity "
                 "range of IAPWS-95" + at (T, P) + ": " + range + ".");
         // Supercooled water: below the melting curve of ice Ih.
@@ -138,7 +153,7 @@ namespace
         case dielectric_model::iapws:
             // R8-97: stable fluid from the melting curve to 873 K, up to
             // 1000 MPa; estimates for the supercooled liquid down to 238 K.
-            if (T > 873.15 || P > 1000e6 || T < 238.15)
+            if (above (T, 873.15) || above (P, 1000e6) || below (T, 238.15))
                 warn_once (p, e, "iapws_dielectric.range", "Outside the "
                     "validity range of the IAPWS dielectric constant (R8-97)"
                     + at (T, P) + ": it is valid from the melting curve to "
@@ -150,7 +165,8 @@ namespace
                     "(R8-97) only gives estimates below the melting curve.");
             break;
         case dielectric_model::sverjensky_2014:
-            if (tc < 100. || tc > 1200. || P < 100e6 || P > 6000e6)
+            if (below (tc, 100.) || above (tc, 1200.) || below (P, 100e6)
+                || above (P, 6000e6))
                 warn_once (p, e, "sverjensky_2014.range", "Outside the "
                     "validity range of the dielectric constant of Sverjensky "
                     "et al. (2014)" + at (T, P) + ": the authors state "
@@ -165,8 +181,8 @@ namespace
             // densities of water from 0.05 to 1.10 g/cm3.
             double rho, d_rho_d_p;
             iapws_density (e, T, P, rho, d_rho_d_p);
-            if (tc < 0. || tc > 1000. || P < 1e5 || P > 5000e5
-                || rho < 50. || rho > 1100.)
+            if (below (tc, 0.) || above (tc, 1000.) || below (P, 1e5)
+                || above (P, 5000e5) || below (rho, 50.) || above (rho, 1100.))
                 warn_once (p, e, "johnson_norton_1991.range", "Outside the "
                     "validity range of the dielectric constant of Johnson and "
                     "Norton (1991)" + at (T, P) + ", density of water "
@@ -181,7 +197,8 @@ namespace
             // 1150 kg/m3, about 500 MPa.
             double rho, d_rho_d_p;
             iapws_density (e, T, P, rho, d_rho_d_p);
-            if (T < 273.15 || T > 823.15 || rho > 1150. || P > 500e6)
+            if (below (T, 273.15) || above (T, 823.15) || above (rho, 1150.)
+                || above (P, 500e6))
                 warn_once (p, e, "uematsu_franck_1980.range", "Outside the "
                     "validity range of the dielectric constant of Uematsu and "
                     "Franck (1980)" + at (T, P) + ", density of water "
@@ -397,7 +414,7 @@ namespace
                         "of its heat capacity coefficients, " + num (t_max
                         - kelvin) + " C" + where + ": its properties are "
                         "extrapolated.");
-                if (P_bar > 10000)
+                if (above (P_bar, 10000))
                     warn_once (p, e, "hkf.phase.P", "HKF: minerals and gases "
                         "above 10 kbar" + where + ": their properties are "
                         "extrapolated (Helgeson et al., 1978; e.g. "
@@ -421,7 +438,7 @@ namespace
                     "(Sverjensky et al., 2014, p. 131, after eq. 8); the "
                     "properties of aqueous species may not be reliable (e.g. "
                     + name + ").");
-            if (tc > 1000 || P_bar > 5000)
+            if (above (tc, 1000) || above (P_bar, 5000))
                 warn_once (p, e, "hkf.aqueous.range", "HKF: aqueous species "
                     "beyond 1000 C or 5 kbar" + where + ": their parameters "
                     "were fitted with data up to about 1000 C and 5 kbar, and "
@@ -1041,7 +1058,7 @@ namespace
             // compared with Pitzer et al. (1984) to 300 °C, 1 kb and 6 mol/kg;
             // NaCl-dominated solutions.
             const double tc = T - kelvin;
-            if (tc > 1000. || P > 5000e5)
+            if (above (tc, 1000.) || above (P, 5000e5))
                 warn_once (p, *e, "helgeson_nacl.range", "Activity model "
                     "helgeson_nacl beyond 1000 C or 5 kb" + at (T, P) + ": its "
                     "extended term parameter b_gamma is extrapolated "

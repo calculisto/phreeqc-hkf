@@ -61,7 +61,11 @@ namespace
     // The elemental composition of a SUPCRT92 entry, from whichever of its
     // formula fields has the form Element(n)... (for aqueous species followed
     // by the charge, +(n) or -(n), ignored here): the fourth field for
-    // minerals and aqueous species, the third for gases.
+    // minerals and aqueous species, the third for gases. Two quirks of
+    // sprons92.dat are accepted: a stray ')' (albite: Si(3))O(8)), and a
+    // count that is not a number, an unspecified number of waters that the
+    // data exclude (amorphous silica: Si(1)O(2)H(2N)O(N)), whose terms are
+    // ignored.
     composition
     supcrt92_composition (const hkf::detail::data_base_t& d)
     {
@@ -73,6 +77,11 @@ namespace
             bool ok = !f.empty ();
             while (ok && i < f.size () && f[i] != '+' && f[i] != '-')
             {
+                if (f[i] == ')' && i > 0)
+                {
+                    ++i;
+                    continue;
+                }
                 std::size_t j = i;
                 if (!std::isupper (static_cast<unsigned char> (f[j])))
                 {
@@ -94,8 +103,11 @@ namespace
                     ok = false;
                     break;
                 }
-                c[element] += std::strtod (std::string (f.substr (j + 1,
-                    k - j - 1)).c_str (), nullptr);
+                const std::string count (f.substr (j + 1, k - j - 1));
+                char* end = nullptr;
+                const double n = std::strtod (count.c_str (), &end);
+                if (!count.empty () && *end == '\0')
+                    c[element] += n;
                 i = k + 1;
             }
             if (ok && !c.empty ())

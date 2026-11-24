@@ -82,7 +82,15 @@ if(Python3_FOUND)
       $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
       "${CMAKE_CURRENT_BINARY_DIR}/thermoddem"
   )
-  set_tests_properties(calculisto.thermoddem PROPERTIES LABELS calculisto)
+  add_test(NAME calculisto.hkf_dat
+    COMMAND Python3::Interpreter -I -B
+      "${CMAKE_CURRENT_SOURCE_DIR}/hkf_dat.py"
+      $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/hkf_dat"
+  )
+  set_tests_properties(calculisto.thermoddem calculisto.hkf_dat
+    PROPERTIES LABELS calculisto)
 else()
-  message(WARNING "Python 3 not found: the test calculisto.thermoddem is not run.")
+  message(WARNING "Python 3 not found: the tests calculisto.thermoddem and
+    calculisto.hkf_dat are not run.")
 endif()

@@ -462,6 +462,14 @@ tolerances that depend on the conditions, or compare the HKF equations with
   at most 0.02 (calcite); at the saturation pressure at 300 °C, −0.04
   (Kw), −0.10 (calcite); at 400 °C, 500 atm, −0.10 and −0.26; at 600 °C,
   2000 atm, −0.19 and −0.51; neutral species (quartz) at most 0.014.
+- **Conventions of `hkf.dat`** (the expert's advice, November 2026): the
+  master species and names of `thermoddem.dat` where SUPCRT92 has the
+  species (`H4SiO4` from `SiO2,aq` with `-hydration 2`, `HCO3-`, `Calcite`,
+  `CO2(g)`), SUPCRT92's own species for the other elements, so that an
+  input works with both databases. SUPCRT92's organic species (Shock and
+  Helgeson, 1990, about 70) are left out for now (see "Things to do"). The
+  data are SUPCRT92's (`sprons92.dat`), validated against SUPCRT92 itself;
+  later compilations (slop98, slop07, slop16) are a possible extension.
 - **Reference values of water with HKF:** per database, given by the entry
   `H2O` of `CALCULISTO_HKF_SPECIES`: `-supcrt H2O` for SUPCRT92's convention
   (Helgeson and Kirkham's triple-point values applied to IAPWS-95's enthalpy
@@ -590,6 +598,14 @@ tolerances that depend on the conditions, or compare the HKF equations with
   - Pitzer's model, available in PHREEQC, for complex brines at lower
     temperature (≤ 250-300 °C); it needs its own interaction parameters,
     which neither SUPCRT92 nor Thermoddem provides.
+- [ ] `hkf.dat`: SUPCRT92's organic species (Shock and Helgeson, 1990),
+      left out of the first version. To include them, decouple them from
+      carbon's redox chemistry with pseudo-elements, as `llnl.dat` does
+      (otherwise they are in redox equilibrium with carbonate at the pe of
+      the solution).
+- [ ] `hkf.dat`: consider a later compilation of HKF data (slop98, slop07,
+      slop16: more species, notably metal complexes, and revised
+      parameters), once the first version is validated against SUPCRT92.
 - [ ] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with

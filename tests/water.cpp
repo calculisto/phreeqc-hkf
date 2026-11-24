@@ -293,6 +293,22 @@ namespace
             check (i.count ("Bradley and Pitzer") == 1,
                 "PHREEQC's dielectric constant above 350 C: warning");
         }
+        {
+            // The limits of the validity ranges are reached from inputs in
+            // atm within rounding: 4934.6163336 atm is 5000.0000002 bar.
+            const std::string jn = "CALCULISTO_WATER_MODEL\n    -eos iapws95\n"
+                "    -dielectric johnson_norton_1991\n";
+            const std::string warning = "validity range of the dielectric "
+                "constant of Johnson and Norton (1991)";
+            instance i (phreeqc_dat);
+            i.run (jn + "SOLUTION 1\n    temp 500\n    pressure 4934.6163336\n"
+                "END\n");
+            check (i.count (warning) == 0,
+                "johnson_norton_1991 at 5000 bar (from atm): no warning");
+            i.run (solution (500., 5000.));
+            check (i.count (warning) == 1,
+                "johnson_norton_1991 above 5000 bar: warning");
+        }
 
         std::cout << "-- LLNL-type database\n";
         instance l (llnl_dat);
