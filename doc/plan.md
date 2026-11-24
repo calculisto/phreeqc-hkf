@@ -503,7 +503,14 @@ CALCULISTO_ACTIVITY_MODEL
 - Implementation: a hook at the end of `Phreeqc::gammas` replaces the
   activity coefficient (`lg`) and its derivative with respect to the ionic
   strength (`dg`, for the Jacobian) of the aqueous species. The water
-  activity is still PHREEQC's.
+  activity is still PHREEQC's. Γ depends on the molalities of all the
+  solute species, neutral ones included, which PHREEQC's Jacobian ignores:
+  with much neutral solute (CO₂ in a gas phase at high pressure, example 4)
+  the iterations diverged. Γ is therefore relaxed: each iteration moves it
+  halfway to its value for the current composition, and it is kept while
+  PHREEQC computes derivatives numerically (`calculating_deriv`); at
+  convergence, `model_converged` checks that it agrees with the composition
+  (a warning otherwise).
 - Warnings: beyond 1000 °C or 5 kb (the range of b_γ); above an ionic
   strength of 6 mol/kgw (the range of the comparison with Pitzer et al.,
   1984); when Na⁺ and Cl⁻ make less than half of the ionic strength (above

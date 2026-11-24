@@ -159,6 +159,7 @@ namespace calculisto::phreeqc
         // Species of the current model, ionic strength.
         CALCULISTO_MEMBER (s_x)
         CALCULISTO_MEMBER (mu_x)
+        CALCULISTO_MEMBER (calculating_deriv)
 
         static species*
         s_search (Phreeqc& p, const char* name)

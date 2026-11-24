@@ -140,7 +140,8 @@ ctest -L calculisto --output-on-failure
   activity coefficient of NaCl at 25 °C against Pitzer et al. (1984), the
   activity coefficients PHREEQC uses against the formula, `-model database`
   restoring PHREEQC's activity coefficients, the warnings (none on the
-  composition of a brine heated with calcite and quartz, with `hkf.dat`),
+  composition of a brine heated with calcite and quartz, with `hkf.dat`;
+  convergence with much CO₂ at high pressure),
   and its incompatibility with the Pitzer model.
 - `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
   `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
