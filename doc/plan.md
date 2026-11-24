@@ -897,6 +897,9 @@ match the code.
    unspecified number of waters), and the limits of the validity ranges
    are compared with a relative tolerance of 10⁻⁹ (5000 bar given as
    4934.62 atm is not beyond 5000 bar).
+   Step 3, done: the report of the data missing from both databases,
+   `doc/missing_data.md` (`tools/databases/missing_data.py`), against
+   phreeqc.dat's species and phases; findings in `TODO.md`.
    Generator for `database/hkf.dat` (validated against
    SUPCRT92 for a set of reactions) and converter for `database/thermoddem.dat`
    (validated against Thermoddem's log K points from 0 to 300 °C, at the pressures

@@ -183,6 +183,13 @@ make -C tools/supcrt92
 The test `calculisto.hkf_dat` fails while the committed file is not up to
 date.
 
+`doc/missing_data.md`, the report of the data missing from both databases,
+is regenerated after a change to them with
+
+```sh
+make -C tools/databases
+```
+
 The tests share the helpers of `tests/harness.h` (checks, and `Phreeqc`
 instances fed from strings).
 

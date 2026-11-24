@@ -563,11 +563,43 @@ tolerances that depend on the conditions, or compare the HKF equations with
       a second warning says so, once per simulation, when a log K is
       computed with HKF data and this model (`check_hkf`; tested in
       `tests/hkf_logk.cpp`).
-- [ ] HKF databases we provide (`hkf.dat`, `thermoddem.dat`, Phase 5): check
+- [x] HKF databases we provide (`hkf.dat`, `thermoddem.dat`, Phase 5): check
       which data are missing (species and phases without HKF or Maier-Kelley
       data, which keep a log K polynomial or PHREEQC's log K, and their
       volumes), and how important they are for typical uses (major species,
       common minerals and gases), to decide what must be completed.
+      Done: [missing_data.md](missing_data.md) (`make -C tools/databases`),
+      with phreeqc.dat's species and phases as those of typical uses.
+      Findings:
+  - `hkf.dat` has HKF data for all its entries, but SUPCRT92 (1991) lacks
+    most of the complexes typical uses need: of phreeqc.dat's 232 aqueous
+    species, 69 are in `hkf.dat` and 163 are absent, among them all the
+    hydroxide complexes but AlOH⁺² (`Al(OH)4-`, without which aluminosilicates
+    cannot be computed at neutral and alkaline pH; `Fe(OH)x`, `CaOH+`,
+    `MgOH+`), the sulfate and carbonate ion pairs of Mg and Na (`MgSO4`,
+    `NaSO4-`, `NaHCO3`) and the phosphate complexes; of its 70 phases, 28
+    are absent (gypsum, goethite, ferrihydrite, the Na and Mg sulfates,
+    apatite, the Mn oxides, montmorillonite, illite). `hkf.dat` suits
+    simple systems (silica, carbonates, NaCl brines, quartz-feldspar-mica
+    assemblages in acid fluids); a later compilation is needed for general
+    use (see the item on slop files below).
+  - `thermoddem.dat`: 862 of its 1036 aqueous species and 588 of its 797
+    phases get their log K from HKF or Maier-Kelley data. Of phreeqc.dat's
+    entries, 138 aqueous species and 53 phases do; 49 species and 13 phases
+    are absent (mostly complexes phreeqc.dat has and Thermoddem does not:
+    `CaHSO4+`, `Mg(SO4)2-2`, `KHCO3`, ...; witherite, the Mn oxides,
+    montmorillonite, illite); the others keep Thermoddem's polynomial,
+    valid to 300 °C only. The important ones: `CaSO4` (the main complex of
+    Ca in sulfate waters and brines), the carbonate and sulfate complexes of
+    Fe(II) (`FeCO3`, `FeHCO3+`, `FeSO4`), `SrSO4`, all the phosphate
+    complexes, and the carbonate and sulfate complexes of Cu, Zn, Cd and
+    Pb; mackinawite, vivianite, melanterite. Section 3 of the report lists
+    them by element.
+- [ ] Ask the BRGM whether HKF parameters exist, or can be estimated (with
+      the correlations of Shock and Helgeson, 1988, and Sverjensky et al.,
+      1997, as in the slop files), for Thermoddem's important entries
+      without them (see above: `CaSO4`, the Fe(II) and Sr complexes, the
+      phosphate complexes).
 - [x] `-dielectric uematsu_1980` was Johnson and Norton (1991), not Uematsu and
       Franck (1980): `hkf`'s model used the coefficients of Johnson et al.
       (1992, Table 1), "modified from Johnson and Norton (1991)", that is,
@@ -606,6 +638,9 @@ tolerances that depend on the conditions, or compare the HKF equations with
 - [ ] `hkf.dat`: consider a later compilation of HKF data (slop98, slop07,
       slop16: more species, notably metal complexes, and revised
       parameters), once the first version is validated against SUPCRT92.
+      Needed for general use (see the findings of `missing_data.md` above:
+      SUPCRT92 lacks the hydroxide complexes, `Al(OH)4-` first, and the
+      major ion pairs). Ask the expert which compilation to use.
 - [ ] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with
