@@ -269,7 +269,7 @@ unless `-use_phreeqc_dha_dhb true` was also set.)
 ## Architecture
 
 ```
-phreeqc3/src/              ← subtree: small hook patches only (103 lines, PATCHES.md)
+phreeqc3/src/              ← subtree: small hook patches only (105 lines, PATCHES.md)
 src/calculisto/            ← all new code (C++26)
    hooks.h                 ← small header included by PHREEQC, compatible with its C++ standard
    access.h                ← the only access to Phreeqc's protected members (friend class)
@@ -331,7 +331,7 @@ Lifetime:
 | `read.cpp` | one `case` per new keyword, forwarding to the extension's parsers |
 | `utilities.cpp` | hooks in `calc_rho_0` and `calc_dielectrics`, before the LLNL early return; in `calc_delta_v`, PHREEQC's volumes for the species whose volume HKF replaced |
 | `prep.cpp` | a `k_calc` variant taking the reaction itself; hooks in `calc_vm` and `calc_vm0`, before the LLNL early return; in `k_temp`, no skipping of species log K on pressure-only changes when HKF is active |
-| `model.cpp` | in `gammas`, outside the B-dot table's temperatures: a hook replaces the error by a warning and the nearest end of the table when the extension is active (Phase 2); at the end of `gammas`, a hook for the activity model of `CALCULISTO_ACTIVITY_MODEL` |
+| `model.cpp` | in `gammas`, outside the B-dot table's temperatures: a hook replaces the error by a warning and the nearest end of the table when the extension is active (Phase 2); at the end of `gammas`, a hook for the activity model of `CALCULISTO_ACTIVITY_MODEL`; at the end of `model`, once converged, a hook that checks the converged solution (`model_converged`) |
 | `prep.cpp`, `print.cpp`, `basicsubs.cpp`, `tidy.cpp`, `inverse.cpp` | the 19 calls of `k_calc` on a species' or phase's reaction switched to the reaction-based variant (see the list above) |
 
 The reaction-based `k_calc` asks the extension first: if HKF data are available
@@ -344,7 +344,7 @@ array-based.
 
 When no `CALCULISTO_` keyword is used, the extension pointer is null and PHREEQC
 behaves exactly as before. Every patched line carries a `// calculisto` marker and
-is listed in `PATCHES.md` (103 lines in 14 files), to keep `git subtree pull`
+is listed in `PATCHES.md` (105 lines in 14 files), to keep `git subtree pull`
 merges manageable. PHREEQC's own `CMakeLists.txt` is not modified.
 
 ## Keywords
@@ -507,8 +507,12 @@ CALCULISTO_ACTIVITY_MODEL
 - Warnings: beyond 1000 °C or 5 kb (the range of b_γ); above an ionic
   strength of 6 mol/kgw (the range of the comparison with Pitzer et al.,
   1984); when Na⁺ and Cl⁻ make less than half of the ionic strength (above
-  an ionic strength of 0.1 mol/kgw, once the ionic strength is consistent
-  with the species).
+  an ionic strength of 0.1 mol/kgw). The last two concern the composition of
+  the solution, and are checked once PHREEQC's model has converged (a hook
+  in `Phreeqc::model`, `model_converged`): during the iterations, the ionic
+  strength and the species can be far from the solution's (spurious
+  warnings were issued while heating a 1 mol/kgw NaCl brine with calcite and
+  quartz to 400 °C).
 - Tests (`tests/activity.cpp`): b_γ against Oelkers and Helgeson's Table A-2
   (tolerances 0.005 up to 300 °C and 5 kb, 0.01 below 1000 °C, 0.03 at
   1000 °C, with Johnson and Norton's dielectric constant); the mean activity

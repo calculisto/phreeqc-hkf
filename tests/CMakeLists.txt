@@ -55,6 +55,7 @@ add_test(NAME calculisto.hkf_volumes
 )
 add_test(NAME calculisto.activity
   COMMAND test_activity "${PROJECT_SOURCE_DIR}/phreeqc3/database"
+    "${PROJECT_SOURCE_DIR}/database/hkf.dat"
 )
 add_test(NAME calculisto.same_outputs
   COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/same_outputs.sh"
