@@ -11,8 +11,9 @@
 # Each example directory holds input.pqi (the input, without any
 # CALCULISTO_ keyword), database (the name of its database, in
 # phreeqc3/database) and plot.gp. Each model variant runs the same input,
-# preceded by the keywords that select the model; the selected-output files
-# of variant V are in WORK_DIR/EXAMPLE/V/.
+# preceded by the keywords that select the model, with the example's database
+# or the variant's own; the selected-output files of variant V are in
+# WORK_DIR/EXAMPLE/V/.
 
 set -euo pipefail
 
@@ -20,19 +21,32 @@ ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 PHREEQC=$(realpath "${1:?Usage: examples/run.sh PHREEQC [WORK_DIR]}")
 WORK=$(realpath -m "${2:-$ROOT/build/examples}")
 
-# The model variants: name, and the keywords that select the model.
-variants=(phreeqc iapws95)
+# The model variants: name, the keywords that select the model, and the
+# database when it is not the example's:
+#   phreeqc   PHREEQC's own models, the example's database;
+#   iapws95   IAPWS water, the example's database;
+#   hkf       IAPWS water and SUPCRT92's HKF data (hkf_supcrt92.pqi) for the
+#             species and phases of the example's database that have them;
+#   hkf_dat   database/hkf.dat (IAPWS water, HKF data for every entry, and
+#             the activity model helgeson_nacl).
+variants=(phreeqc iapws95 hkf hkf_dat)
+iapws=$'CALCULISTO_WATER_MODEL\n    -eos iapws95\n'
 declare -A header=(
     [phreeqc]=""
-    [iapws95]=$'CALCULISTO_WATER_MODEL\n    -eos iapws95\nEND\n'
+    [iapws95]="${iapws}END"$'\n'
+    [hkf]="${iapws}$(cat "$ROOT/examples/hkf_supcrt92.pqi")"$'\nEND\n'
+    [hkf_dat]=""
+)
+declare -A own_database=(
+    [hkf_dat]="$ROOT/database/hkf.dat"
 )
 
 status=0
 for example in "$ROOT"/examples/[0-9][0-9]_*/; do
     example=${example%/}
     name=$(basename "$example")
-    database="$ROOT/phreeqc3/database/$(cat "$example/database")"
     for variant in "${variants[@]}"; do
+        database=${own_database[$variant]:-$ROOT/phreeqc3/database/$(cat "$example/database")}
         dir="$WORK/$name/$variant"
         rm -rf "$dir"
         mkdir -p "$dir"

@@ -1,13 +1,12 @@
 # Figures of example 3 (see examples/run.sh): `work` is the directory of the
-# runs, with one subdirectory per water model.
+# runs, with one subdirectory per model variant.
 #
 # Columns of solubility.sel: 1 T, 2 P, 3 NaCl, 4 CaSO4 (mol/kgw).
 # Columns of data/anhydrite_*C.tsv: 1 NaCl, 2 saturation pressure,
 # 3 493 atm, 4 987 atm.
 
 load '../style.gp'
-p = work . '/phreeqc/solubility.sel'
-i = work . '/iapws95/solubility.sel'
+sel (v) = work . '/' . v . '/solubility.sel'
 
 # Model values of one series (temperature t, pressure category c: 0 for the
 # saturation pressure, otherwise the pressure in atm), undefined elsewhere.
@@ -27,12 +26,12 @@ do for [t in "100 150 200"] {
     set ylabel (t eq "100" ? 'CaSO₄ (mol/kgw)' : '')
     d = 'data/anhydrite_' . t . 'C.tsv'
     plot \
-        p every ::1 using 3:(y(t+0, 0)) with lines ls 1 title phreeqc_title, \
-        i every ::1 using 3:(y(t+0, 0)) with lines ls 2 title iapws_title, \
-        p every ::1 using 3:(y(t+0, 493)) with lines ls 1 notitle, \
-        i every ::1 using 3:(y(t+0, 493)) with lines ls 2 notitle, \
-        p every ::1 using 3:(y(t+0, 987)) with lines ls 1 notitle, \
-        i every ::1 using 3:(y(t+0, 987)) with lines ls 2 notitle, \
+        for [k=1:4] sel (word (variants, k)) every ::1 using 3:(y(t+0, 0)) \
+            with lines ls variant_style (k) title variant_title (k), \
+        for [k=1:4] sel (word (variants, k)) every ::1 using 3:(y(t+0, 493)) \
+            with lines ls variant_style (k) notitle, \
+        for [k=1:4] sel (word (variants, k)) every ::1 using 3:(y(t+0, 987)) \
+            with lines ls variant_style (k) notitle, \
         d every ::1 using 1:2 with points ls 3 pt 7 title 'sat. P', \
         d every ::1 using 1:3 with points ls 3 pt 5 title '493 atm', \
         d every ::1 using 1:4 with points ls 3 pt 9 title '987 atm'

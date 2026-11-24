@@ -2,29 +2,40 @@
 
 # Example 4, CO₂ and water at high pressure: results
 
-Water models: PHREEQC's own (default) and IAPWS
-(`CALCULISTO_WATER_MODEL -eos iapws95`, with `-dielectric iapws`). See
-[README.md](README.md) for the example, and the figures in `figures/`.
+Model variants (see [the examples' README](../README.md)): PHREEQC (its own
+models), IAPWS-95 (IAPWS water), HKF (IAPWS water and SUPCRT92's HKF data
+for the species and phases of the example's database that have them), and
+hkf.dat (the database `database/hkf.dat`). See [README.md](README.md) for the
+example and the observations.
 
 ## CO₂ solubility
 
+![CO₂ solubility at each temperature, for the four variants (lines) and the measurements (points).](figures/co2.svg)
+
+*CO₂ solubility at each temperature, for the four variants (lines) and the measurements (points).*
+
 Errors against the measurements (compilations of Duan et al., 2006, and Spycher et al., 2003), at the pressures of the data (model interpolated linearly).
 
-| T (°C) | points | RMS error, PHREEQC | RMS error, IAPWS-95 |
-|---|---:|---:|---:|
-| 25 | 16 | 2.2 % | 2.2 % |
-| 50 | 36 | 2.6 % | 2.6 % |
-| 75 | 10 | 1.7 % | 1.7 % |
-| 100 | 11 | 1.2 % | 1.2 % |
+| T (°C) | points | RMS error, PHREEQC | RMS error, IAPWS-95 | RMS error, HKF | RMS error, hkf.dat |
+|---|---:|---:|---:|---:|---:|
+| 25 | 16 | 2.2 % | 2.2 % | 3.5 % | 2.2 % |
+| 50 | 36 | 2.6 % | 2.6 % | 4.6 % | 5.5 % |
+| 75 | 10 | 1.7 % | 1.7 % | 12.6 % | 6.4 % |
+| 100 | 11 | 1.2 % | 1.2 % | 21.9 % | 7.5 % |
+| all | 73 | 2.2 % | 2.2 % | 10.4 % | 5.5 % |
 
 ## Water in the gas
 
-No measurements are included; difference between the models.
+![Mole fraction of water in the gas at each temperature, for the four variants.](figures/gas.svg)
 
-| T (°C) | up to P (atm) | largest IAPWS − PHREEQC difference on y(H₂O) |
-|---|---:|---:|
-| 25 | 1446 | 2.33 % |
-| 50 | 1208 | 1.99 % |
-| 75 | 1036 | 1.48 % |
-| 100 | 1458 | 2.20 % |
+*Mole fraction of water in the gas at each temperature, for the four variants.*
+
+No measurements are included: the largest difference from PHREEQC on the mole fraction of H₂O in the gas, at the same reaction step (the same amount of CO₂ added; the pressures differ slightly).
+
+| T (°C) | up to P (atm), PHREEQC | up to P (atm), IAPWS-95 | up to P (atm), HKF | up to P (atm), hkf.dat | IAPWS-95 − PHREEQC | HKF − PHREEQC | hkf.dat − PHREEQC |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 25 | 1446 | 1450 | 1333 | 1381 | +2.3 % | +3.9 % | +3.2 % |
+| 50 | 1208 | 1210 | 1120 | 1221 | +2.0 % | +3.0 % | +1.6 % |
+| 75 | 1036 | 1037 | 940 | 1067 | +1.5 % | +2.3 % | +0.9 % |
+| 100 | 1458 | 1463 | 1159 | 1507 | +2.2 % | +6.6 % | +1.0 % |
 

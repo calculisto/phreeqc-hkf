@@ -573,6 +573,16 @@ tolerances that depend on the conditions, or compare the HKF equations with
       extrapolated (at 800 °C and 40000 atm, `hkf.dat` dissolves 15.6
       mol/kgw of quartz). Check first how far SUPCRT92's data hold, against
       the quartz solubilities of Manning (1994) to 20 kbar (example 5).
+- [ ] Species without HKF data defined from a species that has some (found
+      with `phreeqc.dat`'s CO₂ dimer, `2 CO2 = (CO2)2`, in example 4): PHREEQC
+      rewrites the reaction in terms of the master species, so the fallback
+      log K includes the database's log K of the species with HKF data
+      (CO₂(aq)), which itself gets HKF's: the dimer is shifted by twice the
+      difference (with SUPCRT92's data and `phreeqc.dat` at 100 °C and
+      700 atm, 0.46 mol/kgw of dimer instead of 0.17, and 47 % more CO₂
+      dissolved). Consider computing such log K from the reaction as written
+      in the database (the dimerization constant) plus the HKF log K of its
+      species, or at least naming this case in the warning.
 - [ ] PHREEQC's default pe (4) is far too oxidizing at high temperature with
       HKF: with SUPCRT92's log K of O₂ (−38.0 at 300 °C, against −51.3 for
       `phreeqc.dat`'s fit, which levels off above 250 °C), pe 4 at pH 7 means

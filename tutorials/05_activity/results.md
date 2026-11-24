@@ -25,3 +25,6 @@ PHREEQC's output (`output.txt`) has these warnings, each issued once per simulat
 - HKF: log K of species or phases without HKF data, computed from the database's log K expressions (T = 25 C, P = 500 atm): such expressions are usually fitted from 0 to 300 C along the saturation curve, and may be inaccurate here (e.g. (CO2)2).
 - Temperature above the critical temperature of water (T = 400 C, P = 500 atm): there is no liquid-vapor equilibrium, and the pressure is not raised to a saturation pressure.
 - HKF: volumes of charged species above 350 C below 1000 bar (T = 400 C, P = 500 atm): the uncertainties of the derivatives of the g function are too large there, and SUPCRT92 computes only the Gibbs energy of charged species (e.g. CO3-2).
+- Maximum iterations exceeded, 100
+- Numerical method failed with this set of convergence parameters.
+- Trying smaller step size, pe step size 10, 5 ...
