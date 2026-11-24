@@ -6,6 +6,7 @@
 #pragma once
 
 #include <map>
+#include <limits>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -116,6 +117,9 @@ namespace calculisto::phreeqc
 
         // True while PHREEQC's own calc_vm runs, called by the calc_vm hook.
         bool in_calc_vm = false;
+        // The term Γ of the activity model helgeson_nacl last used (see
+        // gammas in extension.cpp); NaN before the first use.
+        double activity_gamma = std::numeric_limits<double>::quiet_NaN ();
         // PHREEQC's molar volumes of the species whose volume was replaced
         // with HKF's by the last calc_vm, by name (see delta_v_volume).
         std::unordered_map<std::string, double> phreeqc_volumes;

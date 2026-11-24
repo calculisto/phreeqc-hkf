@@ -61,6 +61,18 @@ namespace
         return x < limit - 1e-9 * std::fabs (limit);
     }
 
+    // The term Γ = -log(1 + 0.0180153 m*) of the activity model
+    // helgeson_nacl (Oelkers and Helgeson, 1990, eq. B-2), m* the sum of the
+    // molalities of the solute species, from their moles and the mass of
+    // water (kg); and the factor of its relaxation in the iterations.
+    double
+    gamma_term (double moles, double water)
+    {
+        return -std::log10 (1 + 0.0180153 * moles / water);
+    }
+
+    constexpr double gamma_relaxation = 0.5;
+
     // Issues a warning once per simulation for each key (doc/plan.md,
     // "Validity ranges").
     void
@@ -810,14 +822,26 @@ namespace
         if (!e || e->activity != activity_model::helgeson_nacl)
             return;
         const double I = access::mu_x (p);
-        double I_na_cl = 0;
+        double I_na_cl = 0, moles = 0;
         for (const species* s : access::s_x (p))
-            if ((s->type == AQ || s->type == HPLUS)
-                && (std::strcmp (s->name, "Na+") == 0
-                    || std::strcmp (s->name, "Cl-") == 0))
-                I_na_cl += 0.5 * s->moles * s->z * s->z;
-        I_na_cl /= access::mass_water_aq_x (p);
+            if (s->type == AQ || s->type == HPLUS)
+            {
+                moles += s->moles;
+                if (std::strcmp (s->name, "Na+") == 0
+                    || std::strcmp (s->name, "Cl-") == 0)
+                    I_na_cl += 0.5 * s->moles * s->z * s->z;
+            }
+        const double water = access::mass_water_aq_x (p);
+        I_na_cl /= water;
         const double T = access::tk_x (p), P = access::patm_x (p) * atm;
+        // The relaxed Γ (see gammas) agrees with the composition.
+        const double Gamma = gamma_term (moles, water);
+        if (!std::isnan (e->activity_gamma)
+            && std::fabs (e->activity_gamma - Gamma) > 1e-6)
+            warn_once (p, *e, "helgeson_nacl.Gamma", "Activity model "
+                "helgeson_nacl: the term Gamma of the converged solution ("
+                + num (e->activity_gamma) + ") differs from its value for its "
+                "composition (" + num (Gamma) + ")" + at (T, P) + ".");
         if (I > 6. * (1 + 1e-3))
             warn_once (p, *e, "helgeson_nacl.I", "Activity model "
                 "helgeson_nacl at an ionic strength of " + num (I)
@@ -1059,7 +1083,24 @@ namespace
                 if (s->type == AQ || s->type == HPLUS)
                     moles += s->moles;
             const double water = access::mass_water_aq_x (p);
-            const double Gamma = -std::log10 (1 + 0.0180153 * moles / water);
+            // Γ depends on the molalities of all the solute species, neutral
+            // ones included, a dependence that PHREEQC's Jacobian ignores
+            // (it knows the activity coefficients' dependence on the ionic
+            // strength only): with much neutral solute (CO2 at high
+            // pressure), the iterations diverge. Γ is relaxed: each
+            // iteration moves it halfway to its value for the current
+            // composition. At convergence, both agree (checked by
+            // model_converged). While PHREEQC computes derivatives
+            // numerically (perturbing the unknowns, calculating_deriv), Γ
+            // is kept: the derivatives see it constant, as the analytical
+            // Jacobian does.
+            const double target = gamma_term (moles, water);
+            double Gamma = e->activity_gamma;
+            if (std::isnan (Gamma))
+                Gamma = target;
+            else if (!access::calculating_deriv (p))
+                Gamma += gamma_relaxation * (target - Gamma);
+            e->activity_gamma = Gamma;
 
             for (species* s : access::s_x (p))
             {

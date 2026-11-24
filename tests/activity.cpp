@@ -210,6 +210,21 @@ CALCULISTO_ACTIVITY_MODEL
                 "composition");
         }
         {
+            // Much neutral solute: CO2 added to water in a fixed-volume gas
+            // phase at 25 C (PHREEQC's example 22), with hkf.dat. Γ depends
+            // on the molality of CO2, which PHREEQC's Jacobian ignores: it
+            // is relaxed in the iterations (without it, the calculation
+            // diverged at 174 atm, about 22 mol of CO2).
+            instance i (hkf_dat);
+            const bool ok = i.run ("SOLUTION 1\nGAS_PHASE 1\n"
+                "    -fixed_volume\n    CO2(g) 0\n    H2O(g) 0\nREACTION 1\n"
+                "    CO2 1\n    0 27*1\nINCREMENTAL_REACTIONS true\nEND\n") == 0;
+            const double P = access::patm_x (*i);
+            check (ok && P > 300 && i.count ("Gamma of the converged") == 0,
+                "CO2 at high pressure (hkf.dat): converges, Γ consistent ("
+                + std::to_string (P) + " atm)");
+        }
+        {
             // Pitzer's model computes its own activity coefficients.
             instance i (pitzer_dat);
             check (i.run (blocks) > 0 && i.count ("cannot be used with the "
