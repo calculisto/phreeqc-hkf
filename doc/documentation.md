@@ -108,8 +108,9 @@ ctest -L calculisto --output-on-failure
   `CALCULISTO_WATER_MODEL` against reference values of the IAPWS releases,
   against PHREEQC's own fits within their range, and the values PHREEQC uses
   (`rho_0`, `eps_r`, `DH_A`, ...) against the formulas; the saturation pressure
-  of solutions, the log K of `H2O(g)`, the choice of models, the warnings, and
-  LLNL-type databases.
+  of solutions, the log K of `H2O(g)`, the choice of models, the warnings,
+  the pressure limit of a fixed-volume gas phase (1500 atm with PHREEQC's
+  water, beyond with IAPWS-95), and LLNL-type databases.
 - `calculisto.hkf_input` (`tests/hkf_input.cpp`): the HKF data read from
   `CALCULISTO_HKF_SPECIES` and `CALCULISTO_HKF_PHASES` (`-supcrt`, and
   `-parameters` in both units) against the SUPCRT92 data built into `hkf`; the

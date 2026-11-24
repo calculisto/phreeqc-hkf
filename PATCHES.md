@@ -62,6 +62,21 @@ function's work and its result is returned.
 | `model.cpp` | `gammas` | at the end (not reached with the Pitzer and SIT models), hook `calculisto::phreeqc::gammas`, which replaces the activity coefficients of the aqueous species when an activity model is selected with `CALCULISTO_ACTIVITY_MODEL` |
 | `model.cpp` | `model` | before returning `OK` (the model has converged), hook `calculisto::phreeqc::model_converged`, which checks the converged solution: the limits of the activity model on its composition (2 lines) |
 
+## Pressure limit
+
+PHREEQC limits the pressure of a fixed-volume gas phase to 1500 atm
+(`MAX_P_NONLLNL`) when the database is not LLNL-type. With the extension, the
+limit is `calculisto::phreeqc::max_pressure`: PHREEQC's 1500 atm with its own
+water model, 6 GPa with another equation of state for water (see "Pressure
+limit" in [doc/plan.md](doc/plan.md)). Each place takes the limit in a local
+variable `max_p` (one added line) and uses it instead of `MAX_P_NONLLNL`.
+
+| File | Function | Change |
+|---|---|---|
+| `model.cpp` | `calc_gas_pressures` | the gas phase without Peng-Robinson is scaled down to `max_p` (4 lines) |
+| `model.cpp` | `reset` | the pressure used for log K (`patm_x`), taken from a fixed-volume gas phase, is limited to `max_p` (3 lines) |
+| `print.cpp` | `print_gas_phase` | "WARNING: Program limit." when the gas phase is at `max_p` (2 lines) |
+
 ## Log K
 
 Three reaction-based variants of `k_calc` are added (`Phreeqc.h`, `prep.cpp`,
