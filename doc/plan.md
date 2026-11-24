@@ -957,6 +957,16 @@ match the code.
    Skipped for now (November 2026), reserved for the future: see "Out of
    scope for now".
 7. **Documentation and examples.**
+   Step 1, done: the tutorials (`tutorials/`, `cmake --build ... --target
+   tutorials`): one calculation, a 1 mol/kgw NaCl brine with calcite and
+   quartz heated from 25 to 400 °C at 500 atm, run with PHREEQC alone, then
+   with IAPWS water, HKF data inline, the dielectric model of SUPCRT92 (a
+   side step), the activity model, and the two standalone databases. Each
+   step's `results.md` is generated (`tutorials/tables.py`) and compares it
+   with the previous step; `tutorials/results.md` gathers all the steps,
+   with figures of what each step changes (`tutorials/plot.gp`). Found while writing them: the activity model's
+   warnings on the composition were issued during the iterations (fixed by
+   the hook `model_converged`, see "Activity model").
 
 ## Out of scope for now
 

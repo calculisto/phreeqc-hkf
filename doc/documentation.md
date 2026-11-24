@@ -72,7 +72,10 @@ The changes made to PHREEQC's sources are listed in [PATCHES.md](../PATCHES.md).
 
 Examples of typical calculations run with PHREEQC's own models and with the new
 ones, compared with measurements when available, are in
-[examples/](../examples/README.md).
+[examples/](../examples/README.md). Step-by-step tutorials, which add the new
+models one at a time to one calculation, are in
+[tutorials/](../tutorials/README.md); `cmake --build ... --target tutorials`
+regenerates their results and figures (Python 3 and gnuplot needed).
 
 How much PHREEQC's own water properties differ from those of IAPWS
 (`CALCULISTO_WATER_MODEL -eos iapws95`), within the validity range of

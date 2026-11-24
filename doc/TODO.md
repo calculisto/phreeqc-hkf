@@ -660,13 +660,16 @@ tolerances that depend on the conditions, or compare the HKF equations with
       the HKF data (Phase 6 of `plan.md`, skipped for now): they need a
       patch to PHREEQC's Basic interpreter (`PBasic`), the only larger
       change to PHREEQC.
-- [ ] Tutorials: step-by-step guides that show users what the extension
+- [x] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with
       SUPCRT92's data, then inline data), the reference values of water, the
       validity warnings, and the standalone databases. Each step runs as is
       and compares with PHREEQC's original results. After the phases, with
       the documentation (Phase 7).
+      Done: `tutorials/` (Phase 7), seven steps on one calculation (a NaCl
+      brine with calcite and quartz, 25–400 °C at 500 atm), each compared
+      with the previous one, with the warnings of each run.
 - [ ] Examples (`examples/`): add example 5 (quartz solubility at high
       temperature and pressure, compared with Manning, 1994) once HKF is
       available, and the HKF variants of examples 1 to 4.
