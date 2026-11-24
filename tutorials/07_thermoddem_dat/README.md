@@ -18,10 +18,13 @@ In [results.md](results.md), next to step 6:
 
 - Another compilation of data: the solubilities differ from SUPCRT92's by
   tens of percent, more for calcite above 250 °C.
-- At 400 °C, calcite dissolves much more: Thermoddem gives its heat capacity
-  up to 600 K (327 °C), and the warning "Calcite above the maximum
-  temperature of its heat capacity coefficients" says that it is
-  extrapolated beyond. Read such warnings before trusting a result.
+- At 400 °C, calcite dissolves much more (150 times more than at 350 °C).
+  The jump reflects the uncertainty of the data in that region, near the
+  critical point: with Thermoddem's data, HCO₃⁻ + H⁺ = CO₂ + H₂O strengthens
+  much faster than with SUPCRT92's, so the pH drops and calcite dissolves,
+  its Ca held as CaCl⁺. Calcite's heat capacity is also extrapolated beyond
+  its maximum temperature, 600 K (327 °C), as a warning says. Read such
+  warnings before trusting a result.
 - The warning about the `LLNL_AQUEOUS_MODEL_PARAMETERS` tables above 300 °C:
   Thermoddem's own activity model (B-dot) is kept in the database for
   `-model database`. With `helgeson_nacl`, the tables still serve the

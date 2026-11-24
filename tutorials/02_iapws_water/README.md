@@ -23,11 +23,14 @@ In [results.md](results.md), next to step 1:
   at 400 °C and 500 atm, against 0.67 repeated from 350 °C).
 - But the results do not improve: at 400 °C, the solubility of calcite jumps
   a thousandfold, and the density of the solution is 0.79 g/cm³, a third
-  above that of the water (4 % at 25 °C, as expected for this brine). The
-  log K and the molar volumes of `phreeqc.dat` are extrapolated
-  far beyond their range, and a better water model does not correct them.
-  A better water model is needed, but is not enough: the species need a
-  model valid at these conditions too (step 3).
+  above that of the water (4 % at 25 °C, as expected for this brine). Near
+  the critical point, where IAPWS gives water its actual compressibility,
+  PHREEQC's molar volumes of ions become very large and vary strongly with
+  pressure: the density of the solution follows them, and PHREEQC's
+  pressure correction of log K, which takes the volumes at the final
+  pressure as constant from 1 atm, no longer works, hence the jump (with
+  PHREEQC's own water model, frozen at 350 °C, it was hidden). The species
+  need a model valid at these conditions (step 3).
 - At 400 °C, a warning says that the temperature is above the critical
   temperature of water: there is no boiling curve, and the pressure is used
   as given.

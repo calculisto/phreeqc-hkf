@@ -738,6 +738,19 @@ tolerances that depend on the conditions, or compare the HKF equations with
       PHREEQC names `BeF3-` (a charge of 1 is written as its sign alone);
       the converter writes PHREEQC's name, but a user could make the same
       mistake.
+- [ ] Clarify the jump of calcite's solubility between 350 and 400 °C at
+      500 atm with `thermoddem.dat` (step 7 of the tutorials: 150 times more
+      Ca at 400 °C, against a slight rise with `hkf.dat`). All the species
+      involved have HKF data; the difference with SUPCRT92 is mostly that
+      HCO₃⁻ + H⁺ = CO₂ + H₂O strengthens faster with Thermoddem's data for
+      CO₂(aq) and HCO₃⁻ (log K +1.7 between 350 and 400 °C, against +0.9),
+      which lowers the pH and dissolves calcite (its Ca as CaCl⁺); and
+      Thermoddem's heat capacity of calcite, implausible at 25 °C (section
+      1.4 of `thermoddem_fixme.md`), is extrapolated beyond its Tmax
+      (327 °C). Compare both databases with measurements (dissociation
+      constants of carbonic acid, calcite solubility in NaCl brines near the
+      critical point) to tell an error of the data from their uncertainty
+      there; possibly a question for the BRGM.
 - [ ] Thermoddem at high temperature: with PHREEQC's default pe of 4, a
       solution at 300 °C does not converge, with our conversion as with the
       one shipped with PHREEQC (`PHREEQC_ThermoddemV1.10_15Dec2020.dat`):
