@@ -2,6 +2,9 @@
 
 Usage: python3 -I -B tests/hkf_dat.py PHREEQC SOURCE_DIR WORK_DIR
 
+Without the source databases in assets/ (not in git), the test is skipped
+(exit code 77).
+
 1. database/hkf.dat is what tools/supcrt92/supcrt92_to_dat.py makes of
    sprons92.dat and Thermoddem's XML (the generated file is up to date).
 2. The log K of every reaction of the database at 25 C, 1 bar, against the
@@ -34,6 +37,14 @@ import supcrt92_to_dat  # noqa: E402
 
 SPRONS = os.path.join(source, 'assets', 'sprons92.dat')
 XML = os.path.join(source, 'assets', 'xml_thermoddem_lvl2_no-org_10jul26.xml')
+SKIP = 77
+
+# The source databases are not in git (see doc/documentation.md): without
+# them, the test is skipped (SKIP_RETURN_CODE in tests/CMakeLists.txt).
+for f in (SPRONS, XML):
+    if not os.path.isfile(f):
+        print('skipped: %s is missing' % os.path.relpath(f, source))
+        sys.exit(SKIP)
 DAT = os.path.join(source, 'database', 'hkf.dat')
 GAS_1_ATM = math.log10(1.01325)
 RT_LN10 = 1.9872 * 298.15 * math.log(10)       # cal/mol

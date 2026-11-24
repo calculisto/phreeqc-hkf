@@ -171,7 +171,7 @@ w('')
 
 w('## 2. Missing data\n')
 w('### 2.1 Aqueous species without HKF parameters\n')
-w('These species have no HKF parameters (hence no Cp° or molar volume), so their properties cannot be computed at other temperatures and pressures than those of the log K polynomial. The table shows which other data are present.\n')
+w('These species have no HKF parameters, hence no Cp° or molar volume as functions of temperature and pressure (some have a tabulated Cp° at 25 °C), so their properties cannot be computed at other temperatures and pressures than those of the log K polynomial. The table shows which other data are present.\n')
 w('| Species | Section | ΔfG | ΔfH | S° | Cp° | V° |')
 w('|---|---|---|---|---|---|---|')
 for e in aq_nohkf:

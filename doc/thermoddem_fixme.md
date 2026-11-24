@@ -420,7 +420,7 @@ At 25 °C, the heat capacity of a solid is positive and, in most cases, does not
 
 ### 2.1 Aqueous species without HKF parameters
 
-These species have no HKF parameters (hence no Cp° or molar volume), so their properties cannot be computed at other temperatures and pressures than those of the log K polynomial. The table shows which other data are present.
+These species have no HKF parameters, hence no Cp° or molar volume as functions of temperature and pressure (some have a tabulated Cp° at 25 °C), so their properties cannot be computed at other temperatures and pressures than those of the log K polynomial. The table shows which other data are present.
 
 | Species | Section | ΔfG | ΔfH | S° | Cp° | V° |
 |---|---|---|---|---|---|---|

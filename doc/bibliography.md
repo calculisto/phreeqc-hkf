@@ -64,6 +64,18 @@ J. Phys. Chem. Ref. Data 31, 387 (2002). Release IAPWS R6-95. *Consulted.*
   Helgeson and Kirkham, 1974a). Its validity range gives the warnings of
   `check_iapws95` (`extension.cpp`).
 
+### Wagner et al. (2011): IAPWS R14-08
+
+W. Wagner, T. Riethmann, R. Feistel and A. H. Harvey, New Equations for the
+Sublimation Pressure and Melting Pressure of H₂O Ice Ih, J. Phys. Chem. Ref.
+Data 40, 043103 (2011). Release IAPWS R14-08(2011). *Not consulted.*
+
+- **Brings:** the melting pressure of ice Ih as a function of temperature.
+- **Implemented:** the `iapws` library (`r14.hpp`); used by
+  `src/calculisto/water.cpp` (`melting_pressure_ice_ih`) for the lower limit
+  of IAPWS-95's validity range, the melting curve (`check_iapws95`), and for
+  supercooled water below 273.16 K.
+
 ### Haar, Gallagher and Kell (1984); Kestin et al. (1984): IAPS-84
 
 L. Haar, J. S. Gallagher and G. S. Kell, NBS/NRC Steam Tables, Hemisphere
@@ -238,9 +250,9 @@ species at high pressures and temperatures, J. Chem. Soc., Faraday Trans.
   values retrieved from the supercritical dissociation constants of NaCl,
   available only for densities ≥ 0.35 g/cm³, which is why the properties of
   charged species are restricted to that range.
-- **Implemented:** in `hkf` (`gShok2`, as in SUPCRT92). Its range gives the
-  warnings of `check_hkf` (`extension.cpp`, see "Validity warnings of HKF"
-  in `TODO.md`).
+- **Implemented:** in `hkf` (`g` in `hkf.hpp`, SUPCRT92's `gShok2`). Its
+  range gives the warnings of `check_hkf` (`extension.cpp`, see "Validity
+  warnings of HKF" in `TODO.md`).
 
 ### Johnson, Oelkers and Helgeson (1992): SUPCRT92
 

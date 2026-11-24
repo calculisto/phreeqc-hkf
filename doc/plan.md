@@ -37,15 +37,17 @@
 | Reference values of water with HKF | Per database: entry `H2O` of `CALCULISTO_HKF_SPECIES` (`-supcrt H2O` for SUPCRT92's convention, `-parameters G H S` otherwise); CODATA's by default. |
 | Standard state of gases with HKF | 1 atm, as PHREEQC's partial pressures: SUPCRT92's G (1 bar) + RT·ln(1.01325). |
 | Activity model of the HKF databases | Helgeson, Kirkham and Flowers (1981), revised by Oelkers and Helgeson (1990), for NaCl-dominated solutions (`CALCULISTO_ACTIVITY_MODEL -model helgeson_nacl`, see "Activity model"); chosen by the expert. More complex brines: future work. |
-| Units of inline HKF data | `-units si` (plain SI, the default) or `-units supcrt92` (SUPCRT92's printed values: cal, bar, cm³, with its scale factors); `hkf.dat` uses `supcrt92`. |
+| Units of inline HKF data | `-units si` (plain SI, the default) or `-units supcrt92` (SUPCRT92's printed values: cal, bar, cm³, with its scale factors); `thermoddem.dat` writes SI; `hkf.dat` needs neither (all its entries use `-supcrt`). |
 
 Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
 
 ## Relevant PHREEQC code (v3.9.0)
 
+Line numbers are those of the patched files in `phreeqc3/src`.
+
 ### Water properties
 
-- `phreeqc3/src/utilities.cpp:161`, `calc_rho_0(tc, pa)`: density of pure water (fit
+- `phreeqc3/src/utilities.cpp:165`, `calc_rho_0(tc, pa)`: density of pure water (fit
   valid from 0 to 350 °C), compressibility, saturation pressure.
 - `phreeqc3/src/utilities.cpp:81`, `calc_dielectrics(tc, pa)`: relative dielectric
   constant and the quantities derived from it.
@@ -56,7 +58,7 @@ Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
   set (`if (llnl_temp.size() > 0 && !use_phreeqc_dha_dhb) return OK;`); see
   "LLNL-type databases" below.
 - All aqueous models call `calc_rho_0` and `calc_dielectrics`: ion association
-  through `k_temp` (`prep.cpp:5484`), Pitzer (`pitzer.cpp:747`), SIT
+  through `k_temp` (`prep.cpp:5489`), Pitzer (`pitzer.cpp:747`), SIT
   (`sit.cpp:1621`), and the Peng-Robinson gas calculation (`prep.cpp:4021`).
 - The viscosity of water (`transport.cpp:6000`, `viscosity`) already uses the IAPWS
   2008 formulation (Huber et al. 2009) with `rho_0`, so it follows the IAPWS density
@@ -64,9 +66,9 @@ Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
 
 ### Log K and volumes
 
-- `phreeqc3/src/prep.cpp:5461`, `k_temp`: log K of all species and phases at T and P,
+- `phreeqc3/src/prep.cpp:5466`, `k_temp`: log K of all species and phases at T and P,
   through `k_calc`. It returns early when T, P and ionic strength have not changed.
-- `phreeqc3/src/prep.cpp:5541`, `k_calc(logk, T, P)`: evaluates a reaction's
+- `phreeqc3/src/prep.cpp:5548`, `k_calc(logk, T, P)`: evaluates a reaction's
   coefficient array (`logk`): temperature fit + ΔV·ΔP correction, applied only above
   1 atm. It knows nothing about the reaction itself.
 - `k_calc` is also called directly, on a reaction's array, by:
@@ -83,7 +85,7 @@ Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
 - Reactions are stored with the defined species first, with coefficient −1, and
   the reactants with positive coefficients (`parse.cpp:193`).
 - `phreeqc3/src/prep.cpp:5326`, `calc_vm`: molar volumes of aqueous species
-  (solution density, pressure effect); `prep.cpp:5412`, `calc_vm0`: volume of one
+  (solution density, pressure effect); `prep.cpp:5414`, `calc_vm0`: volume of one
   species (Basic `VM()`, `basicsubs.cpp:497`); `utilities.cpp:53`, `calc_delta_v`:
   ΔV of a reaction.
 
@@ -92,9 +94,9 @@ Exchange and surface species are not covered by HKF and keep PHREEQC's log K.
 - `phreeqc3/src/PhreeqcKeywords/Keywords.{h,cpp}` and `phreeqc3/src/read.cpp`:
   keyword registration and dispatch.
 - The PHREEQC state is `protected`; `PBasic` reaches it through a `friend`
-  declaration (`Phreeqc.h:1842`).
+  declaration (`Phreeqc.h:1846`).
 - `Phreeqc.cpp`: constructor (`:437`), destructor (`:62`), copy constructor
-  (`:1155`), `InternalCopy` (`:1169`), `operator=` (`:2044`).
+  (`:1156`), `InternalCopy` (`:1170`), `operator=` (`:2023`).
 
 ## Side effects of the hooked functions
 
@@ -105,7 +107,7 @@ is therefore substituted inside the reaction-based `k_calc`: `k_temp`,
 functions below are actually bypassed, and the replacement must reproduce
 everything they write. Units are PHREEQC's (°C, atm).
 
-### `calc_rho_0(tc, pa)` (`utilities.cpp:161`)
+### `calc_rho_0(tc, pa)` (`utilities.cpp:165`)
 
 | Written | Value | Read by |
 |---|---|---|
@@ -141,20 +143,23 @@ Must be called after `calc_rho_0`: it reads `rho_0` (g/cm³) and `kappa_0`.
 | `DH_B` | Debye-Hückel B, Å⁻¹(mol/kg)^-½ (computed per cm, then divided by 10⁸) | activity coefficients, diffusion, volumes, Basic `DH_B` |
 | `DH_Av` | Debye-Hückel limiting slope of the volume, (cm³/mol)(mol/kg)^-½ | molar volumes (`prep.cpp`, `transport.cpp`), Basic `DH_Av` |
 | `A0` | Pitzer/SIT Debye-Hückel parameter (only when `pitzer_model` or `sit_model`); when the Pitzer database defines `APHI`, taken from it through `calc_pitz_param`, which also sets `aphi->p` | `pitzer.cpp`, `sit.cpp` |
-| `a_llnl`, `b_llnl` | copies of `DH_A` and `DH_B` | the LLNL (B-dot) activity model; `model.cpp:616` sets them from the tables instead when `-use_phreeqc_dha_dhb` is false |
+| `a_llnl`, `b_llnl` | copies of `DH_A` and `DH_B` | the LLNL (B-dot) activity model; `model.cpp:619` sets them from the tables instead when `-use_phreeqc_dha_dhb` is false |
 | `ZBrn` | Born function (1 − 1/ε) × 41.84004 | only commented-out code |
 | `QBrn` | Born function Q × 41.84004, cm³/mol | molar volumes (`prep.cpp`, `transport.cpp:6331`), Basic `QBRN` |
 | `dgdP` | set to 0 | only commented-out code |
 
 Behavior to reproduce: early return for LLNL-type databases without
-`-use_phreeqc_dha_dhb true` (`model.cpp:612` calls it explicitly when that option
+`-use_phreeqc_dha_dhb true` (`model.cpp:615` calls it explicitly when that option
 is true), only when IAPWS is not selected; temperature clamped to 350 °C; warning and `eps_r` = 10 when the fit gives
 a negative value.
 
 ### `calc_vm(tc, pa)` (`prep.cpp:5326`)
 
-Early return for LLNL-type databases without `-use_phreeqc_dha_dhb true`, only
-when neither IAPWS nor HKF is selected. For each species of `s_x`:
+Early return for LLNL-type databases without `-use_phreeqc_dha_dhb true`, which
+the extension does not bypass (unlike those of `calc_rho_0` and
+`calc_dielectrics`): there, the volumes are not computed, except those of the
+species with HKF data, which the hook sets after PHREEQC's `calc_vm` returns
+(see "LLNL-type databases"). Otherwise, for each species of `s_x`:
 
 | Written | Value |
 |---|---|
@@ -186,7 +191,7 @@ uncertain). These volumes are read by `calc_delta_v` (ΔV of reactions, hence
 `mu_terms_in_logk` and the pressure correction in `k_temp`), by the solution
 density and by `V_solutes`.
 
-### `calc_vm0(name, tc, pa, mu)` (`prep.cpp:5412`)
+### `calc_vm0(name, tc, pa, mu)` (`prep.cpp:5414`)
 
 No side effects: returns the molar volume of one species (or `OK`, that is 1,
 through the LLNL early return). It uses the current
@@ -211,14 +216,18 @@ values:
 | `eps_r` | 78.5 (constructor constant) | surface double layer (`integrate.cpp`) uses the 25 °C value at every T |
 | `DH_A`, `DH_B`, `DH_Av`, `kappa_0` | 0 | the `DH_B` terms of diffusion coefficients and specific conductance vanish (`basicsubs.cpp:343`); viscosity computed with `rho_0` = 1 |
 
-`model.cpp:610–617` sets the activity model's A and B (`a_llnl`, `b_llnl`) from the
+`model.cpp:613–620` sets the activity model's A and B (`a_llnl`, `b_llnl`) from the
 tables at every iteration, unless `-use_phreeqc_dha_dhb true` is set, in which case
 it calls `calc_dielectrics`.
 
 Decision (confirmed by an expert): the hooks are placed **before** the early
 return. Selecting IAPWS or HKF therefore always takes effect: `rho_0`, `eps_r`,
 `kappa_0`, `DH_Av` and the HKF volumes get physical values, so density,
-conductance, double layer and pressure effects become meaningful. The activity
+conductance, double layer and pressure effects become meaningful. For the
+volumes, this holds for the species with HKF data only: the `calc_vm` hook
+calls PHREEQC's `calc_vm` first, which still returns early, so the species
+without HKF data keep a volume of 0 (`llnl.dat` and our databases give no
+volume parameters for aqueous species anyway). The activity
 coefficients still use the tabulated A and B unless `-use_phreeqc_dha_dhb true` is
 set, because `model.cpp` overwrites `a_llnl` and `b_llnl` from the tables after the
 hook: the choice of A and B for B-dot stays separate and explicit. Without any
@@ -239,7 +248,7 @@ unless `-use_phreeqc_dha_dhb true` was also set.)
   `current_tc`/`current_pa`/`current_mu`, and updates the solid solutions
   (`ss_prep`); it keeps running. One change is needed: it skips recomputing a
   species' log K when only the pressure changed and the reaction's ΔV is 0
-  (`prep.cpp:5497`); with HKF, log K depends on pressure through G, so this skip
+  (`prep.cpp:5502`); with HKF, log K depends on pressure through G, so this skip
   must be disabled when HKF is active.
 - `calc_vm_Cl` (`transport.cpp:6303`) computes the volume of Cl⁻ from its SUPCRT
   parameters for the viscosity calculation; with HKF it should use the HKF volume
@@ -260,7 +269,7 @@ unless `-use_phreeqc_dha_dhb true` was also set.)
 ## Architecture
 
 ```
-phreeqc3/src/              ← subtree: small hook patches only (~60 lines in total)
+phreeqc3/src/              ← subtree: small hook patches only (103 lines, PATCHES.md)
 src/calculisto/            ← all new code (C++26)
    hooks.h                 ← small header included by PHREEQC, compatible with its C++ standard
    access.h                ← the only access to Phreeqc's protected members (friend class)
@@ -268,14 +277,21 @@ src/calculisto/            ← all new code (C++26)
    water.{h,cpp}           ← IAPWS water and the dielectric models (the hooks of
                              calc_rho_0 and calc_dielectrics are in extension.cpp)
    hkf_data.{h,cpp}        ← HKF data read from the input: units, SUPCRT92 lookups
-   hkf_logk.{h,cpp}        ← Gibbs energies from the HKF data, cached per state of
-                             water (the log K hook is in extension.cpp)
-   hkf_volumes.cpp         ← HKF molar volumes for calc_vm and calc_vm0
+   hkf_logk.{h,cpp}        ← Gibbs energies and molar volumes from the HKF data,
+                             cached per state of water, and the parameters of the
+                             activity model (the log K, calc_vm, calc_vm0 and
+                             gammas hooks are in extension.cpp)
    read_keywords.cpp       ← parsers for the CALCULISTO_ keyword blocks
-database/hkf.dat           ← standalone HKF database built from SUPCRT92 (generated, editable)
-database/thermoddem.dat    ← standalone HKF database built from Thermoddem (generated)
-tools/make_hkf_dat.cpp     ← generator for hkf.dat
-tools/thermoddem_to_dat.py ← converter for thermoddem.dat
+database/hkf.dat           ← standalone HKF database built from SUPCRT92 (generated)
+database/thermoddem.dat    ← standalone HKF database built from Thermoddem (generated,
+                             not in git, see TODO.md, question 3)
+assets/                    ← the source databases: sprons92.dat, Thermoddem's XML
+tools/supcrt92/            ← generator of hkf.dat (supcrt92_to_dat.py, sprons92.py)
+tools/thermoddem/          ← converter of thermoddem.dat (thermoddem_to_dat.py,
+                             thermoddem.py), report thermoddem_fixme.md
+tools/databases/           ← report missing_data.md
+tools/regression/          ← comparison of PHREEQC's outputs with the original
+tools/water_comparison/    ← comparison of the water models (water_comparison.md)
 tests/                     ← tests of the extension (ctest -L calculisto)
 CMakeLists.txt             ← our own build: PHREEQC sources + extension
 PATCHES.md                 ← list of every change made inside phreeqc3/
@@ -301,7 +317,9 @@ Lifetime:
 - settings persist across simulations: a setting given in one simulation (or in
   the database file) stays in effect for all the following simulations of the run,
   until another `CALCULISTO_` block changes it, as for `KNOBS`;
-- reset when a new database is loaded (including IPhreeqc's `LoadDatabase`).
+- reset when a new database is loaded (`read_database`; IPhreeqc's
+  `LoadDatabase` would go through it too, but IPhreeqc is not built, see "Out
+  of scope for now").
 
 ### Patches to PHREEQC
 
@@ -314,12 +332,15 @@ Lifetime:
 | `utilities.cpp` | hooks in `calc_rho_0` and `calc_dielectrics`, before the LLNL early return; in `calc_delta_v`, PHREEQC's volumes for the species whose volume HKF replaced |
 | `prep.cpp` | a `k_calc` variant taking the reaction itself; hooks in `calc_vm` and `calc_vm0`, before the LLNL early return; in `k_temp`, no skipping of species log K on pressure-only changes when HKF is active |
 | `model.cpp` | in `gammas`, outside the B-dot table's temperatures: a hook replaces the error by a warning and the nearest end of the table when the extension is active (Phase 2); at the end of `gammas`, a hook for the activity model of `CALCULISTO_ACTIVITY_MODEL` |
-| `prep.cpp`, `print.cpp`, `basicsubs.cpp`, `tidy.cpp`, `inverse.cpp` | the ~15 calls of `k_calc` on a species' or phase's reaction switched to the reaction-based variant (see the list above) |
+| `prep.cpp`, `print.cpp`, `basicsubs.cpp`, `tidy.cpp`, `inverse.cpp` | the 19 calls of `k_calc` on a species' or phase's reaction switched to the reaction-based variant (see the list above) |
 
 The reaction-based `k_calc` asks the extension first: if HKF data are available
 for every species of the reaction, it returns the HKF log K at the requested T and
-P; otherwise it falls back to PHREEQC's array-based calculation. Log K values built
-from `NAMED_EXPRESSIONS` or from `-add_logk`/`-add_constant` remain array-based.
+P; otherwise it falls back to PHREEQC's array-based calculation. The HKF log K
+replaces the whole log K of the reaction: the contributions of `-add_logk` and
+`-add_constant`, which PHREEQC adds to the reaction's array before calling it,
+are then ignored. Log K values of `NAMED_EXPRESSIONS` (`calc_logk_n`) remain
+array-based.
 
 When no `CALCULISTO_` keyword is used, the extension pointer is null and PHREEQC
 behaves exactly as before. Every patched line carries a `// calculisto` marker and
@@ -394,7 +415,7 @@ CO2(g)
 - `-supcrt` checks the kind of the SUPCRT92 entry (aqueous species in
   `CALCULISTO_HKF_SPECIES`, mineral or gas in `CALCULISTO_HKF_PHASES`), and
   rejects entries without usable data: SUPCRT92's markers of missing values
-  (999999 for the Gibbs energy of minerals and gases, 999 for a1–a4 of
+  (999999 for the Gibbs energy of minerals and gases, 999 for a1–a4 (tested on a3) of
   aqueous species) are errors. Missing phase-transition values are taken as 0,
   as SUPCRT92 does (`rep92d.f`). The first time a log K uses the entry, its
   elemental composition (SUPCRT92's elemental formula) is compared with that
@@ -416,7 +437,8 @@ CO2(g)
   `-gas_parameters G H S a b c [Tmax]` (no volume; standard state the ideal
   gas at 1 bar, converted to 1 atm like SUPCRT92's gases; in the units of
   `-units`, with SUPCRT92's scale factors b × 10³ and c × 10⁻⁵ for
-  `supcrt92`). Without Tmax, the heat capacity has no maximum
+  `supcrt92`). Tmax must be above 298.15 K (an input error otherwise).
+  Without Tmax, the heat capacity has no maximum
   temperature. The charge of an aqueous species given with `-parameters` is
   taken from the PHREEQC species.
 - `-units` applies to the `-parameters` lines that follow it in the block, and
@@ -431,14 +453,16 @@ CO2(g)
     scale factors (a1 ×10, a2 ×10⁻², a4 ×10⁻⁴, c2 ×10⁻⁴, ω ×10⁻⁵,
     Maier-Kelley b ×10³ and c ×10⁻⁵; `sup92d.f`, `getaqs` and `getmin`).
     These are not CGS units (whose energy unit is the erg).
-  SI is the default to encourage it over the legacy units; `hkf.dat`, whose
-  data come from SUPCRT92, sets `-units supcrt92`.
+  SI is the default to encourage it over the legacy units; `thermoddem.dat`
+  writes SI; `hkf.dat` takes all its data from `-supcrt` and needs no units.
 - The data are stored as `hkf` expects them (`src/calculisto/hkf_data.{h,cpp}`):
   SUPCRT92's units without the scale factors.
 - The entry `H2O` gives the reference values of water, which anchor its
   Gibbs energy (from IAPWS-95) to the convention of the species data (see
   "Computing log K with HKF"): `-supcrt H2O` for SUPCRT92's, or
-  `-parameters G H S` (at 25 °C, 1 bar, in the units of `-units`). Without
+  `-parameters G H S` (at 25 °C, 1 bar, in the units of `-units`; G and S
+  anchor IAPWS-95's enthalpy and entropy, H is read for completeness but not
+  used). Without
   it, CODATA's values (Cox et al., 1989) are used. `hkf.dat` gives
   `-supcrt H2O`.
 
@@ -482,12 +506,16 @@ CALCULISTO_ACTIVITY_MODEL
   activity is still PHREEQC's.
 - Warnings: beyond 1000 °C or 5 kb (the range of b_γ); above an ionic
   strength of 6 mol/kgw (the range of the comparison with Pitzer et al.,
-  1984); when Na⁺ and Cl⁻ make less than half of the ionic strength.
+  1984); when Na⁺ and Cl⁻ make less than half of the ionic strength (above
+  an ionic strength of 0.1 mol/kgw, once the ionic strength is consistent
+  with the species).
 - Tests (`tests/activity.cpp`): b_γ against Oelkers and Helgeson's Table A-2
-  (within 0.005 up to 300 °C and 5 kb, 0.01 to 800 °C, with Johnson and
-  Norton's dielectric constant); the mean activity coefficient of NaCl at
-  25 °C against Pitzer et al. (1984) (within 2.5 % from 0.1 to 6 mol/kg);
-  the activity coefficients PHREEQC uses against the formula; the warnings.
+  (tolerances 0.005 up to 300 °C and 5 kb, 0.01 below 1000 °C, 0.03 at
+  1000 °C, with Johnson and Norton's dielectric constant); the mean activity
+  coefficient of NaCl at 25 °C against Pitzer et al. (1984) (within 2.5 %
+  from 0.1 to 6 mol/kg; tolerance 3 %); the activity coefficients PHREEQC
+  uses against the formula; `-model database` restores PHREEQC's; the
+  warnings.
 
 ## IAPWS water
 
@@ -515,7 +543,9 @@ LLNL A and B.
 - The water viscosity needs no hook (see above).
 - With IAPWS, PHREEQC's internal limit of 350 °C in these two functions no longer
   applies; the validity ranges of the IAPWS formulations are checked instead (see
-  "Validity ranges").
+  "Validity ranges"). With `-dielectric phreeqc` (allowed with `-eos iapws95`),
+  PHREEQC's dielectric constant is still evaluated at 350 °C at most, with a
+  warning above.
 
 Implementation notes (checked with the libraries before Phase 2):
 
@@ -597,8 +627,9 @@ model.
   density inversion.
 - A species or phase without HKF (or Maier-Kelley) data uses a log K polynomial
   instead; this is the case for some Thermoddem entries. Using one triggers a
-  warning, and another one outside 0–300 °C or away from the saturation pressure.
-  A species or phase with neither is an error, reported when the database is read.
+  warning, and another one outside 0–300 °C or above the saturation pressure.
+  A species or phase with neither keeps the database's `log_k` and `delta_h`
+  (van 't Hoff); no entry of our databases is in that case.
 
 ## Validity ranges
 
@@ -617,7 +648,7 @@ Warnings are issued for:
 - the IAPWS formulations: R6-95 (equation of state), R8-97 (dielectric
   constant);
 - the other dielectric models (Sverjensky et al. 2014, Johnson and Norton
-  1991, Uematsu and Franck 1980), and PHREEQC's dielectric constant fit (0–350 °C) when it is combined
+  1991, Uematsu and Franck 1980), and PHREEQC's dielectric constant fit (above 350 °C) when it is combined
   with IAPWS-95 (`-eos iapws95 -dielectric phreeqc`, see "Keywords");
 - the HKF equations and data (see "Validity warnings of HKF" in `TODO.md`):
   charged species below a water density of 0.35 g/cm³ (the range of the
@@ -635,14 +666,20 @@ Warnings are issued for:
   and another one outside 0–300 °C or above the saturation pressure
   (`warn_fallback` in `extension.cpp`);
 - Thermoddem's per-mineral `Tmax` and the temperature range of the
-  Maier-Kelley heat capacities.
+  Maier-Kelley heat capacities;
+- the volumes of charged species with HKF above 350 °C below 1000 bar
+  (`hkf_volume`: the derivatives of the g function are too uncertain there,
+  and SUPCRT92 computes only their Gibbs energy);
+- temperatures above the critical temperature of water, where the pressure
+  is not raised to a saturation pressure.
 
 The exact limits of each formulation are taken from its release or publication
 when it is implemented, and listed in the user documentation with the text of
 the corresponding warning.
 
 Frequency: a warning is issued for each model and each limit exceeded, the first
-time it is exceeded in a simulation, with the conditions (T, P, density) at that
+time it is exceeded in a simulation, with the conditions (T and P, and the
+density of water for the HKF and density-based dielectric models) at that
 point; it is issued again in the next simulation if the limit is still exceeded.
 `k_temp` and the hooks run at every iteration, so one warning per evaluation
 would flood the output.
@@ -709,8 +746,8 @@ checks that it is what the generator makes.
   SUPCRT92), `helgeson_nacl`, SUPCRT92's reference values of water
   (`-supcrt H2O`), and `-supcrt` (and `-hydration`) for every entry but
   `H2O(g)`, whose log K comes from IAPWS-95. No ion sizes: `-model
-  database` gives PHREEQC's Davies equation. Gases get Thermoddem's
-  critical constants (Peng-Robinson).
+  database` gives PHREEQC's Davies equation. Gases that Thermoddem also has
+  (8 of 16) get its critical constants (Peng-Robinson).
 - Validation (`tests/hkf_dat.py`): the file is up to date; the log K of
   every reaction at 25 °C, 1 bar against SUPCRT92's Gibbs energies (280
   reactions, within 4·10⁻¹⁰); 22 reactions against SUPCRT92 itself, with
@@ -788,12 +825,16 @@ kept next to it, in `assets/sprons92.dat`.
   - not converted: the diffusion coefficients and viscosity parameters
     (`Dw`, `Visc`), which PHREEQC's `-dw` and `-viscosity` options would
     take with other conventions.
-- Validation (`tests/thermoddem.py`, `ctest -L calculisto`): the committed
-  file is what the converter makes of the XML; every log K at Thermoddem's
+- The converted file is not in git until Thermoddem's redistribution terms
+  are checked (question 3 of `TODO.md`): `make -C tools/thermoddem` makes it.
+- Validation (`tests/thermoddem.py`, `ctest -L calculisto`, skipped without
+  the XML file): the converted file, if made, is what the converter makes of
+  the XML; every log K at Thermoddem's
   log K points (0 to 300 °C, 1 bar or the saturation pressure) against the
   points when it comes from HKF data (10776 values: 99 % within 0.015 up to
-  250 °C, 0.03 at 300 °C; the tolerances are 0.025 and 0.035, with the
-  documented exceptions), and against Thermoddem's polynomial otherwise
+  250 °C, 0.03 at 300 °C; the tolerances are 0.025 up to 200 °C and 0.035
+  above, with the documented exceptions, up to 0.13 for connellite), and
+  against Thermoddem's polynomial otherwise
   (within 0.001, 0 to 100 °C).
 
 ## Phases
@@ -829,7 +870,8 @@ match the code.
    water (see "IAPWS water").
    Check the consistency of `p_sat` and of the `H2O(g)` log K.
    Done: `src/calculisto/water.{h,cpp}` (IAPWS-95, R8-97, Sverjensky 2014,
-   Johnson and Norton 1991 (named after Uematsu and Franck 1980 until renamed),
+   Johnson and Norton 1991 (named after Uematsu and Franck 1980 until renamed;
+   Uematsu and Franck's own model was added then, `uematsu_franck_1980`),
    saturation pressure of solutions, log K of
    `H2O(g)`), the hooks in `extension.cpp`, and two more patches (`PATCHES.md`):
    the LLNL early returns of `calc_rho_0` and `calc_dielectrics` are skipped
@@ -840,7 +882,8 @@ match the code.
    (`ctest -L calculisto`), and the regression check (508 cases identical).
    Against PHREEQC's fits, within their range: density within 0.1 %
    (6·10⁻⁴ at 300 °C and 500 atm), dielectric constant and Debye-Hückel A
-   within 1 %, log K of `H2O(g)` within 0.02.
+   within 1 % along the saturation curve, up to 1.2 % and 1.8 % at 100 to
+   1000 atm (`water_comparison.md`), log K of `H2O(g)` within 0.02.
 
 3. **HKF log K:** aqueous species, then minerals and gases. Check against the
    SUPCRT92 reference values in `external/calculisto/hkf/tests/supcrt_results.hpp`,
@@ -859,9 +902,10 @@ match the code.
    the reference values of water, the electron and the standard state of
    gases; `k_temp` no longer skips species on a pressure-only change when HKF
    data are present. Tests (`tests/hkf_logk.cpp`): seven reactions against
-   SUPCRT92 from 25 to 500 °C and up to 2000 bar (within 0.005 at 25–100 °C
-   and low pressure, 0.11 up to 300 °C, 0.28 at 400–500 °C, the difference of
-   the water models), the reference values of water, the fallback to
+   SUPCRT92 from 25 to 500 °C and up to 2000 bar (observed: within 0.005 at
+   25–100 °C and low pressure, 0.11 up to 300 °C, 0.28 at 400–500 °C, with
+   the default dielectric model, R8-97; tolerances 0.005, 0.15 and 0.35:
+   the differences of the water models), the reference values of water, the fallback to
    PHREEQC's log K, log K after a pressure change, and the equilibrium with a
    mineral.
    Step 3, done: consistency of every use of log K (`tests/hkf_logk.cpp`),

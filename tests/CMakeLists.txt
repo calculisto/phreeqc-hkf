@@ -88,8 +88,9 @@ if(Python3_FOUND)
       $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
       "${CMAKE_CURRENT_BINARY_DIR}/hkf_dat"
   )
+  # Skipped (exit code 77) when the source databases in assets/ are missing.
   set_tests_properties(calculisto.thermoddem calculisto.hkf_dat
-    PROPERTIES LABELS calculisto)
+    PROPERTIES LABELS calculisto SKIP_RETURN_CODE 77)
 else()
   message(WARNING "Python 3 not found: the tests calculisto.thermoddem and
     calculisto.hkf_dat are not run.")
