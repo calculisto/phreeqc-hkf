@@ -60,6 +60,7 @@ function's work and its result is returned.
 |---|---|---|
 | `model.cpp` | `gammas` | the `LLNL_AQUEOUS_MODEL_PARAMETERS` tables are read at `tc_llnl`, given by `calculisto::phreeqc::llnl_temperature` when the extension exists: outside the tables, their nearest end, with a warning, instead of PHREEQC's error (which is kept without the extension) |
 | `model.cpp` | `gammas` | at the end (not reached with the Pitzer and SIT models), hook `calculisto::phreeqc::gammas`, which replaces the activity coefficients of the aqueous species when an activity model is selected with `CALCULISTO_ACTIVITY_MODEL` |
+| `model.cpp` | `model` | before returning `OK` (the model has converged), hook `calculisto::phreeqc::model_converged`, which checks the converged solution: the limits of the activity model on its composition (2 lines) |
 
 ## Log K
 

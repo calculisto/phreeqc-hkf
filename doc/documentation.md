@@ -136,8 +136,9 @@ ctest -L calculisto --output-on-failure
   `helgeson_nacl`: b_γ of NaCl against Oelkers and Helgeson (1990), the mean
   activity coefficient of NaCl at 25 °C against Pitzer et al. (1984), the
   activity coefficients PHREEQC uses against the formula, `-model database`
-  restoring PHREEQC's activity coefficients, the warnings, and its
-  incompatibility with the Pitzer model.
+  restoring PHREEQC's activity coefficients, the warnings (none on the
+  composition of a brine heated with calcite and quartz, with `hkf.dat`),
+  and its incompatibility with the Pitzer model.
 - `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
   `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
   kinetics, solid solutions, transport, inverse modeling, pressure, and the

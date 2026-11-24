@@ -798,6 +798,40 @@ namespace
         return false;
     }
 
+    // The limits of the activity model on the composition of the solution,
+    // checked once PHREEQC's model has converged (during the iterations, the
+    // ionic strength and the species can be far from the solution's):
+    // compared with Pitzer et al. (1984) up to 6 mol/kg; NaCl-dominated
+    // solutions (Oelkers and Helgeson, 1990).
+    void
+    model_converged (Phreeqc& p)
+    {
+        extension* e = access::ext (p);
+        if (!e || e->activity != activity_model::helgeson_nacl)
+            return;
+        const double I = access::mu_x (p);
+        double I_na_cl = 0;
+        for (const species* s : access::s_x (p))
+            if ((s->type == AQ || s->type == HPLUS)
+                && (std::strcmp (s->name, "Na+") == 0
+                    || std::strcmp (s->name, "Cl-") == 0))
+                I_na_cl += 0.5 * s->moles * s->z * s->z;
+        I_na_cl /= access::mass_water_aq_x (p);
+        const double T = access::tk_x (p), P = access::patm_x (p) * atm;
+        if (I > 6. * (1 + 1e-3))
+            warn_once (p, *e, "helgeson_nacl.I", "Activity model "
+                "helgeson_nacl at an ionic strength of " + num (I)
+                + " mol/kgw" + at (T, P) + ": it was compared with measured "
+                "activity coefficients of NaCl up to 6 mol/kg only (Oelkers "
+                "and Helgeson, 1990).");
+        if (I > 0.1 && I_na_cl < 0.5 * I)
+            warn_once (p, *e, "helgeson_nacl.nacl", "Activity model "
+                "helgeson_nacl: Na+ and Cl- make less than half of the "
+                "ionic strength (" + num (I) + " mol/kgw" + at (T, P)
+                + "); the model is for NaCl-dominated solutions (its "
+                "parameters are those of NaCl).");
+    }
+
     // Molar volumes of the aqueous species: PHREEQC's, except for the
     // species with HKF data (hkf_volume). PHREEQC's own calc_vm is called
     // first (this hook then returns false to it), so that every species
@@ -1019,22 +1053,12 @@ namespace
             const double A = access::DH_A (p), B = access::DH_B (p);
             const double I = mu > 0 ? mu : 1e-10, sqrt_I = std::sqrt (I);
 
-            // Moles of solute species; ionic strength from the species, and
-            // the part of Na+ and Cl- (for the warning below).
-            double moles = 0, I_species = 0, I_na_cl = 0;
+            // Moles of solute species.
+            double moles = 0;
             for (const species* s : access::s_x (p))
                 if (s->type == AQ || s->type == HPLUS)
-                {
                     moles += s->moles;
-                    const double i = 0.5 * s->moles * s->z * s->z;
-                    I_species += i;
-                    if (std::strcmp (s->name, "Na+") == 0
-                        || std::strcmp (s->name, "Cl-") == 0)
-                        I_na_cl += i;
-                }
             const double water = access::mass_water_aq_x (p);
-            I_species /= water;
-            I_na_cl /= water;
             const double Gamma = -std::log10 (1 + 0.0180153 * moles / water);
 
             for (species* s : access::s_x (p))
@@ -1054,30 +1078,15 @@ namespace
                     * access::LOG_10 (p) * s->moles;
             }
 
-            // Validity (Oelkers and Helgeson, 1990): b_γ to 1000 °C and 5 kb;
-            // compared with Pitzer et al. (1984) to 300 °C, 1 kb and 6 mol/kg;
-            // NaCl-dominated solutions.
+            // Validity (Oelkers and Helgeson, 1990): b_γ to 1000 °C and 5 kb.
+            // The limits on the composition are checked on the converged
+            // solution (model_converged).
             const double tc = T - kelvin;
             if (above (tc, 1000.) || above (P, 5000e5))
                 warn_once (p, *e, "helgeson_nacl.range", "Activity model "
                     "helgeson_nacl beyond 1000 C or 5 kb" + at (T, P) + ": its "
                     "extended term parameter b_gamma is extrapolated "
                     "(Oelkers and Helgeson, 1990, give it to 1000 C and 5 kb).");
-            if (I > 6. * (1 + 1e-3))
-                warn_once (p, *e, "helgeson_nacl.I", "Activity model "
-                    "helgeson_nacl at an ionic strength of " + num (I)
-                    + " mol/kgw: it was compared with measured activity "
-                    "coefficients of NaCl up to 6 mol/kg only (Oelkers and "
-                    "Helgeson, 1990).");
-            // Only once the species are consistent with the ionic strength
-            // (not during the first iterations).
-            if (I > 0.1 && std::fabs (I_species - I) < 1e-6 * I
-                && I_na_cl < 0.5 * I)
-                warn_once (p, *e, "helgeson_nacl.nacl", "Activity model "
-                    "helgeson_nacl: Na+ and Cl- make less than half of the "
-                    "ionic strength (" + num (I) + " mol/kgw" + at (T, P)
-                    + "); the model is for NaCl-dominated solutions (its "
-                    "parameters are those of NaCl).");
             return;
         }
         catch (const water::failure_e& x)

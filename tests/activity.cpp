@@ -9,9 +9,10 @@
 //   (1984);
 // - the activity coefficients PHREEQC uses against the formula;
 // - -model database restores PHREEQC's activity coefficients;
-// - the warnings, and the incompatibility with the Pitzer model.
+// - the warnings (on the composition: of the converged solution only), and
+//   the incompatibility with the Pitzer model.
 //
-// Usage: test_activity DATABASE_DIRECTORY
+// Usage: test_activity DATABASE_DIRECTORY HKF_DAT (database/hkf.dat)
 
 #include <cmath>
 #include <iostream>
@@ -164,7 +165,8 @@ CALCULISTO_ACTIVITY_MODEL
     }
 
     void
-    test_warnings (const std::string& phreeqc_dat, const std::string& pitzer_dat)
+    test_warnings (const std::string& phreeqc_dat, const std::string& pitzer_dat,
+        const std::string& hkf_dat)
     {
         std::cout << "-- warnings\n";
         const std::string nacl = "NaCl-dominated solutions";
@@ -192,6 +194,22 @@ CALCULISTO_ACTIVITY_MODEL
             check (i.count (range) == 1, "6000 atm: warning, once");
         }
         {
+            // A 1 mol/kgw NaCl brine with calcite and quartz, heated at
+            // 500 atm with hkf.dat (which selects helgeson_nacl): during
+            // PHREEQC's iterations, the ionic strength and the species can
+            // be far from the solution's, but the warnings on the
+            // composition concern the converged solution only.
+            instance i (hkf_dat);
+            check (i.run ("SOLUTION 1\n    -units mol/kgw\n    -pressure 500\n"
+                "    pH 8.3\n    Na 1.01\n    Cl 1\n    C(4) 0.01\n"
+                "EQUILIBRIUM_PHASES 1\n    Calcite 0 1\n    Quartz 0 1\n"
+                "REACTION_TEMPERATURE 1\n    25 100 150 200 250 300 350 400\n"
+                "REACTION_PRESSURE 1\n    500\nEND\n") == 0
+                && i.count (nacl) == 0 && i.count (ionic) == 0,
+                "NaCl brine heated to 400 C (hkf.dat): no warning on the "
+                "composition");
+        }
+        {
             // Pitzer's model computes its own activity coefficients.
             instance i (pitzer_dat);
             check (i.run (blocks) > 0 && i.count ("cannot be used with the "
@@ -203,9 +221,9 @@ CALCULISTO_ACTIVITY_MODEL
 int
 main (int argc, char* argv[])
 {
-    if (argc != 2)
+    if (argc != 3)
     {
-        std::cerr << "Usage: test_activity DATABASE_DIRECTORY\n";
+        std::cerr << "Usage: test_activity DATABASE_DIRECTORY HKF_DAT\n";
         return 2;
     }
     try
@@ -215,7 +233,8 @@ main (int argc, char* argv[])
         test_b_gamma ();
         test_pitzer_1984 (phreeqc_dat);
         test_formula (phreeqc_dat);
-        test_warnings (phreeqc_dat, read_file (directory + "/pitzer.dat"));
+        test_warnings (phreeqc_dat, read_file (directory + "/pitzer.dat"),
+            read_file (argv[2]));
     }
     catch (const std::exception& x)
     {

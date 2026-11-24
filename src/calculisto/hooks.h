@@ -75,6 +75,11 @@ namespace phreeqc
     // activity model is selected with CALCULISTO_ACTIVITY_MODEL.
     void gammas (Phreeqc& p, LDBLE mu);
 
+    // Called by Phreeqc::model when it has converged (before it returns OK):
+    // checks of the converged solution (the limits of the activity model on
+    // its composition).
+    void model_converged (Phreeqc& p);
+
     // Molar volumes, called at the start of Phreeqc::calc_vm and
     // Phreeqc::calc_vm0 (before the LLNL early return), with the same
     // contract.

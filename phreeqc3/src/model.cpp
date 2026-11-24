@@ -264,6 +264,8 @@ model(void)
 	{
 		return (ERROR);
 	}
+	if (calculisto_extension) // calculisto
+		calculisto::phreeqc::model_converged(*this); // calculisto
 	return (OK);
 }
 
