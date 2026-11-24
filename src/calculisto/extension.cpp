@@ -648,6 +648,20 @@ namespace
         return e && !e->all_phreeqc ();
     }
 
+    LDBLE
+    max_pressure (const Phreeqc& p, LDBLE phreeqc_max)
+    {
+        // Not a validity limit (the models' own warnings report those), but
+        // a guard against the runaway pressures of the iterations: 6 GPa,
+        // the upper limit of the widest-ranging model available, the
+        // dielectric constant of Sverjensky et al. (2014). Beyond it, the
+        // IAPWS dielectric constant becomes meaningless (at 25 C it falls
+        // from 164 at 6 GPa to 0.006 at 20 GPa).
+        constexpr double max_atm = 6000e6 / 101325.;
+        const extension* e = access::ext (p);
+        return e && e->eos != water_eos::phreeqc ? max_atm : phreeqc_max;
+    }
+
     // calc_rho_0: density, compressibility and saturation pressure of water,
     // with the contract of Phreeqc::calc_rho_0 (doc/plan.md, "Side effects of
     // the hooked functions"): returns the density in g/cm3, writes rho_0 and

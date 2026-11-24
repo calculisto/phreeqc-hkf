@@ -646,7 +646,8 @@ print_gas_phase(void)
 	print_centered("Gas phase");
 	output_msg(sformatf("Total pressure: %5.2f      atmospheres",
 			   (double) gas_phase_ptr->Get_total_p()));
-	if (gas_phase_ptr->Get_total_p() >= MAX_P_NONLLNL && llnl_temp.size() == 0)
+	LDBLE max_p = calculisto_extension ? calculisto::phreeqc::max_pressure(*this, MAX_P_NONLLNL) : MAX_P_NONLLNL; // calculisto
+	if (gas_phase_ptr->Get_total_p() >= max_p && llnl_temp.size() == 0) // calculisto
 		output_msg(" WARNING: Program limit.\n");
 	else if (PR)
 		output_msg("          (Peng-Robinson calculation)\n");

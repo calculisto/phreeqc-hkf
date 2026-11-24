@@ -310,6 +310,31 @@ namespace
                 "johnson_norton_1991 above 5000 bar: warning");
         }
 
+        std::cout << "-- pressure limit\n";
+        {
+            // CO2 added at 100 C to water in a fixed-volume gas phase
+            // (PHREEQC's example 22): about 1460 atm after 28 mol, 2950 atm
+            // after 32. PHREEQC limits the pressure of the gas phase to
+            // 1500 atm with its own water model; IAPWS-95 lifts the limit.
+            const std::string co2 = "SOLUTION 1\n    temp 100\nGAS_PHASE 1\n"
+                "    -fixed_volume\n    -temperature 100\n    CO2(g) 0\n"
+                "    H2O(g) 0\nREACTION 1\n    CO2 1\n    0 32*1\n"
+                "INCREMENTAL_REACTIONS true\nEND\n";
+            instance a (phreeqc_dat);
+            check (a.run (co2) != 0 && a.count ("Program limit") > 0,
+                "without the extension: the gas phase stops at 1500 atm");
+            instance b (phreeqc_dat);
+            check (b.run ("CALCULISTO_WATER_MODEL\n    -eos phreeqc\nEND\n"
+                + co2) != 0 && b.count ("Program limit") > 0,
+                "PHREEQC's water model: the gas phase stops at 1500 atm");
+            instance c (phreeqc_dat);
+            const bool ok = c.run (iapws + co2) == 0;
+            const double P = access::patm_x (*c);
+            check (ok && P > 2500 && c.count ("Program limit") == 0,
+                "IAPWS-95: the gas phase goes beyond 1500 atm ("
+                + std::to_string (P) + " atm)");
+        }
+
         std::cout << "-- LLNL-type database\n";
         instance l (llnl_dat);
         check (l.run (solution (310., 1.)) != 0,
