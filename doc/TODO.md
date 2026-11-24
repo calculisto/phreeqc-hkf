@@ -482,6 +482,15 @@ tolerances that depend on the conditions, or compare the HKF equations with
   Helgeson, 1990, about 70) are left out for now (see "Things to do"). The
   data are SUPCRT92's (`sprons92.dat`), validated against SUPCRT92 itself;
   later compilations (slop98, slop07, slop16) are a possible extension.
+- **Gas binary parameters** (the expert's advice, November 2026): the
+  Peng-Robinson binary interaction parameters k_ij (`GAS_BINARY_PARAMETERS`),
+  which neither SUPCRT92 nor Thermoddem gives, are those of `phreeqc.dat`
+  (fitted for PHREEQC's example 22: H2O with CO2 0.19, H2S 0.19, CH4 0.49,
+  N2 0.49, H2 −0.5) in `hkf.dat` and `thermoddem.dat`, for the pairs of
+  gases they have (`tools/databases/gas_binary_parameters.py`). Without
+  them, mixtures of H2O with these gases at high pressure were computed with
+  k_ij = 0. Rejected: leaving them out (less accurate mixtures), or other
+  published values (none recommended).
 - **Reference values of water with HKF:** per database, given by the entry
   `H2O` of `CALCULISTO_HKF_SPECIES`: `-supcrt H2O` for SUPCRT92's convention
   (Helgeson and Kirkham's triple-point values applied to IAPWS-95's enthalpy
