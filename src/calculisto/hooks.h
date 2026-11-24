@@ -64,6 +64,16 @@ namespace phreeqc
     // the selected models take effect with LLNL-type databases too.
     bool water_model_selected (const Phreeqc& p);
 
+    // The pressure limit (atm) that replaces PHREEQC's limit for databases
+    // that are not LLNL-type (phreeqc_max, MAX_P_NONLLNL, 1500 atm), applied
+    // to the pressure of a fixed-volume gas phase: phreeqc_max with PHREEQC's
+    // own water, whose fits it protects; with another equation of state for
+    // water, 6 GPa (59215 atm), the upper limit of the widest-ranging model
+    // available. It is not a validity limit (the models' own warnings report
+    // those): it bounds the transient pressures of the iterations, which the
+    // Peng-Robinson equation can send far beyond any meaningful value.
+    LDBLE max_pressure (const Phreeqc& p, LDBLE phreeqc_max);
+
     // Temperature (C) at which the LLNL_AQUEOUS_MODEL_PARAMETERS tables are
     // read in Phreeqc::gammas: tc itself, or, outside the tables, the nearest
     // end of the tables, with a warning (PHREEQC stops with an error there).

@@ -2702,7 +2702,8 @@ calc_gas_pressures(void)
 		 * Fixed-volume gas phase reacting with a solution
 		 * Change pressure used in logK to pressure of gas phase
 		 */
-		if (gas_phase_ptr->Get_total_p() > MAX_P_NONLLNL && llnl_temp.size() == 0)
+		LDBLE max_p = calculisto_extension ? calculisto::phreeqc::max_pressure(*this, MAX_P_NONLLNL) : MAX_P_NONLLNL; // calculisto
+		if (gas_phase_ptr->Get_total_p() > max_p && llnl_temp.size() == 0) // calculisto
 		{
 			gas_phase_ptr->Set_total_moles(0);
 			for (size_t i = 0; i < gas_phase_ptr->Get_gas_comps().size(); i++)
@@ -2712,12 +2713,12 @@ calc_gas_pressures(void)
 				class phase *phase_ptr = phase_bsearch(gas_comp->Get_phase_name().c_str(), &j, FALSE);
 				if (phase_ptr->in == TRUE)
 				{
-					phase_ptr->moles_x *= MAX_P_NONLLNL / gas_phase_ptr->Get_total_p();
+					phase_ptr->moles_x *= max_p / gas_phase_ptr->Get_total_p(); // calculisto
 					gas_phase_ptr->Set_total_moles(gas_phase_ptr->Get_total_moles() +
 						phase_ptr->moles_x);
 				}
 			}
-			gas_phase_ptr->Set_total_p(MAX_P_NONLLNL);
+			gas_phase_ptr->Set_total_p(max_p); // calculisto
 		}
 	}
 
@@ -3700,8 +3701,9 @@ reset(void)
 				//}
 				if (llnl_temp.size() == 0)
 				{
-					if (patm_x > MAX_P_NONLLNL)
-						patm_x = MAX_P_NONLLNL;
+					LDBLE max_p = calculisto_extension ? calculisto::phreeqc::max_pressure(*this, MAX_P_NONLLNL) : MAX_P_NONLLNL; // calculisto
+					if (patm_x > max_p) // calculisto
+						patm_x = max_p; // calculisto
 				}
 			}
 			last_patm_x = patm_x;

@@ -269,7 +269,7 @@ unless `-use_phreeqc_dha_dhb true` was also set.)
 ## Architecture
 
 ```
-phreeqc3/src/              ← subtree: small hook patches only (105 lines, PATCHES.md)
+phreeqc3/src/              ← subtree: small hook patches only (114 lines, PATCHES.md)
 src/calculisto/            ← all new code (C++26)
    hooks.h                 ← small header included by PHREEQC, compatible with its C++ standard
    access.h                ← the only access to Phreeqc's protected members (friend class)
@@ -344,7 +344,7 @@ array-based.
 
 When no `CALCULISTO_` keyword is used, the extension pointer is null and PHREEQC
 behaves exactly as before. Every patched line carries a `// calculisto` marker and
-is listed in `PATCHES.md` (105 lines in 14 files), to keep `git subtree pull`
+is listed in `PATCHES.md` (114 lines in 14 files), to keep `git subtree pull`
 merges manageable. PHREEQC's own `CMakeLists.txt` is not modified.
 
 ## Keywords
@@ -968,6 +968,35 @@ match the code.
    Skipped for now (November 2026), reserved for the future: see "Out of
    scope for now".
 7. **Documentation and examples.**
+
+## Pressure limit
+
+PHREEQC limits the pressure of a fixed-volume gas phase to 1500 atm
+(`MAX_P_NONLLNL`, `global_structures.h`) when the database is not LLNL-type:
+beyond it, the pressure used for log K and volumes stays at 1500 atm while
+the gas pressure goes on rising, and the calculation fails ("Program limit").
+The limit protects PHREEQC's own water model, whose fits do not go further.
+Pressures given directly (`SOLUTION -pressure`, `REACTION_PRESSURE`) are not
+limited.
+
+The project is meant for deep crustal fluids, and will eventually include the
+Deep Earth Water model (Sverjensky et al., 2014, to 6 GPa). With an equation
+of state for water other than PHREEQC's (`-eos iapws95`), the limit is
+therefore 6 GPa (59215 atm), the upper limit of the widest-ranging model
+available (the dielectric constant of Sverjensky et al., 2014). It is not a
+validity limit, which the models' own warnings report ("Validity ranges"),
+but a guard against the transient pressures of the iterations, which the
+Peng-Robinson equation can send far beyond any meaningful value (3.8·10⁷ atm
+when a 1 L gas phase holds 38 mol of CO₂, near its covolume): there, the IAPWS
+dielectric constant is meaningless (at 25 °C, it falls from 164 at 6 GPa to
+0.006 at 20 GPa). With PHREEQC's water model, even selected with
+`CALCULISTO_WATER_MODEL -eos phreeqc`, the limit stays 1500 atm
+(`max_pressure` in `extension.cpp`; tested in `tests/water.cpp`).
+
+Found with the CO₂-water example (PHREEQC's example 22): with `hkf.dat`, which
+dissolves less CO₂ at 100 °C than `phreeqc.dat`, the last point of the
+example went just beyond 1500 atm and failed; `phreeqc.dat` fails in the
+same way one step further.
 
 ## Out of scope for now
 

@@ -491,6 +491,15 @@ tolerances that depend on the conditions, or compare the HKF equations with
   them, mixtures of H2O with these gases at high pressure were computed with
   k_ij = 0. Rejected: leaving them out (less accurate mixtures), or other
   published values (none recommended).
+- **Pressure limit of fixed-volume gas phases** (November 2026): PHREEQC's
+  1500 atm limit (`MAX_P_NONLLNL`) becomes 6 GPa with an equation of state
+  for water other than PHREEQC's: the project targets deep crustal fluids,
+  and will include the DEW model (to 6 GPa). The limit is only a guard
+  against runaway iterations; validity is left to the models' warnings. See
+  "Pressure limit" in `plan.md`. Rejected: removing the limit (the
+  iterations then reach pressures where the dielectric constant is
+  meaningless, and the run stops with an error instead of the limit), or a
+  limit per dielectric model (a validity limit in disguise).
 - **Reference values of water with HKF:** per database, given by the entry
   `H2O` of `CALCULISTO_HKF_SPECIES`: `-supcrt H2O` for SUPCRT92's convention
   (Helgeson and Kirkham's triple-point values applied to IAPWS-95's enthalpy
@@ -557,6 +566,19 @@ tolerances that depend on the conditions, or compare the HKF equations with
 - [x] Produce a summary of the missing and inconsistent Thermoddem entries:
       [thermoddem_fixme.md](thermoddem_fixme.md).
 - [ ] Submit it to the BRGM.
+- [ ] The Deep Earth Water model (DEW, Sverjensky et al., 2014), for fluids
+      up to 6 GPa and 1200 °C: its dielectric constant is implemented
+      (`-dielectric sverjensky_2014`); the species parameters refitted for it
+      are needed, as a database. Above 5 kbar, SUPCRT92's data are
+      extrapolated (at 800 °C and 40000 atm, `hkf.dat` dissolves 15.6
+      mol/kgw of quartz). Check first how far SUPCRT92's data hold, against
+      the quartz solubilities of Manning (1994) to 20 kbar (example 5).
+- [ ] PHREEQC's default pe (4) is far too oxidizing at high temperature with
+      HKF: with SUPCRT92's log K of O₂ (−38.0 at 300 °C, against −51.3 for
+      `phreeqc.dat`'s fit, which levels off above 250 °C), pe 4 at pH 7 means
+      about 10⁶ mol/kgw of O₂, and an initial solution without `pe` or a
+      redox couple does not converge above about 250 °C with `hkf.dat`.
+      Document it (user guide), and consider a warning.
 - [ ] Report upstream (USGS) that `calc_lk_phase` (`prep.cpp:5263`) calls
       `calc_rho_0` without assigning the result, which leaves `rho_0` in kg/m³
       instead of g/cm³ (see "Side effects of the hooked functions" in `plan.md`).
