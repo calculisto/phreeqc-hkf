@@ -2,8 +2,13 @@
 
 Usage: python3 -I -B tests/thermoddem.py PHREEQC SOURCE_DIR WORK_DIR
 
-1. database/thermoddem.dat is what tools/thermoddem/thermoddem_to_dat.py
-   makes of the XML (the converted file is up to date).
+The database is not in git until Thermoddem's redistribution terms are
+checked: the test converts the XML (assets/, not in git either) into WORK_DIR
+and validates that file. Without the XML, the test is skipped (exit code 77,
+SKIP_RETURN_CODE in tests/CMakeLists.txt).
+
+1. If database/thermoddem.dat exists (made by tools/thermoddem/Makefile), it
+   is what the converter makes of the XML (it is up to date).
 2. Every log K computed by PHREEQC with the database, at the temperatures and
    pressures of Thermoddem's log K points (0 to 300 C, 1 bar or the saturation
    pressure), against those points:
@@ -30,6 +35,12 @@ import thermoddem_to_dat  # noqa: E402
 XML = os.path.join(source, 'assets', 'xml_thermoddem_lvl2_no-org_10jul26.xml')
 DAT = os.path.join(source, 'database', 'thermoddem.dat')
 GAS_1_ATM = math.log10(1.01325)
+SKIP = 77
+
+if not os.path.isfile(XML):
+    print('skipped: %s is missing (the source databases are not in git, see '
+          'doc/documentation.md)' % os.path.relpath(XML, source))
+    sys.exit(SKIP)
 
 # Entries with HKF or Maier-Kelley data that do not reproduce Thermoddem's
 # points within the tolerances: name -> (tolerance, maximum temperature (C)
@@ -62,11 +73,14 @@ def check(ok, what):
 
 os.makedirs(work, exist_ok=True)
 
-# 1. The converted file is up to date.
+# 1. The converted file, if any, is up to date.
 fresh = os.path.join(work, 'thermoddem.dat')
 thermoddem_to_dat.main(XML, fresh)
-check(filecmp.cmp(fresh, DAT, shallow=False),
-      'database/thermoddem.dat is up to date (tools/thermoddem/Makefile)')
+if os.path.isfile(DAT):
+    check(filecmp.cmp(fresh, DAT, shallow=False),
+          'database/thermoddem.dat is up to date (tools/thermoddem/Makefile)')
+else:
+    print('note:   database/thermoddem.dat not made (tools/thermoddem/Makefile)')
 
 # 2. log K against Thermoddem.
 root, entries, meta = thermoddem.load(XML)
@@ -112,9 +126,9 @@ for T, P in conditions:
               '    pe -2', 'END']
 with open(os.path.join(work, 'logk.in'), 'w') as f:
     f.write('\n'.join(lines) + '\n')
-run = subprocess.run([phreeqc, 'logk.in', 'logk.out', DAT, 'logk.log'],
+run = subprocess.run([phreeqc, 'logk.in', 'logk.out', fresh, 'logk.log'],
                      cwd=work, stdin=subprocess.DEVNULL, capture_output=True)
-check(run.returncode == 0, 'PHREEQC runs with database/thermoddem.dat')
+check(run.returncode == 0, 'PHREEQC runs with the converted database')
 with open(os.path.join(work, 'logk.sel')) as f:
     rows = [[float(x) for x in line.split()] for line in list(f)[1:]]
 

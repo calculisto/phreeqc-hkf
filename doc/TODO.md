@@ -22,7 +22,7 @@ model at T and P (`-use_phreeqc_dha_dhb true`) instead of being taken from the
 tables, which are given only along the saturation curve. When no pressure is
 given in the input, the pressure must default to the saturation pressure
 (1 bar below 100 °C, liquid-vapor equilibrium above). PHREEQC already does
-almost this (`calc_rho_0`, `utilities.cpp:161`): a solution's default pressure
+almost this (`calc_rho_0`, `utilities.cpp:165`): a solution's default pressure
 is 1 atm (1.01325 bar), raised to the saturation pressure whenever it is lower,
 so the switch occurs at 100 °C. Differences with the expert's convention:
 1 atm rather than 1 bar below 100 °C (a negligible effect on log K), and a
@@ -31,7 +31,7 @@ pressure rather than pure water's). With a gas phase, the gas phase sets the
 pressure.
 
 PHREEQC's shift of the saturation pressure with the water activity
-(`utilities.cpp:196–199`: `p_sat = exp(11.6702 - 3816.44 / (T - 46.13)) *
+(`utilities.cpp:204–207`: `p_sat = exp(11.6702 - 3816.44 / (T - 46.13)) *
 ah2o_x` when `ah2o_x` ≤ 1) is Raoult's law: ideal vapor, and no Poynting
 correction. In the modified version, with IAPWS selected, the expert asks for
 the liquid-vapor limit of the solution to be computed from the equality of the
@@ -112,7 +112,16 @@ that depart from their log K points, and 20 implausible mineral Cp° values.
 
 - [ ] Check the BRGM's terms of use for redistributing
       `assets/xml_thermoddem_lvl2_no-org_10jul26.xml`, and the conditions for
-      `assets/sprons92.dat`, before the repository is published.
+      `assets/sprons92.dat`, before the repository is published. Until then,
+      `assets/` and `database/thermoddem.dat` (converted from the XML file)
+      are not in git; the tests that need them are skipped without them.
+      Committed files that still carry data from these sources:
+      `database/hkf.dat` (SUPCRT92's log K at 25 °C, for information, and
+      Thermoddem's names, alkalinities and gram formula weights),
+      `doc/thermoddem_fixme.md` and `doc/missing_data.md` (Thermoddem's
+      entries and some of their values), and the SUPCRT92 log K embedded in
+      `tests/hkf_dat.py`; and `database/thermoddem.dat` is in the history of
+      `main` (added by commit aee817a2, removed later).
 
 ### 4. IAPWS hook and the LLNL shortcut
 
@@ -200,7 +209,7 @@ Expert opinion:
 
 Double counting in upstream PHREEQC: confirmed by the expert. In PHREEQC, the
 activity coefficients also depend on pressure (`k_temp` calls
-`calc_dielectrics` at the actual pressure, `prep.cpp:5487`, so `DH_A` and `DH_B`
+`calc_dielectrics` at the actual pressure, `prep.cpp:5492`, so `DH_A` and `DH_B`
 are pressure-dependent). The expert's derivation, for a reaction with
 stoichiometric coefficients νᵢ (P° = 1 atm):
 
@@ -313,8 +322,11 @@ tolerances that depend on the conditions, or compare the HKF equations with
   `calc_vm0` are placed before the early return taken with
   `LLNL_AQUEOUS_MODEL_PARAMETERS` databases. Selecting IAPWS or HKF therefore
   always takes effect, also with the B-dot setup used by Thermoddem: water
-  density, compressibility, dielectric constant, Debye-Hückel parameters and
-  species volumes get physical values instead of PHREEQC's placeholders. The A
+  density, compressibility, dielectric constant and Debye-Hückel parameters
+  get physical values instead of PHREEQC's placeholders, and so do the
+  volumes of the species with HKF data (the `calc_vm` and `calc_vm0` hooks
+  act only when HKF data are present; the other species keep PHREEQC's
+  volume of 0). The A
   and B of the B-dot activity coefficients still come from the database's tables
   unless `-use_phreeqc_dha_dhb true` is set: that choice stays separate and
   explicit. Without any `CALCULISTO_` keyword, the early returns are unchanged.
@@ -333,8 +345,8 @@ tolerances that depend on the conditions, or compare the HKF equations with
   B-dot table's temperatures becomes a warning when the extension is active
   (see "Validity ranges" in `plan.md`). Entering a metastable region
   (metastable liquid water below the saturation pressure of pure water) is
-  also reported by a warning, at the same frequency, which states that only
-  the water properties, not the solution, are metastable.
+  also reported by a warning, at the same frequency, which says that the
+  water properties are those of metastable liquid water.
 - **Pitzer's A_φ with IAPWS:** when the Pitzer database defines `APHI`, A0
   keeps coming from that fit, since the database's interaction parameters were
   fitted with it; otherwise A0 is computed from the selected water model, as
@@ -412,8 +424,8 @@ tolerances that depend on the conditions, or compare the HKF equations with
   `si` (the default: plain SI, without scale factors) and `supcrt92`
   (SUPCRT92's printed values: calorie, bar, cm³, with its scale factors).
   Users familiar with SUPCRT92 can copy its values, but SI is the default, to
-  steer users towards it. `hkf.dat` sets `-units supcrt92`; the Thermoddem
-  converter writes SI. SUPCRT92's source code (`sup92d.f`, `reac92d.f`)
+  steer users towards it. The Thermoddem converter writes SI; `hkf.dat` takes
+  all its data from `-supcrt` and needs no units. SUPCRT92's source code (`sup92d.f`, `reac92d.f`)
   confirms its units, which are not CGS (whose energy unit is the erg), and
   its scale factors. The option applies to the entries that follow it, and
   goes back to `si` in each block, so that a database's choice does not
@@ -473,7 +485,8 @@ tolerances that depend on the conditions, or compare the HKF equations with
 - **Reference values of water with HKF:** per database, given by the entry
   `H2O` of `CALCULISTO_HKF_SPECIES`: `-supcrt H2O` for SUPCRT92's convention
   (Helgeson and Kirkham's triple-point values applied to IAPWS-95's enthalpy
-  and entropy), or `-parameters G H S` at 25 °C, 1 bar; CODATA's (Cox et al.,
+  and entropy), or `-parameters G H S` at 25 °C, 1 bar (G and S are used, H
+  is not); CODATA's (Cox et al.,
   1989) by default. Found while testing Phase 3: `hkf`'s water is CODATA's,
   9.2 cal/mol above SUPCRT92's in G at 25 °C, which shifted log K by 0.0067
   per H₂O with SUPCRT92's data (Kw −13.988 instead of −13.995). SUPCRT92's
@@ -496,7 +509,8 @@ tolerances that depend on the conditions, or compare the HKF equations with
     large: SUPCRT92 computes nothing for charged species between 350 and
     400 °C below 500 bar, and only G below 1000 bar above 350 °C: still
     applies (same g). The second region concerns the derivative properties
-    only (V, H, S, Cp), so not log K; it will matter for the volumes (Phase 4);
+    only (V, H, S, Cp), so not log K; for the volumes, a warning is issued
+    (`hkf_volume`, Phase 4);
   - 0.05–1.10 g/cm³ for neutral species, 1000 °C and 5 kbar: the range of
     Johnson and Norton's (1991) dielectric constant, which we replaced (each
     dielectric model has its own warning). 1000 °C and 5 kbar remain as the
@@ -513,7 +527,8 @@ tolerances that depend on the conditions, or compare the HKF equations with
   charged species below 0.35 g/cm³, and between 350 and 400 °C below
   500 bar; neutral species below 0.05 g/cm³; aqueous species beyond 1000 °C
   or 5 kbar; minerals and gases above 10 kbar, and each phase above its
-  maximum temperature. SUPCRT92's g = 0 above 1000 °C or 5000 bar, where
+  maximum temperature. Warning for volumes (`hkf_volume`): charged species
+  above 350 °C below 1000 bar. SUPCRT92's g = 0 above 1000 °C or 5000 bar, where
   Shock et al.'s coefficients stop, is not followed: `hkf`'s g stays
   continuous, with the warning.
 
@@ -741,13 +756,17 @@ tolerances that depend on the conditions, or compare the HKF equations with
         stay byte-identical when no `CALCULISTO_` keyword is used
         (`tools/regression/regression.sh`), and when `CALCULISTO_` keywords
         select PHREEQC's own models (`tests/same_outputs.sh`);
-  - [ ] IAPWS water: density, compressibility, dielectric constant, Debye-Hückel
+  - [x] IAPWS water: density, compressibility, dielectric constant, Debye-Hückel
         parameters and saturation pressure against IAPWS reference values, and
         against PHREEQC's own fit within its range; consistency of `p_sat` with
         the `H2O(g)` log K; saturation pressure of solutions against Raoult's
-        law at low salinity, and against measured vapor pressures of brines;
-  - [ ] HKF: standard properties of species and log K of reactions against SUPCRT92
-        reference values, with tolerances for the different water models;
+        law at low salinity (`tests/water.cpp`);
+  - [ ] saturation pressure of brines against measured vapor pressures;
+  - [x] HKF: log K of reactions and molar volumes against SUPCRT92 reference
+        values, with tolerances for the different water models
+        (`tests/hkf_logk.cpp`, `tests/hkf_volumes.cpp`, `tests/hkf_dat.py`;
+        the data read against SUPCRT92's in `tests/hkf_input.cpp`); H, S and
+        Cp would come with the Basic functions of Phase 6;
   - [x] consistency: the equilibrium, the printed saturation indices, the Basic
         `SI()` and `LK_PHASE()` functions, the solid-solution calculations and
         inverse modeling all use the same log K (`tests/hkf_logk.cpp`, with

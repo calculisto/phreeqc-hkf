@@ -135,8 +135,9 @@ ctest -L calculisto --output-on-failure
 - `calculisto.activity` (`tests/activity.cpp`): the activity model
   `helgeson_nacl`: b_γ of NaCl against Oelkers and Helgeson (1990), the mean
   activity coefficient of NaCl at 25 °C against Pitzer et al. (1984), the
-  activity coefficients PHREEQC uses against the formula, the warnings, and
-  its incompatibility with the Pitzer model.
+  activity coefficients PHREEQC uses against the formula, `-model database`
+  restoring PHREEQC's activity coefficients, the warnings, and its
+  incompatibility with the Pitzer model.
 - `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
   `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
   kinetics, solid solutions, transport, inverse modeling, pressure, and the
@@ -153,24 +154,37 @@ ctest -L calculisto --output-on-failure
   reactions with SUPCRT92 itself from 25 to 600 °C, up to 5 kb; see "The
   HKF database" in `plan.md`.
 - `calculisto.thermoddem` (`tests/thermoddem.py`, run when Python 3 is
-  found): `database/thermoddem.dat` is up to date with the converter, and its
-  log K agree with Thermoddem's log K points (HKF data) or polynomials (the
-  other entries), from 0 to 300 °C; see "The Thermoddem database" in
-  `plan.md`.
+  found): converts Thermoddem's XML file into the test's directory and
+  checks the result (and that `database/thermoddem.dat`, if made, is up to
+  date with the converter): its log K agree with Thermoddem's log K points from 0 to 300 °C (HKF data) or
+  with its polynomials from 0 to 100 °C (the other entries); see "The
+  Thermoddem database" in `plan.md`.
+
+These two tests, and the database tools below, read the source databases in
+`assets/` (`sprons92.dat` and Thermoddem's XML file), which are not in the
+repository until their redistribution terms are checked (question 3 of
+`TODO.md`): they must be copied there by hand. Without them, the two tests
+are skipped.
+
+The C++ tests share the helpers of `tests/harness.h` (checks, and `Phreeqc`
+instances fed from strings); `tests/lifetime.cpp` has its own.
+
+`ctest` without `-L` also runs PHREEQC's own test cases, whose outputs are compared
+with the original PHREEQC by the regression check below.
 
 ## Databases
 
 `database/thermoddem.dat` is converted from Thermoddem's XML file
-(`assets/`) by `tools/thermoddem/thermoddem_to_dat.py`. After a change to
-the converter or to the XML file, regenerate it, with the report of missing
-and inconsistent entries (`doc/thermoddem_fixme.md`):
+(`assets/`) by `tools/thermoddem/thermoddem_to_dat.py`. It is not in the
+repository, for the same reason as the XML file: make it, and the report of
+missing and inconsistent entries (`doc/thermoddem_fixme.md`), with
 
 ```sh
 make -C tools/thermoddem
 ```
 
-The test `calculisto.thermoddem` fails while the committed file is not up to
-date.
+and again after a change to the converter or to the XML file: the test
+`calculisto.thermoddem` fails while the file is not up to date.
 
 `database/hkf.dat` is generated from SUPCRT92's `sprons92.dat` and
 Thermoddem's XML file (`assets/`) by `tools/supcrt92/supcrt92_to_dat.py`;
@@ -184,17 +198,12 @@ The test `calculisto.hkf_dat` fails while the committed file is not up to
 date.
 
 `doc/missing_data.md`, the report of the data missing from both databases,
-is regenerated after a change to them with
+is regenerated after a change to them (making `database/thermoddem.dat` if
+needed) with
 
 ```sh
 make -C tools/databases
 ```
-
-The tests share the helpers of `tests/harness.h` (checks, and `Phreeqc`
-instances fed from strings).
-
-`ctest` without `-L` also runs PHREEQC's own test cases, whose outputs are compared
-with the original PHREEQC by the regression check below.
 
 ## Regression check
 
@@ -211,12 +220,12 @@ compares their output files. Each build and run takes about one minute on 14 cor
 ```sh
 tools/regression/regression.sh all          # reference, current, compare
 tools/regression/regression.sh current      # rebuild and rerun the current tree only
-tools/regression/regression.sh compare      # compare the last two runs
+tools/regression/regression.sh compare      # compare build/reference with build/current
 tools/regression/regression.sh --help
 ```
 
 Results are written to `build/reference/` and `build/current/` (`ctest.log`,
-`failed.txt`, `diff-examples.txt`, `diff-mytest.txt`). The tests that take more
+`failed.txt`, `diff-examples.txt`, `diff-mytest.txt`, `diff-failed.txt`). The tests that take more
 than 600 s are skipped unless `--long` is given.
 
 What is compared, and why:
