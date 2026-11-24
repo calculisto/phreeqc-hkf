@@ -14,6 +14,9 @@ import sys
 import os
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                '..', 'databases'))
+import gas_binary_parameters  # noqa: E402
 import thermoddem  # noqa: E402
 
 AQ = thermoddem.AQ
@@ -191,6 +194,10 @@ def main(xml_path, out_path):
             w('    -P_c %s' % g(e['pc'] * ATM_PER_BAR))
             w('    -Omega %s' % g(e['acentric']))
     w('')
+    binary = gas_binary_parameters.block({phreeqc_name(e['name']) for e in gases})
+    if binary:
+        L.extend(binary)
+        w('')
 
     w('CALCULISTO_WATER_MODEL')
     w('    -eos iapws95')

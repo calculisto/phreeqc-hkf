@@ -23,7 +23,7 @@ LDLIBS   = -lfmt
 .PHONY: all clean
 all: $(DATABASE) $(REPORT)
 
-$(DATABASE): thermoddem_to_dat.py thermoddem.py $(XML)
+$(DATABASE): thermoddem_to_dat.py thermoddem.py ../databases/gas_binary_parameters.py $(XML)
 	mkdir -p $(dir $@)
 	python3 -I -B thermoddem_to_dat.py $(XML) $@
 
