@@ -9,7 +9,8 @@
 //   (1984);
 // - the activity coefficients PHREEQC uses against the formula;
 // - -model database restores PHREEQC's activity coefficients;
-// - the warnings (on the composition: of the converged solution only), and
+// - the warnings (on the composition: of the converged solution only; on
+//   the starting point when a calculation fails to converge), and
 //   the incompatibility with the Pitzer model.
 //
 // Usage: test_activity DATABASE_DIRECTORY HKF_DAT (database/hkf.dat)
@@ -223,6 +224,30 @@ CALCULISTO_ACTIVITY_MODEL
             check (ok && P > 300 && i.count ("Gamma of the converged") == 0,
                 "CO2 at high pressure (hkf.dat): converges, Γ consistent ("
                 + std::to_string (P) + " atm)");
+        }
+        {
+            // Pure water heated to 800 C at 5 kb with hkf.dat. Each
+            // reaction step starts from the initial solution (pH 7, pe 4 at
+            // 25 C), where HO2- is absurdly abundant at high temperature;
+            // helgeson_nacl does not recover from there once b_gamma of NaCl
+            // is negative (from about 740 C at 5 kb): the failure is
+            // explained by a warning. With INCREMENTAL_REACTIONS, each step
+            // starts from the previous one, and the calculation converges.
+            const std::string heating = "SOLUTION 1\nEND\nUSE solution 1\n"
+                "REACTION_TEMPERATURE 1\n    100 200 300 400 500 600 700 800\n"
+                "REACTION_PRESSURE 1\n    4935\nEND\n";
+            const std::string remedy = "Reach these conditions in steps";
+            instance i (hkf_dat);
+            check (i.run (heating) > 0 && i.count (remedy) == 1
+                && i.count ("b_gamma of NaCl is negative") == 1,
+                "pure water heated to 800 C at 5 kb (hkf.dat): fails, with "
+                "the warning on the starting point, once");
+            // A new instance: PHREEQC's error stops every later run of the
+            // same instance.
+            instance j (hkf_dat);
+            check (j.run ("INCREMENTAL_REACTIONS true\n" + heating) == 0
+                && j.count (remedy) == 0,
+                "the same with INCREMENTAL_REACTIONS true: converges");
         }
         {
             // Pitzer's model computes its own activity coefficients.

@@ -139,7 +139,9 @@ ctest -L calculisto --output-on-failure
   activity coefficients PHREEQC uses against the formula, `-model database`
   restoring PHREEQC's activity coefficients, the warnings (none on the
   composition of a brine heated with calcite and quartz, with `hkf.dat`;
-  convergence with much CO₂ at high pressure),
+  convergence with much CO₂ at high pressure; the warning on the starting
+  point when pure water heated to 800 °C at 5 kb fails, and convergence
+  with `INCREMENTAL_REACTIONS true`),
   and its incompatibility with the Pitzer model.
 - `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
   `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
