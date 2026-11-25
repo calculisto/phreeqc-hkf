@@ -90,6 +90,12 @@ namespace phreeqc
     // its composition).
     void model_converged (Phreeqc& p);
 
+    // Called by Phreeqc::set_and_run_wrapper when a calculation has failed
+    // with every set of convergence parameters (before PHREEQC's error): a
+    // warning on the cause and the remedy when the activity model can make
+    // the iterations fail from a poor starting point.
+    void convergence_failed (Phreeqc& p);
+
     // Molar volumes, called at the start of Phreeqc::calc_vm and
     // Phreeqc::calc_vm0 (before the LLNL early return), with the same
     // contract.
