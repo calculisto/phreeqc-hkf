@@ -1,15 +1,18 @@
 # Documentation
 
+How to get, build and test the project, regenerate its databases, and check
+that PHREEQC's own results are unchanged. How to write inputs is in the
+[user guide](user_guide.md).
+
 ## Cloning the project
 
 The project combines code from several sources:
 
-- `phreeqc3/` contains the PHREEQC source code (v3.9.0) as a **git subtree**. It is
-  part of this repository and needs no extra step.
-- `external/calculisto/` contains six header-only libraries as **git submodules**:
-  `array`, `auto_diff`, `finite_difference`, `root_finding`, `iapws` and `hkf`.
-
-### Clone, then fetch the submodules
+- `phreeqc3/`: PHREEQC's sources (v3.9.0), as a **git subtree**, part of
+  this repository;
+- `external/calculisto/`: six header-only libraries, as **git submodules**:
+  `array`, `auto_diff`, `finite_difference`, `root_finding`, `iapws` and
+  `hkf`.
 
 ```sh
 git clone https://github.com/calculisto/phreeqc-hkf.git
@@ -17,84 +20,63 @@ cd phreeqc-hkf
 git submodule update --init
 ```
 
-The repository is private for the moment: cloning it requires access granted on
-GitHub.
+The repository is private for the moment: cloning it requires access granted
+on GitHub. When a pull changes the pinned submodule versions, run
+`git submodule update --init` again.
 
-### Do not fetch the submodules recursively
+**Do not fetch the submodules recursively.** Each calculisto library holds
+nested copies of the others (under `git_submodules/`), which this project
+does not use: every library is pinned once in `external/calculisto/`. Avoid
+`git clone --recurse-submodules`, `git submodule update --recursive` and the
+`submodule.recurse` setting.
 
-Each calculisto library contains its own nested copies of the other calculisto
-libraries (under `git_submodules/`). This project does not use them: every library
-is pinned once in `external/calculisto/`. Therefore, avoid the options that recurse
-into nested submodules:
+### Requirements
 
-- `git clone --recurse-submodules`
-- `git submodule update --recursive`
-- the `submodule.recurse` configuration setting
-
-### Bringing the submodules up to date after a pull
-
-When a pull changes the pinned submodule versions, run:
-
-```sh
-git submodule update --init
-```
-
-### System dependencies
-
-The calculisto libraries also need these libraries installed on the system:
-
-- [fmt](https://github.com/fmtlib/fmt)
-- [Eigen](https://eigen.tuxfamily.org), version 3 or later (found by CMake as
-  `Eigen3`; version 5.0.1 is used in development)
-
-Python 3 (standard library only) runs the database converters
-(`tools/thermoddem/`, `tools/supcrt92/`) and their tests
-(`calculisto.thermoddem`, `calculisto.hkf_dat`, skipped without it).
+| Tool | For |
+|---|---|
+| CMake 3.16 or later | the build |
+| a C++26 compiler (GCC 16 is used) | the extension; PHREEQC's own sources keep their C++ standard and flags |
+| [fmt](https://github.com/fmtlib/fmt) | the calculisto libraries |
+| [Eigen](https://eigen.tuxfamily.org) 3 or later (found as `Eigen3`; 5.0.1 in development) | the calculisto libraries |
+| Python 3 (standard library only) | the database converters and reports (`tools/thermoddem/`, `tools/supcrt92/`, `tools/databases/`), their tests (`calculisto.thermoddem`, `calculisto.hkf_dat`, skipped without it), the tables of the tutorials and examples |
+| gnuplot | the figures of the tutorials and examples |
 
 ## Building
-
-The top-level `CMakeLists.txt` builds PHREEQC from `phreeqc3/` with PHREEQC's own
-(unmodified) `CMakeLists.txt`, links it with the extension
-(`src/calculisto/`, a static library), and builds the extension's tests
-(`tests/`), in the Release configuration by default:
 
 ```sh
 cmake -S . -B build/current/build
 cmake --build build/current/build --parallel
 ```
 
-The executable is `build/current/build/phreeqc3/phreeqc` (`phreeqcd` in the Debug
-configuration). Requirements: CMake 3.16 or later and a C++ compiler supporting
-C++26 for the extension (GCC 16 is used). PHREEQC's own sources keep their own
-C++ standard and flags: the extension is compiled separately.
+The top-level `CMakeLists.txt` builds PHREEQC from `phreeqc3/` with
+PHREEQC's own, unmodified, `CMakeLists.txt`, links it with the extension
+(`src/calculisto/`, a static library compiled separately), and builds the
+extension's tests (`tests/`), in the Release configuration by default. The
+executable is `build/current/build/phreeqc3/phreeqc` (`phreeqcd` in the
+Debug configuration). The changes made to PHREEQC's sources are listed in
+[PATCHES.md](../PATCHES.md).
 
-The changes made to PHREEQC's sources are listed in [PATCHES.md](../PATCHES.md).
+Other targets:
 
-How to use the new models in inputs is described in the
-[user guide](user_guide.md).
+| Target | Regenerates |
+|---|---|
+| `tutorials` | the results and figures of the [tutorials](../tutorials/README.md), which add the new models one at a time to one calculation |
+| `examples` | the results and figures of the [examples](../examples/README.md), typical calculations with PHREEQC's models and the new ones, compared with measurements |
+| `compare_water` (not built by default) | the program that writes [water_comparison.md](water_comparison.md), the differences between PHREEQC's water properties and IAPWS's within PHREEQC's range (see the end of that file) |
 
-Examples of typical calculations run with PHREEQC's own models and with the new
-ones, compared with measurements when available, are in
-[examples/](../examples/README.md). Step-by-step tutorials, which add the new
-models one at a time to one calculation, are in
-[tutorials/](../tutorials/README.md); `cmake --build ... --target tutorials`
-regenerates their results and figures (Python 3 and gnuplot needed).
+For example `cmake --build build/current/build --target tutorials`.
 
-How much PHREEQC's own water properties differ from those of IAPWS
-(`CALCULISTO_WATER_MODEL -eos iapws95`), within the validity range of
-PHREEQC's fits, is summarized in [water_comparison.md](water_comparison.md).
-
-Every configuration also writes a compilation database,
+Each configuration also writes a compilation database,
 `compile_commands.json`, in the build directory. For an editor or a language
-server (clangd, for example in Neovim) to find it, link it at the root of the
-working tree:
+server (clangd, for example in Neovim) to find it, link it at the root of
+the working tree:
 
 ```sh
 ln -sfn build/current/build/compile_commands.json compile_commands.json
 ```
 
-The link is ignored by git: the file contains absolute paths and the flags of
-one machine and one build directory, and is regenerated by each configuration.
+The link is ignored by git: the file holds absolute paths and the flags of
+one machine and one build directory, and each configuration rewrites it.
 
 ## Tests of the extension
 
@@ -103,155 +85,93 @@ cd build/current/build
 ctest -L calculisto --output-on-failure
 ```
 
-- `calculisto.lifetime` (`tests/lifetime.cpp`): the extension is created by a
-  `CALCULISTO_` keyword (in the database or in the input), kept across
-  simulations, copied with the `Phreeqc` instance, reset when a database is
-  loaded, and destroyed by `clean_up`.
-- `calculisto.water` (`tests/water.cpp`): the water models of
-  `CALCULISTO_WATER_MODEL` against reference values of the IAPWS releases,
-  against PHREEQC's own fits within their range, and the values PHREEQC uses
-  (`rho_0`, `eps_r`, `DH_A`, ...) against the formulas; the saturation pressure
-  of solutions, the log K of `H2O(g)`, the choice of models, the warnings,
-  the pressure limit of a fixed-volume gas phase (1500 atm with PHREEQC's
-  water, beyond with IAPWS-95), and LLNL-type databases.
-- `calculisto.hkf_input` (`tests/hkf_input.cpp`): the HKF data read from
-  `CALCULISTO_HKF_SPECIES` and `CALCULISTO_HKF_PHASES` (`-supcrt`, and
-  `-parameters` in both units) against the SUPCRT92 data built into `hkf`; the
-  scope of `-units`, redefinition, persistence and removal when a database is
-  loaded.
-- `calculisto.hkf_logk` (`tests/hkf_logk.cpp`): the log K of `phreeqc.dat`'s
-  reactions with SUPCRT92's HKF data against the log K computed by SUPCRT92
-  itself (carbonate system, calcite, CO₂(g), Kw, and the electron through O₂
-  and H₂), from 25 to 500 °C and up to 2000 bar, with tolerances for the
-  different water models; the reference values of water (entry `H2O`); the
-  fallback to PHREEQC's log K for reactions without HKF data; log K after a
-  pressure change within a simulation; and every other use of log K (the
-  equilibrium with a mineral, the printed saturation indices, the Basic
-  functions, the pe of redox couples, solid-solution parameters and inverse
-  modeling); the validity warnings of HKF, each issued once and only
-  where expected; the warnings for reactions without HKF data; gases
-  given with `-gas_parameters`; and waters of hydration (`H4SiO4` from
-  `SiO2,aq` with `-hydration 2`: the log K of quartz, and V(H₂O) added to
-  the volume).
-- `calculisto.hkf_volumes` (`tests/hkf_volumes.cpp`): the molar volumes of
-  species with HKF data against those computed by SUPCRT92, the
-  ionic-strength terms, the volumes used for the density against Basic
-  `VM()`, LLNL-type databases, species without HKF data, the warning above
-  350 °C below 1000 bar, and volumes asked at 1 atm above 100 °C (specific
-  conductance).
-- `calculisto.activity` (`tests/activity.cpp`): the activity model
-  `helgeson_nacl`: b_γ of NaCl against Oelkers and Helgeson (1990), the mean
-  activity coefficient of NaCl at 25 °C against Pitzer et al. (1984), the
-  activity coefficients PHREEQC uses against the formula, `-model database`
-  restoring PHREEQC's activity coefficients, the warnings (none on the
-  composition of a brine heated with calcite and quartz, with `hkf.dat`;
-  convergence with much CO₂ at high pressure; the warning on the starting
-  point when pure water heated to 800 °C at 5 kb fails, and convergence
-  with `INCREMENTAL_REACTIONS true`),
-  and its incompatibility with the Pitzer model.
-- `calculisto.same_outputs` (`tests/same_outputs.sh`): 20 test cases of
-  `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces,
-  kinetics, solid solutions, transport, inverse modeling, pressure, and the
-  Pitzer, SIT and LLNL activity models) are run twice, the second time with a
-  database containing `CALCULISTO_` blocks that select PHREEQC's own models; the
-  outputs must be identical. A run that does not complete is a failure.
-- `calculisto.bad_input` (`tests/bad_input.sh`): invalid `CALCULISTO_` input is
-  rejected with the expected message, and so are HKF data that cannot be used
-  when a log K is computed (PHREEQC's water models, a charge or a composition
-  that differs from the species', with or without `-hydration`).
-- `calculisto.hkf_dat` (`tests/hkf_dat.py`, run when Python 3 is found):
-  `database/hkf.dat` is up to date with the generator, the log K of all its
-  reactions at 25 °C agree with SUPCRT92's Gibbs energies, and those of 22
-  reactions with SUPCRT92 itself from 25 to 600 °C, up to 5 kb; see "The
-  HKF database" in `plan.md`.
-- `calculisto.thermoddem` (`tests/thermoddem.py`, run when Python 3 is
-  found): converts Thermoddem's XML file into the test's directory and
-  checks the result (and that `database/thermoddem.dat`, if made, is up to
-  date with the converter): its log K agree with Thermoddem's log K points from 0 to 300 °C (HKF data) or
-  with its polynomials from 0 to 100 °C (the other entries); see "The
-  Thermoddem database" in `plan.md`.
+| Test | File | What it checks |
+|---|---|---|
+| `calculisto.lifetime` | `tests/lifetime.cpp` | the extension is created by a `CALCULISTO_` keyword (in the database or the input), kept across simulations, copied with the `Phreeqc` instance, reset when a database is loaded, and destroyed by assignment (which calls `clean_up`) |
+| `calculisto.water` | `tests/water.cpp` | the water models against the IAPWS releases' reference values and PHREEQC's fits within their range; the values PHREEQC uses (`rho_0`, `eps_r`, `DH_A`, ...) against the formulas; the saturation pressure of solutions; metastable liquid water and the liquid spinodal; the log K of `H2O(g)`; the choice of models; the warnings; the pressure limit of a fixed-volume gas phase (1500 atm with PHREEQC's water, beyond with IAPWS-95); LLNL-type databases |
+| `calculisto.hkf_input` | `tests/hkf_input.cpp` | the HKF data read from `CALCULISTO_HKF_SPECIES` and `CALCULISTO_HKF_PHASES` (`-supcrt`, `-parameters` in both units) against the SUPCRT92 data built into `hkf`; the scope of `-units`; redefinition, persistence, removal when a database is loaded |
+| `calculisto.hkf_logk` | `tests/hkf_logk.cpp` | the log K of `phreeqc.dat`'s reactions with SUPCRT92's data against SUPCRT92 itself (carbonate system, calcite, CO₂(g), Kw, the electron through O₂ and H₂), 25 to 500 °C up to 2000 bar, with tolerances for the water models; the reference values of water; the fallback to PHREEQC's log K; log K after a pressure change; every other use of log K (equilibrium with a mineral, printed saturation indices, Basic functions, pe of redox couples, solid-solution parameters, inverse modeling); HKF's validity warnings, each once and only where expected; the warnings for reactions without HKF data; `-gas_parameters`; waters of hydration (`H4SiO4` from `SiO2,aq` with `-hydration 2`: the log K of quartz, V(H₂O) added to the volume) |
+| `calculisto.hkf_volumes` | `tests/hkf_volumes.cpp` | the molar volumes of species with HKF data against SUPCRT92; the ionic-strength terms; the volumes of the density against Basic `VM()`; LLNL-type databases; species without HKF data; the warning above 350 °C below 1000 bar; volumes at 1 atm above 100 °C (specific conductance) |
+| `calculisto.activity` | `tests/activity.cpp` | `helgeson_nacl`: b_γ of NaCl against Oelkers and Helgeson (1990); γ± of NaCl at 25 °C against Pitzer et al. (1984); the activity coefficients PHREEQC uses against the formula; `-model database` restoring PHREEQC's; the warnings (beyond 1000 °C or 5 kb, above 6 mol/kgw, a solution not NaCl-dominated; none for a brine heated with calcite and quartz with `hkf.dat`); convergence with much CO₂ at high pressure; the warning when pure water heated to 800 °C at 5 kb fails, and convergence with `INCREMENTAL_REACTIONS true`; the incompatibility with the Pitzer model |
+| `calculisto.same_outputs` | `tests/same_outputs.sh` | 20 test cases of `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces, kinetics, solid solutions, transport, inverse modeling, pressure, the Pitzer, SIT and LLNL models), run twice, the second time with `CALCULISTO_` blocks that select PHREEQC's own models: identical outputs, apart from the run time, the database name and the `CALCULISTO_` keywords echoed from the database (`.log` files not compared); a run that does not complete fails |
+| `calculisto.bad_input` | `tests/bad_input.sh` | invalid `CALCULISTO_` input is rejected with the expected message, and so are HKF data unusable when a log K is computed (PHREEQC's water models, a charge or composition that differs from the species', with or without `-hydration`) |
+| `calculisto.hkf_dat` | `tests/hkf_dat.py` (Python 3) | `database/hkf.dat` is what the generator makes; the log K of all its reactions at 25 °C against SUPCRT92's Gibbs energies; 22 reactions against SUPCRT92 itself, 25 to 600 °C up to 5 kb ("The HKF database" in `plan.md`) |
+| `calculisto.thermoddem` | `tests/thermoddem.py` (Python 3) | converts Thermoddem's XML file into the test's directory, and checks that `database/thermoddem.dat`, if made, is what the converter makes; its log K against Thermoddem's points from 0 to 300 °C (entries with HKF or Maier-Kelley data) or its polynomials from 0 to 100 °C (the others) ("The Thermoddem database" in `plan.md`) |
 
-These two tests, and the database tools below, read the source databases in
-`assets/` (`sprons92.dat` and Thermoddem's XML file), which are not in the
-repository until their redistribution terms are checked (question 3 of
-`TODO.md`): they must be copied there by hand. Without them, the two tests
-are skipped.
-
-The C++ tests share the helpers of `tests/harness.h` (checks, and `Phreeqc`
-instances fed from strings); `tests/lifetime.cpp` has its own.
-
-`ctest` without `-L` also runs PHREEQC's own test cases, whose outputs are compared
-with the original PHREEQC by the regression check below.
+- The last two tests, and the database tools below, read the source
+  databases in `assets/` (`sprons92.dat` and Thermoddem's XML file). They
+  are not in the repository until their redistribution terms are checked
+  (question 3 of `TODO.md`): copy them there by hand. Without them, the two
+  tests are skipped.
+- The C++ tests share the helpers of `tests/harness.h` (checks, and
+  `Phreeqc` instances fed from strings); `tests/lifetime.cpp` has its own.
+- `ctest` without `-L` also runs PHREEQC's own test cases, whose outputs
+  the regression check below compares with the original PHREEQC's.
 
 ## Databases
 
-`database/thermoddem.dat` is converted from Thermoddem's XML file
-(`assets/`) by `tools/thermoddem/thermoddem_to_dat.py`. It is not in the
-repository, for the same reason as the XML file: make it, and the report of
-missing and inconsistent entries (`doc/thermoddem_fixme.md`), with
+| File | Made by | Command |
+|---|---|---|
+| `database/hkf.dat` (committed) | `tools/supcrt92/supcrt92_to_dat.py`, from SUPCRT92's `sprons92.dat` and Thermoddem's XML file | `make -C tools/supcrt92` |
+| `database/thermoddem.dat` (not in the repository, like the XML file), and the report `doc/thermoddem_fixme.md` | `tools/thermoddem/thermoddem_to_dat.py` and `report.py`, from Thermoddem's XML file | `make -C tools/thermoddem` |
+| `doc/missing_data.md`, the data missing from both databases | `tools/databases/missing_data.py` (makes `database/thermoddem.dat` if needed) | `make -C tools/databases` |
 
-```sh
-make -C tools/thermoddem
-```
-
-and again after a change to the converter or to the XML file: the test
-`calculisto.thermoddem` fails while the file is not up to date.
-
-`database/hkf.dat` is generated from SUPCRT92's `sprons92.dat` and
-Thermoddem's XML file (`assets/`) by `tools/supcrt92/supcrt92_to_dat.py`;
-regenerate it with
-
-```sh
-make -C tools/supcrt92
-```
-
-The test `calculisto.hkf_dat` fails while the committed file is not up to
-date.
-
-`doc/missing_data.md`, the report of the data missing from both databases,
-is regenerated after a change to them (making `database/thermoddem.dat` if
-needed) with
-
-```sh
-make -C tools/databases
-```
+- Run them again after a change to a generator or to a source file:
+  `calculisto.hkf_dat` and `calculisto.thermoddem` fail while the databases
+  are not up to date.
+- The Thermoddem report also compiles `tools/thermoddem/hkf25.cpp`, which
+  needs a C++26 compiler and fmt; `make -C tools/thermoddem clean` removes
+  it.
 
 ## Regression check
 
-`tools/regression/regression.sh` checks that our changes leave PHREEQC's results
-unchanged when the new keywords are not used. It runs PHREEQC's test cases
-(`phreeqc3/examples` and `phreeqc3/mytest`, 508 cases) for two builds, and
-compares their output files. Each build and run takes about one minute on 14 cores.
+`tools/regression/regression.sh` checks that our changes leave PHREEQC's
+results unchanged when the new keywords are not used. It builds two trees,
+runs PHREEQC's test cases (`phreeqc3/examples` and `phreeqc3/mytest`, 508
+cases) with each, and compares their output files:
 
 - the reference: PHREEQC as imported, that is the tree of the latest
-  "Squashed 'phreeqc3/' content" commit made by `git subtree`, built with its own
-  `CMakeLists.txt`;
-- the current tree, built with the top-level `CMakeLists.txt`.
+  "Squashed 'phreeqc3/' content" commit made by `git subtree`, built with
+  its own `CMakeLists.txt`;
+- the current tree, built with the top-level `CMakeLists.txt`. It also runs
+  the 10 tests of the extension (518 in all), whose failures then show in
+  the list of failed tests.
+
+Each build and run takes about one minute on 14 cores.
 
 ```sh
-tools/regression/regression.sh all          # reference, current, compare
-tools/regression/regression.sh current      # rebuild and rerun the current tree only
-tools/regression/regression.sh compare      # compare build/reference with build/current
+tools/regression/regression.sh all              # reference, current, compare
+tools/regression/regression.sh reference [DIR]  # build and run the reference only
+tools/regression/regression.sh current [DIR]    # rebuild and rerun the current tree only
+tools/regression/regression.sh compare [A] [B]  # compare two runs (default: reference, current)
 tools/regression/regression.sh --help
 ```
 
-Results are written to `build/reference/` and `build/current/` (`ctest.log`,
-`failed.txt`, `diff-examples.txt`, `diff-mytest.txt`, `diff-failed.txt`). The tests that take more
-than 600 s are skipped unless `--long` is given.
+- **`current` deletes and rebuilds `build/current/`**, including the
+  development build `build/current/build`.
+- Each run writes, in `build/reference/` or `build/current/`:
+  `configure.log`, `build.log`, `ctest.log`, `failed.txt`, and `outputs`
+  (the path of the directory of the test outputs). The comparison writes
+  `diff-examples.txt`, `diff-mytest.txt` and `diff-failed.txt` in the
+  second directory.
+- `-j N` sets the number of parallel jobs (default: all cores); the tests
+  that take more than 600 s are skipped unless `--long` is given.
 
 What is compared, and why:
 
 - every output file of every test case, byte for byte, except:
-  - the line `End of Run after … Seconds.`, and differences made only of lines of
-    dashes (those around that line change length with the run time);
+  - the line `End of Run after … Seconds.`, and differences made only of
+    lines of dashes (those around that line change length with the run
+    time);
   - the `.log` files: each test's `.log` is PHREEQC's screen output, whose
-    progress messages are refreshed on a timer and interleave with the other
-    messages in a timing-dependent order (its warnings and errors are also in the
-    `.out` file); `phreeqc.log` is written by several test cases at once;
-- the list of failed tests (upstream's CTest only checks that each case runs, some
-  being expected to fail).
+    progress messages are refreshed on a timer and interleave with the
+    other messages in a timing-dependent order (its warnings and errors are
+    also in the `.out` file); `phreeqc.log` is written by several test
+    cases at once;
+- the list of failed tests (upstream's CTest only checks that each case
+  runs, some being expected to fail).
 
-With these exclusions, three runs of the reference gave identical results. The
-output files committed by the USGS in `phreeqc3/mytest` cannot serve as reference:
-they were produced with other compilers, and 287 of 475 differ from ours (for
-example in the order of species with equal values).
+With these exclusions, three runs of the reference gave identical results.
+The output files committed by the USGS in `phreeqc3/mytest` cannot serve as
+reference: they were produced with other compilers, and 287 of 475 differ
+from ours (for example in the order of species with equal values).

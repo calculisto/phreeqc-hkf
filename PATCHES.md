@@ -3,8 +3,11 @@
 Every change made inside `phreeqc3/` (the PHREEQC subtree) is listed here. All
 other code is in `src/calculisto/` (see [doc/plan.md](doc/plan.md), "Architecture").
 
-Each changed line ends with a `// calculisto` comment, so that the changes can be
-found after a `git subtree pull`:
+The changes are 116 lines in 15 files, all added or modified (no line of
+PHREEQC was deleted without replacement). Each one carries a `// calculisto`
+comment, at its end (with a note after a colon where useful), or at its start
+for the two comment lines that introduce the added `k_calc` variants, so that
+the changes can be found after a `git subtree pull`:
 
 ```
 grep -rn '// calculisto' phreeqc3/src
@@ -27,7 +30,7 @@ extension (`src/calculisto/CMakeLists.txt`). As a consequence, the patched
 | `Phreeqc.h` | (includes) | includes `calculisto/hooks.h` |
 | `Phreeqc.h` | class `Phreeqc` | member `calculisto_extension` (opaque pointer to the extension); `friend class calculisto::phreeqc::access` |
 | `Phreeqc.cpp` | `init` | sets the pointer to null (called by every constructor, and after `clean_up` by `operator=`) |
-| `Phreeqc.cpp` | `InternalCopy` | copies the extension (copy constructor and `operator=`) |
+| `Phreeqc.cpp` | `InternalCopy` | destroys the instance's extension, then copies the source's (copy constructor and `operator=`) |
 | `structures.cpp` | `clean_up` | destroys the extension (also called by the destructor and `operator=`) |
 | `mainsubs.cpp` | `read_database` | destroys the extension: the settings are reset when a database is loaded |
 
