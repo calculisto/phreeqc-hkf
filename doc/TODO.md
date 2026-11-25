@@ -570,9 +570,13 @@ tolerances that depend on the conditions, or compare the HKF equations with
       up to 6 GPa and 1200 °C: its dielectric constant is implemented
       (`-dielectric sverjensky_2014`); the species parameters refitted for it
       are needed, as a database. Above 5 kbar, SUPCRT92's data are
-      extrapolated (at 800 °C and 40000 atm, `hkf.dat` dissolves 15.6
-      mol/kgw of quartz). Check first how far SUPCRT92's data hold, against
-      the quartz solubilities of Manning (1994) to 20 kbar (example 5).
+      extrapolated, and do not hold: against the quartz solubilities of
+      Manning (1994), example 5, they are within 10 % at 5 kbar, but 2.6
+      times too high at 10 kbar and 14 times at 20 kbar (500 °C). The
+      dielectric constant of Sverjensky et al. alone does not help (about
+      10 % more silica everywhere); DEW also refits aqueous silica (monomer
+      and dimer, on Manning's solubilities and Mysen's, 2010, speciation).
+      Example 5 is its test.
 - [ ] Species without HKF data defined from a species that has some (found
       with `phreeqc.dat`'s CO₂ dimer, `2 CO2 = (CO2)2`, in example 4): PHREEQC
       rewrites the reaction in terms of the master species, so the fallback
@@ -588,7 +592,13 @@ tolerances that depend on the conditions, or compare the HKF equations with
       `phreeqc.dat`'s fit, which levels off above 250 °C), pe 4 at pH 7 means
       about 10⁶ mol/kgw of O₂, and an initial solution without `pe` or a
       redox couple does not converge above about 250 °C with `hkf.dat`.
-      Document it (user guide), and consider a warning.
+      Document it (user guide), and consider a warning. The same bad start
+      affects reaction steps: unless `INCREMENTAL_REACTIONS` is true, each
+      step starts from the initial solution's pH and pe, and with
+      `helgeson_nacl` pure water heated by steps fails from 740 °C at 5 kb
+      (a warning now explains it and gives the remedy; see "Activity model"
+      in `plan.md`). The user guide should recommend incremental steps, or
+      SAVE and USE, for such paths.
 - [ ] Report upstream (USGS) that `calc_lk_phase` (`prep.cpp:5263`) calls
       `calc_rho_0` without assigning the result, which leaves `rho_0` in kg/m³
       instead of g/cm³ (see "Side effects of the hooked functions" in `plan.md`).

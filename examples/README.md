@@ -11,6 +11,7 @@ models does not say which one is right.
 | [2. Brine heated along its boiling curve](02_geothermal_brine/README.md) | speciation, pH, saturation indices, boiling pressure | 25–350 °C, saturation pressure | — |
 | [3. Anhydrite in NaCl solutions](03_anhydrite_pressure/README.md) | mineral solubility, Pitzer model | 100–200 °C, up to 1000 atm, 0–6 mol/kgw NaCl | Blount and Dickson (1969) |
 | [4. CO₂ and water](04_co2_brine/README.md) | gas solubility, gas phase at high pressure | 25–100 °C, up to about 1500 atm | Duan et al. (2006), Spycher et al. (2003) |
+| [5. Quartz at high pressure](05_quartz_pressure/README.md) | mineral solubility in the lower crust and upper mantle | 500–900 °C, 5–20 kbar | Manning (1994) |
 
 ## Models compared
 
@@ -20,6 +21,10 @@ models does not say which one is right.
 | IAPWS-95 | `CALCULISTO_WATER_MODEL` with `-eos iapws95` (and therefore `-dielectric iapws`), the example's database |
 | HKF | as IAPWS-95, and `CALCULISTO_HKF_SPECIES` and `CALCULISTO_HKF_PHASES` with SUPCRT92's data for the species and phases of the example's database that have them ([hkf_supcrt92.pqi](hkf_supcrt92.pqi)) |
 | hkf.dat | none: the database `database/hkf.dat` (IAPWS water, SUPCRT92's HKF data for every entry, and the activity model `helgeson_nacl`) |
+| HKF, Sverjensky ε | as HKF, with `-dielectric sverjensky_2014`: the dielectric constant of water of Sverjensky et al. (2014), that of the DEW model (example 5 only) |
+
+Example 5 runs without PHREEQC's own models, which cannot reach its
+temperatures, and with the fifth variant (its file `variants`).
 
 With PHREEQC and IAPWS-95, the species properties (log K, molar volumes) are
 those of the example's database. With HKF, the species and phases without
@@ -48,12 +53,18 @@ others' for all these reasons.
   NaCl-dominated fluids at high temperature, lacks ion-specific
   interactions. HKF is what makes calculations possible beyond the
   databases' range, not what improves them within it.
+- **Beyond 5 kbar** (example 5), SUPCRT92's HKF data, fitted up to 5 kbar,
+  no longer hold: within 10 % of the measured quartz solubility at 5 kbar,
+  they overestimate it by up to 14 times at 20 kbar. The dielectric constant
+  of the DEW model alone does not change this; the DEW model also refits
+  the species' parameters at high pressure.
 
 ## Running the examples
 
 Each example directory contains `input.pqi` (the input, without any
 `CALCULISTO_` keyword), `database` (the name of its database), `plot.gp` (its
-figures) and `README.md` (the example and the observations). The results are
+figures), `README.md` (the example and the observations), and optionally
+`variants` (the model variants it runs, when not the default four). The results are
 generated: `results.md` gathers the figures (`figures/*.svg`) and the tables
 of each example in one document.
 
