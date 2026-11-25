@@ -13,7 +13,8 @@ temperature, the pressure is raised to the boiling pressure of the brine. No
 mineral is allowed to precipitate: the example follows the speciation, the
 pH and the saturation indices of calcite, anhydrite and quartz.
 
-The boiling pressure is computed differently by the two models:
+The boiling pressure is computed differently by the two water models (the
+HKF variants use IAPWS water):
 
 - PHREEQC: the saturation pressure of pure water (an empirical fit) times the
   water activity (Raoult's law);
@@ -21,15 +22,12 @@ The boiling pressure is computed differently by the two models:
   solution equals that of the vapor, both from IAPWS-95 (see "IAPWS water" in
   [doc/plan.md](../../doc/plan.md)).
 
-## What to look at
+## Results
 
-- [figures/water.svg](figures/water.svg): boiling pressure, dielectric
-  constant, density of water and Debye-Hückel A, for both models (the curves
-  almost coincide);
-- [figures/water_differences.svg](figures/water_differences.svg): the same
-  quantities, IAPWS-95 relative to PHREEQC;
-- [figures/speciation.svg](figures/speciation.svg): pH and saturation indices;
-- [results.md](results.md): the values at each temperature.
+[results.md](results.md), generated with the figures: the properties of water
+along the boiling curve for both water models, then the pH and the saturation
+indices of calcite, anhydrite and quartz for the four variants (figures and
+tables).
 
 ## Observations
 
@@ -50,8 +48,16 @@ A better water model alone does not fix this: PHREEQC's log K are fitted
 expressions in temperature, valid along the saturation curve, and its volume
 model was fitted at lower temperatures. Near the critical point, it takes log K
 computed consistently at T and P from the Gibbs energies of the species,
-without a separate volume correction: this is what HKF provides (Phase 3, see
-[doc/plan.md](../../doc/plan.md)).
+without a separate volume correction: this is what HKF provides.
+
+- **With HKF** (both HKF variants), the pH and the saturation indices stay
+  smooth up to 350 °C: at 350 °C, pH 8.1 (HKF) and 8.4 (`hkf.dat`), against
+  6.4 and 4.0 without HKF.
+- Below 300 °C, the HKF variants differ from PHREEQC by more than the water
+  models do: up to 0.65 in the saturation index of calcite (HKF, 250 °C) and
+  0.3 in pH (`hkf.dat`, 300 °C). These are differences between thermodynamic data (and, for
+  `hkf.dat`, activity models), not errors of one of them: there are no
+  measurements here to decide.
 
 ## Limit of the saturation pressure of solutions
 

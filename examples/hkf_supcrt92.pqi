@@ -1,0 +1,250 @@
+# HKF data from SUPCRT92 for the species and phases of phreeqc.dat and
+# pitzer.dat that SUPCRT92 has (the "hkf" variant of examples/run.sh, which
+# puts these blocks before each example's input, after the water model).
+#
+# Derived from database/hkf.dat: each species or phase of phreeqc.dat or
+# pitzer.dat found in hkf.dat by name, by composition and charge, or by
+# composition up to waters of hydration (species only; phases by name only,
+# since polymorphs share a composition), with hkf.dat's -supcrt and
+# -hydration. Left out: Sepiolite, which phreeqc.dat writes per half of
+# SUPCRT92's formula unit; H2O(g), whose log K comes from IAPWS-95. The
+# species and phases without SUPCRT92 data keep their database's log K (the
+# extension warns about it).
+CALCULISTO_HKF_SPECIES
+H2O
+    -supcrt H2O
+Al+3
+    -supcrt Al+3
+AlOH+2
+    -supcrt Al(OH)+2
+B(OH)3
+    -supcrt B(OH)3,aq
+B(OH)4-
+    -supcrt BO2-
+    -hydration 2
+BF4-
+    -supcrt BF4-
+Ba+2
+    -supcrt Ba+2
+BaCO3
+    -supcrt Ba(CO3),aq
+Br-
+    -supcrt Br-
+CH4
+    -supcrt METHANE,AQ
+CO2
+    -supcrt CO2,aq
+CO3-2
+    -supcrt CO3-2
+Ca+2
+    -supcrt Ca+2
+CaCO3
+    -supcrt Ca(CO3),aq
+CaHCO3+
+    -supcrt Ca(HCO3)+
+CaSO4
+    -supcrt CaSO4,aq
+Cd+2
+    -supcrt Cd+2
+Cl-
+    -supcrt Cl-
+Cu+
+    -supcrt Cu+
+Cu+2
+    -supcrt Cu+2
+F-
+    -supcrt F-
+Fe+2
+    -supcrt Fe+2
+Fe+3
+    -supcrt Fe+3
+FeCl+
+    -supcrt FeCl+
+H2
+    -supcrt H2,aq
+H2BO3-
+    -supcrt BO2-
+    -hydration 1
+H2PO4-
+    -supcrt H2PO4-
+H2S
+    -supcrt H2S,aq
+H3BO3
+    -supcrt B(OH)3,aq
+H3PO4
+    -supcrt H3PO4,aq
+H3SiO4-
+    -supcrt HSiO3-
+    -hydration 1
+H4SiO4
+    -supcrt SiO2,aq
+    -hydration 2
+HCO3-
+    -supcrt HCO3-
+HF
+    -supcrt HF,aq
+HF2-
+    -supcrt HF2-
+HPO4-2
+    -supcrt HPO4-2
+HS-
+    -supcrt HS-
+HSO4-
+    -supcrt HSO4-
+K+
+    -supcrt K+
+KSO4-
+    -supcrt KSO4-
+Li+
+    -supcrt Li+
+Mg+2
+    -supcrt Mg+2
+MgCO3
+    -supcrt Mg(CO3),aq
+MgF+
+    -supcrt MgF+
+MgHCO3+
+    -supcrt Mg(HCO3)+
+Mn+2
+    -supcrt Mn+2
+MnCl+
+    -supcrt MnCl+
+MnSO4
+    -supcrt MnSO4,aq
+N2
+    -supcrt N2,aq
+NH3
+    -supcrt NH3,aq
+NH4+
+    -supcrt NH4+
+NO2-
+    -supcrt NO2-
+NO3-
+    -supcrt NO3-
+Na+
+    -supcrt Na+
+NaF
+    -supcrt NaF,aq
+O2
+    -supcrt O2,aq
+OH-
+    -supcrt OH-
+PO4-3
+    -supcrt PO4-3
+Pb+2
+    -supcrt Pb+2
+PbCl+
+    -supcrt PbCl+
+PbCl2
+    -supcrt PbCl2,aq
+PbCl3-
+    -supcrt PbCl3-
+PbCl4-2
+    -supcrt PbCl4-2
+SO4-2
+    -supcrt SO4-2
+SiF6-2
+    -supcrt SiF6-2
+Sr+2
+    -supcrt Sr+2
+SrCO3
+    -supcrt Sr(CO3),aq
+Zn+2
+    -supcrt Zn+2
+ZnCl+
+    -supcrt ZnCl+
+ZnCl2
+    -supcrt ZnCl2,aq
+ZnCl3-
+    -supcrt ZnCl3-
+ZnCl4-2
+    -supcrt ZnCl4-2
+CALCULISTO_HKF_PHASES
+Akermanite
+    -supcrt AKERMANITE
+Albite
+    -supcrt ALBITE
+Alunite
+    -supcrt ALUNITE
+Anhydrite
+    -supcrt ANHYDRITE
+Anorthite
+    -supcrt ANORTHITE
+Anthophyllite
+    -supcrt ANTHOPHYLLITE
+Aragonite
+    -supcrt ARAGONITE
+Artinite
+    -supcrt ARTINITE
+Barite
+    -supcrt BARITE
+Brucite
+    -supcrt BRUCITE
+CH4(g)
+    -supcrt METHANE
+CO2(g)
+    -supcrt CARBON-DIOXIDE
+Calcite
+    -supcrt CALCITE
+Celestite
+    -supcrt CELESTITE
+Chalcedony
+    -supcrt CHALCEDONY
+Chrysotile
+    -supcrt CHRYSOTILE
+Diopside
+    -supcrt DIOPSIDE
+Dolomite
+    -supcrt DOLOMITE
+Enstatite
+    -supcrt ENSTATITE
+Fluorite
+    -supcrt FLUORITE
+Forsterite
+    -supcrt FORSTERITE
+Gibbsite
+    -supcrt GIBBSITE
+H2(g)
+    -supcrt HYDROGEN
+H2S(g)
+    -supcrt HYDROGEN-SULFIDE
+Halite
+    -supcrt HALITE
+Hematite
+    -supcrt HEMATITE
+Huntite
+    -supcrt HUNTITE
+K-feldspar
+    -supcrt K-FELDSPAR
+Kaolinite
+    -supcrt KAOLINITE
+Magnesite
+    -supcrt MAGNESITE
+N2(g)
+    -supcrt NITROGEN
+NH3(g)
+    -supcrt AMMONIA
+Nesquehonite
+    -supcrt NESQUEHONITE
+O2(g)
+    -supcrt OXYGEN
+Pyrite
+    -supcrt PYRITE
+Quartz
+    -supcrt QUARTZ
+Rhodochrosite
+    -supcrt RHODOCHROSITE
+Siderite
+    -supcrt SIDERITE
+Smithsonite
+    -supcrt SMITHSONITE
+Sphalerite
+    -supcrt SPHALERITE
+Strontianite
+    -supcrt STRONTIANITE
+Sylvite
+    -supcrt SYLVITE
+Talc
+    -supcrt TALC
+Witherite
+    -supcrt WITHERITE

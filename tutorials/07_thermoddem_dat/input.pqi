@@ -1,0 +1,23 @@
+SOLUTION 1  1 mol/kgw NaCl with 0.01 mol/kgw NaHCO3
+    -units    mol/kgw
+    -temp     25
+    -pressure 500
+    pH        8.3
+    Na        1.01
+    Cl        1
+    C(4)      0.01
+EQUILIBRIUM_PHASES 1
+    Calcite   0  1
+    Quartz(alpha)    0  1
+REACTION_TEMPERATURE 1
+    25 100 150 200 250 300 350 400
+REACTION_PRESSURE 1
+    500
+SELECTED_OUTPUT 1
+    -file     results.sel
+    -reset    false
+USER_PUNCH 1
+    -headings T P rho_water rho eps logK_calcite logK_quartz m_Ca m_Si pH log_gamma_Na
+    10 PUNCH TC, PRESSURE, RHO_0, RHO, EPS_R, LK_PHASE("Calcite"), LK_PHASE("Quartz(alpha)")
+    20 PUNCH TOT("Ca"), TOT("Si"), -LA("H+"), LG("Na+")
+END

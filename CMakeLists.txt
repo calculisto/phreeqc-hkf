@@ -38,3 +38,13 @@ add_custom_target(examples
   WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
   USES_TERMINAL
 )
+
+# The tutorials (tutorials/README.md): runs them and regenerates their tables
+# (requires Python 3). Not built by default.
+add_custom_target(tutorials
+  COMMAND "${PROJECT_SOURCE_DIR}/tutorials/run.sh" $<TARGET_FILE:phreeqc>
+    "${CMAKE_BINARY_DIR}/tutorials"
+  DEPENDS phreeqc
+  WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+  USES_TERMINAL
+)

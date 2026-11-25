@@ -18,15 +18,16 @@ Debye-Hückel parameter of Pitzer's model (A_φ) comes from the database's own
 fit with both water models (see "Decisions taken" in
 [doc/TODO.md](../../doc/TODO.md)); the water model acts through the molar
 volumes, hence the pressure dependence of log K, and through the density of
-water.
+water. The HKF variant keeps Pitzer's model, with HKF's log K and volumes for
+the species and phases that have SUPCRT92 data; `hkf.dat` replaces Pitzer's
+model with its own (`helgeson_nacl`).
 
-## What to look at
+## Results
 
-- [figures/solubility.svg](figures/solubility.svg): the solubility against
-  NaCl, at each temperature and pressure, for both models (lines) and the
-  measurements (points);
-- [results.md](results.md): the error of each model against the
-  measurements.
+[results.md](results.md), generated with the figures: the solubility against
+NaCl at each temperature and pressure, for the four variants and the
+measurements, and the error of each variant against the measurements (figure and
+table).
 
 ## Observations
 
@@ -40,5 +41,17 @@ water.
 
 Here the water model is not the limiting factor: the Pitzer parameters and the
 molar volumes of `pitzer.dat` were fitted with PHREEQC's own water model, and
-their accuracy dominates. A consistent improvement requires parameters fitted
-with the new water model, or HKF for the standard properties of the species.
+their accuracy dominates.
+
+- **HKF with Pitzer's model**: about as close to the measurements overall
+  (15 % against 14 %), but worse at 100 °C under pressure (13 to 17 % against
+  7 %). The Pitzer parameters of `pitzer.dat` were fitted together with its
+  own log K and volumes; replacing them with HKF's breaks that consistency.
+- **hkf.dat**: further from the measurements (23 %), and at 100 °C its
+  solubility keeps increasing with NaCl instead of going through a maximum.
+  `helgeson_nacl` has no specific interaction between Ca²⁺, SO₄²⁻ and the
+  NaCl medium: it describes the medium, not the solute.
+
+A consistent improvement needs activity parameters fitted with the standard
+properties they are used with: Pitzer parameters fitted with HKF data, or
+measurements such as these to fit them.

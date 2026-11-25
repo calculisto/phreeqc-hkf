@@ -2,21 +2,28 @@
 
 # Example 3, anhydrite solubility: results
 
-Water models: PHREEQC's own (default) and IAPWS
-(`CALCULISTO_WATER_MODEL -eos iapws95`, with `-dielectric iapws`). See
-[README.md](README.md) for the example, and the figures in `figures/`.
+Model variants (see [the examples' README](../README.md)): PHREEQC (its own
+models), IAPWS-95 (IAPWS water), HKF (IAPWS water and SUPCRT92's HKF data
+for the species and phases of the example's database that have them), and
+hkf.dat (the database `database/hkf.dat`). See [README.md](README.md) for the
+example and the observations.
 
-Errors against the measurements of Blount and Dickson (1969), at the NaCl molalities of the data (model interpolated linearly).
+Errors against the measurements of Blount and Dickson (1969), at the NaCl molalities of the data (model interpolated linearly). The first three variants use the Pitzer model of `pitzer.dat`; hkf.dat uses its own activity model (`helgeson_nacl`).
 
-| T (°C) | P (atm) | points | RMS error, PHREEQC | RMS error, IAPWS-95 | largest IAPWS − PHREEQC difference |
-|---|---:|---:|---:|---:|---:|
-| 100 | saturation | 8 | 7.8 % | 7.2 % | 1.1 % |
-| 100 | 493 | 8 | 7.2 % | 6.8 % | 0.9 % |
-| 100 | 987 | 8 | 7.2 % | 7.2 % | 0.8 % |
-| 150 | saturation | 8 | 12.8 % | 12.5 % | 3.0 % |
-| 150 | 493 | 8 | 9.6 % | 9.8 % | 1.8 % |
-| 150 | 987 | 8 | 10.2 % | 10.4 % | 1.3 % |
-| 200 | saturation | 8 | 24.5 % | 21.7 % | 6.9 % |
-| 200 | 493 | 8 | 21.7 % | 20.5 % | 2.9 % |
-| 200 | 987 | 8 | 15.4 % | 15.0 % | 2.0 % |
+![Anhydrite solubility against NaCl, at each temperature and pressure, for the four variants (lines) and the measurements (points).](figures/solubility.svg)
+
+*Anhydrite solubility against NaCl, at each temperature and pressure, for the four variants (lines) and the measurements (points).*
+
+| T (°C) | P (atm) | points | RMS error, PHREEQC | RMS error, IAPWS-95 | RMS error, HKF | RMS error, hkf.dat |
+|---|---:|---:|---:|---:|---:|---:|
+| 100 | saturation | 8 | 7.8 % | 7.2 % | 6.3 % | 13.1 % |
+| 100 | 493 | 8 | 7.2 % | 6.8 % | 13.2 % | 23.5 % |
+| 100 | 987 | 8 | 7.2 % | 7.2 % | 17.4 % | 32.0 % |
+| 150 | saturation | 8 | 12.8 % | 12.5 % | 13.8 % | 13.4 % |
+| 150 | 493 | 8 | 9.6 % | 9.8 % | 10.0 % | 10.6 % |
+| 150 | 987 | 8 | 10.2 % | 10.4 % | 10.2 % | 10.5 % |
+| 200 | saturation | 8 | 24.5 % | 21.7 % | 22.6 % | 30.6 % |
+| 200 | 493 | 8 | 21.7 % | 20.5 % | 19.0 % | 30.1 % |
+| 200 | 987 | 8 | 15.4 % | 15.0 % | 17.1 % | 30.0 % |
+| all |  | 72 | 14.3 % | 13.4 % | 15.2 % | 23.3 % |
 

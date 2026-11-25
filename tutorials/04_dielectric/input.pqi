@@ -1,0 +1,66 @@
+CALCULISTO_WATER_MODEL
+    -eos iapws95
+    -dielectric johnson_norton_1991
+CALCULISTO_HKF_SPECIES
+# Water: SUPCRT92's reference values, those its data were fitted with.
+H2O
+    -supcrt H2O
+Na+
+    -supcrt Na+
+Cl-
+    -supcrt Cl-
+Ca+2
+    -supcrt Ca+2
+CO3-2
+    -supcrt CO3-2
+HCO3-
+    -supcrt HCO3-
+CO2
+    -supcrt CO2,aq
+OH-
+    -supcrt OH-
+CaHCO3+
+    -supcrt Ca(HCO3)+
+CaCO3
+    -supcrt Ca(CO3),aq
+# SUPCRT92 writes dissolved silica SiO2,aq: H4SiO4 is SiO2,aq + 2 H2O.
+H4SiO4
+    -supcrt SiO2,aq
+    -hydration 2
+H3SiO4-
+    -supcrt HSiO3-
+    -hydration 1
+O2
+    -supcrt O2,aq
+H2
+    -supcrt H2,aq
+CH4
+    -supcrt METHANE,AQ
+CALCULISTO_HKF_PHASES
+Calcite
+    -supcrt CALCITE
+Quartz
+    -supcrt QUARTZ
+SOLUTION 1  1 mol/kgw NaCl with 0.01 mol/kgw NaHCO3
+    -units    mol/kgw
+    -temp     25
+    -pressure 500
+    pH        8.3
+    Na        1.01
+    Cl        1
+    C(4)      0.01
+EQUILIBRIUM_PHASES 1
+    Calcite   0  1
+    Quartz    0  1
+REACTION_TEMPERATURE 1
+    25 100 150 200 250 300 350 400
+REACTION_PRESSURE 1
+    500
+SELECTED_OUTPUT 1
+    -file     results.sel
+    -reset    false
+USER_PUNCH 1
+    -headings T P rho_water rho eps logK_calcite logK_quartz m_Ca m_Si pH log_gamma_Na
+    10 PUNCH TC, PRESSURE, RHO_0, RHO, EPS_R, LK_PHASE("Calcite"), LK_PHASE("Quartz")
+    20 PUNCH TOT("Ca"), TOT("Si"), -LA("H+"), LG("Na+")
+END

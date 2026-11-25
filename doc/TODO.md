@@ -570,15 +570,35 @@ tolerances that depend on the conditions, or compare the HKF equations with
       up to 6 GPa and 1200 °C: its dielectric constant is implemented
       (`-dielectric sverjensky_2014`); the species parameters refitted for it
       are needed, as a database. Above 5 kbar, SUPCRT92's data are
-      extrapolated (at 800 °C and 40000 atm, `hkf.dat` dissolves 15.6
-      mol/kgw of quartz). Check first how far SUPCRT92's data hold, against
-      the quartz solubilities of Manning (1994) to 20 kbar (example 5).
+      extrapolated, and do not hold: against the quartz solubilities of
+      Manning (1994), example 5, they are within 10 % at 5 kbar, but 2.6
+      times too high at 10 kbar and 14 times at 20 kbar (500 °C). The
+      dielectric constant of Sverjensky et al. alone does not help (about
+      10 % more silica everywhere); DEW also refits aqueous silica (monomer
+      and dimer, on Manning's solubilities and Mysen's, 2010, speciation).
+      Example 5 is its test.
+- [ ] Species without HKF data defined from a species that has some (found
+      with `phreeqc.dat`'s CO₂ dimer, `2 CO2 = (CO2)2`, in example 4): PHREEQC
+      rewrites the reaction in terms of the master species, so the fallback
+      log K includes the database's log K of the species with HKF data
+      (CO₂(aq)), which itself gets HKF's: the dimer is shifted by twice the
+      difference (with SUPCRT92's data and `phreeqc.dat` at 100 °C and
+      700 atm, 0.46 mol/kgw of dimer instead of 0.17, and 47 % more CO₂
+      dissolved). Consider computing such log K from the reaction as written
+      in the database (the dimerization constant) plus the HKF log K of its
+      species, or at least naming this case in the warning.
 - [ ] PHREEQC's default pe (4) is far too oxidizing at high temperature with
       HKF: with SUPCRT92's log K of O₂ (−38.0 at 300 °C, against −51.3 for
       `phreeqc.dat`'s fit, which levels off above 250 °C), pe 4 at pH 7 means
       about 10⁶ mol/kgw of O₂, and an initial solution without `pe` or a
       redox couple does not converge above about 250 °C with `hkf.dat`.
-      Document it (user guide), and consider a warning.
+      Documented in the user guide; consider a warning. The same bad start
+      affects reaction steps: unless `INCREMENTAL_REACTIONS` is true, each
+      step starts from the initial solution's pH and pe, and with
+      `helgeson_nacl` pure water heated by steps fails from 740 °C at 5 kb
+      (a warning now explains it and gives the remedy; see "Activity model"
+      in `plan.md`). The user guide recommends incremental steps, or SAVE
+      and USE, for such paths.
 - [ ] Report upstream (USGS) that `calc_lk_phase` (`prep.cpp:5263`) calls
       `calc_rho_0` without assigning the result, which leaves `rho_0` in kg/m³
       instead of g/cm³ (see "Side effects of the hooked functions" in `plan.md`).
@@ -691,16 +711,20 @@ tolerances that depend on the conditions, or compare the HKF equations with
       the HKF data (Phase 6 of `plan.md`, skipped for now): they need a
       patch to PHREEQC's Basic interpreter (`PBasic`), the only larger
       change to PHREEQC.
-- [ ] Tutorials: step-by-step guides that show users what the extension
+- [x] Tutorials: step-by-step guides that show users what the extension
       brings, one feature at a time: IAPWS water against PHREEQC's fits, the
       dielectric models, HKF log K at high temperature and pressure (with
       SUPCRT92's data, then inline data), the reference values of water, the
       validity warnings, and the standalone databases. Each step runs as is
       and compares with PHREEQC's original results. After the phases, with
       the documentation (Phase 7).
-- [ ] Examples (`examples/`): add example 5 (quartz solubility at high
+      Done: `tutorials/` (Phase 7), seven steps on one calculation (a NaCl
+      brine with calcite and quartz, 25–400 °C at 500 atm), each compared
+      with the previous one, with the warnings of each run.
+- [x] Examples (`examples/`): add example 5 (quartz solubility at high
       temperature and pressure, compared with Manning, 1994) once HKF is
       available, and the HKF variants of examples 1 to 4.
+      Done (Phase 7).
 - [ ] Examples: find published data for the examples that lack them, to
       replace synthetic inputs and to compare with measurements: a published
       geothermal fluid analysis for example 2 (its brine is synthetic), and
@@ -766,6 +790,19 @@ tolerances that depend on the conditions, or compare the HKF equations with
       PHREEQC names `BeF3-` (a charge of 1 is written as its sign alone);
       the converter writes PHREEQC's name, but a user could make the same
       mistake.
+- [ ] Clarify the jump of calcite's solubility between 350 and 400 °C at
+      500 atm with `thermoddem.dat` (step 7 of the tutorials: 150 times more
+      Ca at 400 °C, against a slight rise with `hkf.dat`). All the species
+      involved have HKF data; the difference with SUPCRT92 is mostly that
+      HCO₃⁻ + H⁺ = CO₂ + H₂O strengthens faster with Thermoddem's data for
+      CO₂(aq) and HCO₃⁻ (log K +1.7 between 350 and 400 °C, against +0.9),
+      which lowers the pH and dissolves calcite (its Ca as CaCl⁺); and
+      Thermoddem's heat capacity of calcite, implausible at 25 °C (section
+      1.4 of `thermoddem_fixme.md`), is extrapolated beyond its Tmax
+      (327 °C). Compare both databases with measurements (dissociation
+      constants of carbonic acid, calcite solubility in NaCl brines near the
+      critical point) to tell an error of the data from their uncertainty
+      there; possibly a question for the BRGM.
 - [ ] Thermoddem at high temperature: with PHREEQC's default pe of 4, a
       solution at 300 °C does not converge, with our conversion as with the
       one shipped with PHREEQC (`PHREEQC_ThermoddemV1.10_15Dec2020.dat`):
