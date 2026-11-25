@@ -1479,6 +1479,8 @@ restart:
 		pr.use = TRUE;
 		sum_species();
 		print_all();
+		if (calculisto_extension) // calculisto
+			calculisto::phreeqc::convergence_failed(*this); // calculisto
 		error_string = sformatf(
 				"Numerical method failed on all combinations of convergence parameters, cell/soln/mix %d", this->solution_number());
 		error_msg(error_string, STOP);

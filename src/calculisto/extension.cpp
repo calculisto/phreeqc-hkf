@@ -870,6 +870,45 @@ namespace
                 "parameters are those of NaCl).");
     }
 
+    // A calculation has failed to converge with every set of convergence
+    // parameters (doc/plan.md, "Activity model", convergence). Unless
+    // INCREMENTAL_REACTIONS is true, PHREEQC starts each reaction step from
+    // the initial state of its reactants: the pH and pe of the solution, at
+    // the solution's own temperature. Far from that state, the first
+    // iterations reach absurd ionic strengths; PHREEQC's activity models
+    // recover through huge activity coefficients there (Davies' -0.3 I term),
+    // helgeson_nacl only while b_gamma of NaCl is positive (below about
+    // 740 C at 5 kb). The warning, before PHREEQC's error, gives the remedy.
+    void
+    convergence_failed (Phreeqc& p)
+    {
+        extension* e = access::ext (p);
+        if (!e || e->activity != activity_model::helgeson_nacl)
+            return;
+        const double T = access::tk_x (p), P = access::patm_x (p) * atm;
+        std::string b_gamma;
+        try
+        {
+            set_hkf_state (*e, T, P);
+            const double b = e->hkf.nacl_activity ().b_gamma;
+            b_gamma = std::string (b < 0 ? ", and b_gamma of NaCl is negative "
+                "here (" : " (b_gamma of NaCl ") + num (b) + ")";
+        }
+        catch (const std::exception&)
+        {
+        }
+        access::warning (p, "Activity model helgeson_nacl: the calculation "
+            "did not converge" + at (T, P) + ". PHREEQC starts each "
+            "reaction step from the initial state of its reactants (the pH "
+            "and pe of the solution, at its own temperature), unless "
+            "INCREMENTAL_REACTIONS is true; far from that state, the "
+            "iterations can reach absurd ionic strengths, from which "
+            "helgeson_nacl, unlike PHREEQC's activity models, may not "
+            "recover" + b_gamma + ". Reach these conditions in steps that "
+            "each start from the previous one: INCREMENTAL_REACTIONS true, "
+            "or SAVE and USE between simulations.");
+    }
+
     // Molar volumes of the aqueous species: PHREEQC's, except for the
     // species with HKF data (hkf_volume). PHREEQC's own calc_vm is called
     // first (this hook then returns false to it), so that every species

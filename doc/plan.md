@@ -269,7 +269,7 @@ unless `-use_phreeqc_dha_dhb true` was also set.)
 ## Architecture
 
 ```
-phreeqc3/src/              ← subtree: small hook patches only (114 lines, PATCHES.md)
+phreeqc3/src/              ← subtree: small hook patches only (116 lines, PATCHES.md)
 src/calculisto/            ← all new code (C++26)
    hooks.h                 ← small header included by PHREEQC, compatible with its C++ standard
    access.h                ← the only access to Phreeqc's protected members (friend class)
@@ -332,6 +332,7 @@ Lifetime:
 | `utilities.cpp` | hooks in `calc_rho_0` and `calc_dielectrics`, before the LLNL early return; in `calc_delta_v`, PHREEQC's volumes for the species whose volume HKF replaced |
 | `prep.cpp` | a `k_calc` variant taking the reaction itself; hooks in `calc_vm` and `calc_vm0`, before the LLNL early return; in `k_temp`, no skipping of species log K on pressure-only changes when HKF is active |
 | `model.cpp` | in `gammas`, outside the B-dot table's temperatures: a hook replaces the error by a warning and the nearest end of the table when the extension is active (Phase 2); at the end of `gammas`, a hook for the activity model of `CALCULISTO_ACTIVITY_MODEL`; at the end of `model`, once converged, a hook that checks the converged solution (`model_converged`) |
+| `kinetics.cpp` | in `set_and_run_wrapper`, when every set of convergence parameters has failed, a hook that explains the failure with `helgeson_nacl` (`convergence_failed`) |
 | `prep.cpp`, `print.cpp`, `basicsubs.cpp`, `tidy.cpp`, `inverse.cpp` | the 19 calls of `k_calc` on a species' or phase's reaction switched to the reaction-based variant (see the list above) |
 
 The reaction-based `k_calc` asks the extension first: if HKF data are available
@@ -344,7 +345,7 @@ array-based.
 
 When no `CALCULISTO_` keyword is used, the extension pointer is null and PHREEQC
 behaves exactly as before. Every patched line carries a `// calculisto` marker and
-is listed in `PATCHES.md` (114 lines in 14 files), to keep `git subtree pull`
+is listed in `PATCHES.md` (116 lines in 15 files), to keep `git subtree pull`
 merges manageable. PHREEQC's own `CMakeLists.txt` is not modified.
 
 ## Keywords
@@ -520,13 +521,43 @@ CALCULISTO_ACTIVITY_MODEL
   strength and the species can be far from the solution's (spurious
   warnings were issued while heating a 1 mol/kgw NaCl brine with calcite and
   quartz to 400 °C).
+- Convergence and the starting point. Unless `INCREMENTAL_REACTIONS` is
+  true, PHREEQC starts each reaction step from the initial state of its
+  reactants: the pH and pe of the solution, at the solution's own
+  temperature (`copy_use` in `run_simulations`, then `set` takes its guesses
+  from the solution). Far from that state, the first iterations can reach
+  absurd molalities: pure water at pH 7 and pe 4 heated to 740 °C at 5 kb
+  gives HO₂⁻ (`2 H2O = HO2- + 3 H+ + 2 e-`, in `hkf.dat`) an activity of
+  about 10⁵, and the ionic strength reaches about 500 mol/kgw. PHREEQC's
+  activity models recover through huge activity coefficients there
+  (Davies' −0.3 I term gives log γ ≈ +198), which make the molalities
+  computed from the absurd activities tiny. `helgeson_nacl` stays physical
+  (log γ ≈ −2.5), and recovers only while b_γ of NaCl is positive, the
+  b_γ I term then playing the part of Davies' term: with `hkf.dat`, pure
+  water heated by steps of `REACTION_TEMPERATURE` fails from 740 °C at
+  5 kb, where b_γ changes sign. Capping the ionic strength, adding a
+  restoring term above 50 mol/kgw, or capping the molality in Γ did not
+  help: the cause is the starting point, not the model. The remedy is to
+  reach such conditions in steps that each start from the previous one:
+  `INCREMENTAL_REACTIONS true` (the temperatures and pressures stay
+  absolute; for a closed system, the results are those of SAVE and USE
+  between simulations, identical at every step in example 5), or SAVE and
+  USE. `INCREMENTAL_REACTIONS` is not made the default with
+  `helgeson_nacl`: it changes the meaning of reaction amounts and kinetic
+  time steps, so that the same input would describe different systems
+  with different activity models. When a calculation fails with
+  `helgeson_nacl`, a hook in `set_and_run_wrapper`
+  (`convergence_failed`) adds a warning, before PHREEQC's error, that
+  explains the cause and gives the remedy (with b_γ of NaCl at T and P).
 - Tests (`tests/activity.cpp`): b_γ against Oelkers and Helgeson's Table A-2
   (tolerances 0.005 up to 300 °C and 5 kb, 0.01 below 1000 °C, 0.03 at
   1000 °C, with Johnson and Norton's dielectric constant); the mean activity
   coefficient of NaCl at 25 °C against Pitzer et al. (1984) (within 2.5 %
   from 0.1 to 6 mol/kg; tolerance 3 %); the activity coefficients PHREEQC
   uses against the formula; `-model database` restores PHREEQC's; the
-  warnings.
+  warnings, including the one on the starting point (pure water heated to
+  800 °C at 5 kb with `hkf.dat` fails with it, and converges with
+  `INCREMENTAL_REACTIONS true`).
 
 ## IAPWS water
 
