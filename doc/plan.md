@@ -1009,6 +1009,17 @@ match the code.
    with figures of what each step changes (`tutorials/plot.gp`). Found while writing them: the activity model's
    warnings on the composition were issued during the iterations (fixed by
    the hook `model_converged`, see "Activity model").
+   Step 2, done: the examples with the HKF variants, and example 5 (quartz
+   solubility to 20 kbar against Manning, 1994); each `results.md` gathers
+   the example's figures and tables. Found along the way: PHREEQC's
+   pressure limit of 1500 atm for gas phases (raised with IAPWS water, see
+   "Pressure limit"), the CO₂ dimer of `phreeqc.dat` with HKF data (see
+   `TODO.md`), and the starting point of reaction steps with
+   `helgeson_nacl` (see "Activity model").
+   Step 3, done: the root `README.md` and the user guide
+   (`doc/user_guide.md`): the keywords, the databases, advice for high
+   temperature and pressure, and the validity ranges with the text of their
+   warnings.
 
 ## Pressure limit
 

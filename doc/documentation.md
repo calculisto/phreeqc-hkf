@@ -70,6 +70,9 @@ C++ standard and flags: the extension is compiled separately.
 
 The changes made to PHREEQC's sources are listed in [PATCHES.md](../PATCHES.md).
 
+How to use the new models in inputs is described in the
+[user guide](user_guide.md).
+
 Examples of typical calculations run with PHREEQC's own models and with the new
 ones, compared with measurements when available, are in
 [examples/](../examples/README.md). Step-by-step tutorials, which add the new

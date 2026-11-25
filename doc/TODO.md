@@ -592,13 +592,13 @@ tolerances that depend on the conditions, or compare the HKF equations with
       `phreeqc.dat`'s fit, which levels off above 250 °C), pe 4 at pH 7 means
       about 10⁶ mol/kgw of O₂, and an initial solution without `pe` or a
       redox couple does not converge above about 250 °C with `hkf.dat`.
-      Document it (user guide), and consider a warning. The same bad start
+      Documented in the user guide; consider a warning. The same bad start
       affects reaction steps: unless `INCREMENTAL_REACTIONS` is true, each
       step starts from the initial solution's pH and pe, and with
       `helgeson_nacl` pure water heated by steps fails from 740 °C at 5 kb
       (a warning now explains it and gives the remedy; see "Activity model"
-      in `plan.md`). The user guide should recommend incremental steps, or
-      SAVE and USE, for such paths.
+      in `plan.md`). The user guide recommends incremental steps, or SAVE
+      and USE, for such paths.
 - [ ] Report upstream (USGS) that `calc_lk_phase` (`prep.cpp:5263`) calls
       `calc_rho_0` without assigning the result, which leaves `rho_0` in kg/m³
       instead of g/cm³ (see "Side effects of the hooked functions" in `plan.md`).
@@ -721,9 +721,10 @@ tolerances that depend on the conditions, or compare the HKF equations with
       Done: `tutorials/` (Phase 7), seven steps on one calculation (a NaCl
       brine with calcite and quartz, 25–400 °C at 500 atm), each compared
       with the previous one, with the warnings of each run.
-- [ ] Examples (`examples/`): add example 5 (quartz solubility at high
+- [x] Examples (`examples/`): add example 5 (quartz solubility at high
       temperature and pressure, compared with Manning, 1994) once HKF is
       available, and the HKF variants of examples 1 to 4.
+      Done (Phase 7).
 - [ ] Examples: find published data for the examples that lack them, to
       replace synthetic inputs and to compare with measurements: a published
       geothermal fluid analysis for example 2 (its brine is synthetic), and
