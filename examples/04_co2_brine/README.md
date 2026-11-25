@@ -44,7 +44,7 @@ the gas (figures and tables).
   `phreeqc.dat`'s log K of CO₂(aq), while CO₂(aq) itself gets HKF's: the
   dimer is then favored by twice their difference (0.46 mol/kgw of dimer at
   700 atm and 100 °C, against 0.17). Mixing HKF data with a database's own
-  log K needs care for such species (a warning lists them; see
+  log K needs care for such species (a warning names one of them; see
   [doc/TODO.md](../../doc/TODO.md)).
 - **hkf.dat** has no dimer: its RMS error is 2 to 8 %, and from 50 °C its
   solubility is below the measurements at high pressure, probably the
@@ -53,8 +53,8 @@ the gas (figures and tables).
   limit with its own water model: with IAPWS water, the limit is 6 GPa (see
   "Pressure limit" in [doc/plan.md](../../doc/plan.md)).
 - The water content of the gas differs by up to about 2 % between the water
-  models, and up to 7 % with HKF, at the highest pressures; it depends on the log K of `H2O(g)` (whose pressure dependence
-  differs between the models) and on the activity of water. No
-  measurements are included here; the comparison with measured water contents
-  of compressed CO₂ (for example those compiled by Spycher et al., 2003) would
-  be a natural extension.
+  models, and up to 7 % with HKF, at the highest pressures. It depends on
+  the log K of `H2O(g)`, whose pressure dependence differs between the
+  models, and on the activity of water. No measurements are included here:
+  a comparison with measured water contents of compressed CO₂ (for example
+  those compiled by Spycher et al., 2003) would be a natural extension.

@@ -37,8 +37,9 @@ others' for all these reasons.
 - **Ordinary conditions** (example 1): the water models give the same results,
   to a few hundredths of a percent.
 - **Up to about 300 °C, or under pressure** (examples 2, 3, 4): the
-  differences between the water models remain small (below a few percent), and smaller than the
-  differences between the models and the measurements: the species
+  differences between the water models remain small (below a few percent),
+  and smaller than the differences between the models and the
+  measurements: the species
   properties of the databases, fitted with PHREEQC's own water model, dominate
   the accuracy.
 - **Approaching the critical point of water** (example 2, above about
@@ -64,9 +65,9 @@ others' for all these reasons.
 Each example directory contains `input.pqi` (the input, without any
 `CALCULISTO_` keyword), `database` (the name of its database), `plot.gp` (its
 figures), `README.md` (the example and the observations), and optionally
-`variants` (the model variants it runs, when not the default four). The results are
-generated: `results.md` gathers the figures (`figures/*.svg`) and the tables
-of each example in one document.
+`variants` (the model variants it runs, when not the default four). The
+results are generated: `results.md` gathers the figures (`figures/*.svg`)
+and the tables of each example in one document.
 
 ```sh
 cmake --build build/current/build --target examples

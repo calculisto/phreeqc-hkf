@@ -15,8 +15,8 @@ distributed with PHREEQC's test case `mytest/anh_P_NaCl`, is in `data/`: 100,
 The calculation follows PHREEQC's test case: Pitzer's model (`pitzer.dat`),
 anhydrite at equilibrium, NaCl added in steps. With `pitzer.dat`, the
 Debye-Hückel parameter of Pitzer's model (A_φ) comes from the database's own
-fit with both water models (see "Decisions taken" in
-[doc/TODO.md](../../doc/TODO.md)); the water model acts through the molar
+fit with both water models (see "Decisions" in
+[doc/plan.md](../../doc/plan.md)); the water model acts through the molar
 volumes, hence the pressure dependence of log K, and through the density of
 water. The HKF variant keeps Pitzer's model, with HKF's log K and volumes for
 the species and phases that have SUPCRT92 data; `hkf.dat` replaces Pitzer's

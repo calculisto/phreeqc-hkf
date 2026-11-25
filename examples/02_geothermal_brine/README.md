@@ -55,9 +55,9 @@ without a separate volume correction: this is what HKF provides.
   6.4 and 4.0 without HKF.
 - Below 300 °C, the HKF variants differ from PHREEQC by more than the water
   models do: up to 0.65 in the saturation index of calcite (HKF, 250 °C) and
-  0.3 in pH (`hkf.dat`, 300 °C). These are differences between thermodynamic data (and, for
-  `hkf.dat`, activity models), not errors of one of them: there are no
-  measurements here to decide.
+  0.3 in pH (`hkf.dat`, 300 °C). These are differences between
+  thermodynamic data (and, for `hkf.dat`, activity models), not errors of
+  one of them: there are no measurements here to decide.
 
 ## Limit of the saturation pressure of solutions
 
