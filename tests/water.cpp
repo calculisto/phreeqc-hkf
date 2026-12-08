@@ -104,8 +104,8 @@ namespace
             bool thrown = false;
             try
             {
-                const auto near = water::saturation (645.);
-                water::solution_saturation_pressure (645., 0.2, near);
+                const auto near_critical = water::saturation (645.);
+                water::solution_saturation_pressure (645., 0.2, near_critical);
             }
             catch (const water::failure_e&)
             {
