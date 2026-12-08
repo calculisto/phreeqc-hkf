@@ -37,9 +37,11 @@ EQUILIBRIUM_PHASES 1
 END
 """
 
-# The lines that may differ between the two runs.
+# The lines that may differ between the two runs: the run time, and the
+# lines of dashes around it, whose length follows that of the time.
 IGNORED = [re.compile(p) for p in (
     r'^End of Run after [0-9.e+-]* Seconds\.$',
+    r'^-+$',
     r'^Database file: ',
 )]
 
