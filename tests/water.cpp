@@ -312,37 +312,35 @@ namespace
 
         std::cout << "-- pressure limit\n";
         {
+            // PHREEQC limits the pressure of a fixed-volume gas phase to
+            // MAX_P_NONLLNL (1500 atm) with its own water model; with
+            // IAPWS-95, the limit is 6 GPa (max_pressure in hooks.h). The
+            // limits are checked directly: how PHREEQC's own runs reach its
+            // limit depends on the platform (on macOS, PHREEQC's run of the
+            // input below fails before it, at about 0 atm).
+            const double phreeqc_max = MAX_P_NONLLNL;
+            const auto limit = [&] (instance& i) {
+                return calculisto::phreeqc::max_pressure (*i, phreeqc_max);
+            };
+            instance a (phreeqc_dat);
+            check (access::ext (*a) == nullptr && limit (a) == phreeqc_max,
+                "without the extension: 1500 atm");
+            instance b (phreeqc_dat);
+            b.run ("CALCULISTO_WATER_MODEL\n    -eos phreeqc\nEND\n");
+            check (access::ext (*b) != nullptr && limit (b) == phreeqc_max,
+                "PHREEQC's water model: 1500 atm");
+            instance c (phreeqc_dat);
+            c.run (iapws);
+            check (limit (c) == 6000e6 / 101325., "IAPWS-95: 6 GPa");
+
             // CO2 added at 100 C to water in a fixed-volume gas phase
             // (PHREEQC's example 22): about 1460 atm after 28 mol, 2950 atm
-            // after 32. PHREEQC limits the pressure of the gas phase to
-            // 1500 atm with its own water model; IAPWS-95 lifts the limit.
+            // after 32; IAPWS-95 lifts the limit.
             const std::string co2 = "SOLUTION 1\n    temp 100\nGAS_PHASE 1\n"
                 "    -fixed_volume\n    -temperature 100\n    CO2(g) 0\n"
                 "    H2O(g) 0\nREACTION 1\n    CO2 1\n    0 32*1\n"
                 "INCREMENTAL_REACTIONS true\nEND\n";
-            // The number of errors and of warnings, and the last pressure, in
-            // the messages: PHREEQC's own path to its limit depends on the
-            // convergence of its numerical method.
-            const auto outcome = [] (instance& i, int errors)
-            {
-                return " (" + std::to_string (errors) + " errors, "
-                    + std::to_string (i.count ("Program limit"))
-                    + " warnings, " + exact_to_string (access::patm_x (*i))
-                    + " atm)";
-            };
-            instance a (phreeqc_dat);
-            const int errors_a = a.run (co2);
-            check (errors_a != 0 && a.count ("Program limit") > 0,
-                "without the extension: the gas phase stops at 1500 atm"
-                + outcome (a, errors_a));
-            instance b (phreeqc_dat);
-            const int errors_b = b.run (
-                "CALCULISTO_WATER_MODEL\n    -eos phreeqc\nEND\n" + co2);
-            check (errors_b != 0 && b.count ("Program limit") > 0,
-                "PHREEQC's water model: the gas phase stops at 1500 atm"
-                + outcome (b, errors_b));
-            instance c (phreeqc_dat);
-            const bool ok = c.run (iapws + co2) == 0;
+            const bool ok = c.run (co2) == 0;
             const double P = access::patm_x (*c);
             check (ok && P > 2500 && c.count ("Program limit") == 0,
                 "IAPWS-95: the gas phase goes beyond 1500 atm ("
