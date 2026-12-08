@@ -3,9 +3,6 @@ assets/
 # Converted from Thermoddem (tools/thermoddem/Makefile), for the same reason
 /database/thermoddem.dat
 
-# Built by tools/thermoddem/Makefile
-tools/thermoddem/hkf25
-
 # Build folders (see tools/regression/regression.sh)
 /build/
 

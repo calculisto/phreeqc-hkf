@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.25)
 
 project(phreeqc_hkf LANGUAGES C CXX)
 
@@ -15,6 +15,30 @@ enable_testing()
 # editors and language servers; see doc/documentation.md.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# The calculisto libraries used by the extension, its tests and tools: the
+# installed ones if their versions are compatible, otherwise downloaded. hkf
+# brings iapws, which the extension also uses directly; both bring their own
+# dependencies (array, root_finding, automatic_differentiation). Their headers
+# are system headers, so that the warning flags apply to our code only. To use
+# a local copy, configure with -DFETCHCONTENT_SOURCE_DIR_CALCULISTO_HKF=<path>
+# (or _IAPWS).
+include(FetchContent)
+FetchContent_Declare(calculisto_iapws
+  GIT_REPOSITORY https://github.com/calculisto/iapws.git
+  GIT_TAG        0.1.0
+  GIT_SHALLOW    TRUE
+  SYSTEM
+  FIND_PACKAGE_ARGS 0.1
+)
+FetchContent_Declare(calculisto_hkf
+  GIT_REPOSITORY https://github.com/calculisto/hkf.git
+  GIT_TAG        0.1.0
+  GIT_SHALLOW    TRUE
+  SYSTEM
+  FIND_PACKAGE_ARGS 0.1
+)
+FetchContent_MakeAvailable(calculisto_iapws calculisto_hkf)
+
 # PHREEQC, built with its own (unmodified) CMakeLists.txt: the phreeqc executable,
 # the databases, and the examples and mytest test cases.
 add_subdirectory(phreeqc3)
@@ -27,6 +51,9 @@ add_subdirectory(tests)
 
 # Generator of doc/water_comparison.md (not built by default).
 add_subdirectory(tools/water_comparison)
+
+# hkf25, used by the report of the Thermoddem database (not built by default).
+add_subdirectory(tools/thermoddem)
 
 # The examples (examples/README.md): runs them with each model and regenerates
 # their figures and tables (requires gnuplot and Python 3). Not built by

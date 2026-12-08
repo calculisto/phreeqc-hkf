@@ -67,7 +67,7 @@ namespace
     // data exclude (amorphous silica: Si(1)O(2)H(2N)O(N)), whose terms are
     // ignored.
     composition
-    supcrt92_composition (const hkf::detail::data_base_t& d)
+    supcrt92_composition (const hkf::data_species_t& d)
     {
         for (const std::string_view f : { d.chemical_formula_elemental,
                  d.abbreviation })

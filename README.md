@@ -89,9 +89,10 @@ cmake --build build/current/build --parallel
 build/current/build/phreeqc3/phreeqc input.pqi output.txt database/hkf.dat
 ```
 
-Requirements: CMake 3.16, a C++23 compiler (GCC 14 or Clang 18 and later),
-fmt and Eigen 3; Python 3 and gnuplot for the tutorials and examples. Details
-are in [doc/documentation.md](doc/documentation.md).
+Requirements: CMake 3.25, a C++23 compiler (GCC 14 or Clang 18 and later),
+fmt and Eigen 3; Python 3 and gnuplot for the tutorials and examples. The
+first configuration downloads the calculisto libraries. Details are in
+[doc/documentation.md](doc/documentation.md).
 
 ## Documentation
 
@@ -129,7 +130,7 @@ See [doc/TODO.md](doc/TODO.md).
 |---|---|
 | `phreeqc3/` | PHREEQC's sources (git subtree), with small marked patches |
 | `src/calculisto/` | the extension |
-| `external/calculisto/` | the IAPWS and HKF libraries and their dependencies (git submodules) |
+| `external/calculisto/` | earlier versions of the IAPWS and HKF libraries and their dependencies (git submodules), no longer used |
 | `database/` | `hkf.dat` (and `thermoddem.dat`, once made) |
 | `tests/` | the extension's tests (`ctest -L calculisto`) |
 | `tools/` | the database generators and the regression check |

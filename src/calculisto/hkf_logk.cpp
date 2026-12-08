@@ -283,8 +283,10 @@ namespace
         const double T = d->T, P = d->P / 1e5;      // K, bar
         static const auto na = hkf::database::supcrt92_prons.get_aqueous_species ("Na+");
         static const auto cl = hkf::database::supcrt92_prons.get_aqueous_species ("Cl-");
-        const auto omega_na = std::get<0> (hkf::detail::omega_and_derivatives (na, h2o));
-        const auto omega_cl = std::get<0> (hkf::detail::omega_and_derivatives (cl, h2o));
+        const auto omega_na =
+            std::get<0> (hkf::born_coefficient_and_derivatives (na, h2o));
+        const auto omega_cl =
+            std::get<0> (hkf::born_coefficient_and_derivatives (cl, h2o));
         const double omega = omega_na + omega_cl;
         const double omega_ref = na.omega + cl.omega;
         const double eps = -1 / h2o.born_z, eps_ref = -1 / h2o.born_z_ref;

@@ -9,7 +9,7 @@ int main ()
 {
     using namespace calculisto::thermodynamics::hkf;
     const double T = 298.15, P = 1e5, cal = 4.184;
-    const auto h2o = iapws_eos.compute_properties_tp (T, P);
+    const auto h2o = iapws_eos_t <double> {}.compute_properties_tp (T, P);
     std::string line;
     while (std::getline (std::cin, line))
     {

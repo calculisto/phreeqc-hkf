@@ -258,12 +258,14 @@ database/hkf.dat           ← standalone HKF database from SUPCRT92 (generated)
 database/thermoddem.dat    ← standalone HKF database from Thermoddem (generated,
                              not in git, see TODO.md, question 3)
 assets/                    ← the source databases: sprons92.dat, Thermoddem's XML
-external/calculisto/       ← submodules: hkf, iapws, root_finding, auto_diff,
-                             finite_difference, array
+external/calculisto/       ← earlier versions of hkf, iapws, root_finding,
+                             auto_diff, finite_difference, array (submodules,
+                             no longer used; hkf and iapws are downloaded by
+                             CMake, FetchContent)
 tools/supcrt92/            ← generator of hkf.dat (supcrt92_to_dat.py, sprons92.py)
 tools/thermoddem/          ← converter of thermoddem.dat (thermoddem_to_dat.py,
                              thermoddem.py), report thermoddem_fixme.md (report.py,
-                             hkf25.cpp)
+                             hkf25.cpp, built by CMake)
 tools/databases/           ← report missing_data.md, binary parameters of gases
                              (gas_binary_parameters.py)
 tools/regression/          ← comparison of PHREEQC's outputs with the original
@@ -541,8 +543,8 @@ Implementation notes (checked with the libraries before Phase 2):
   (added before Phase 3) takes the density, and the extension gives it the
   one it computes for the solution.
 - The libraries' iteration failures are turned into PHREEQC error messages.
-- The extension needs the include directories of the six submodules and
-  Eigen 3.
+- The extension links hkf and iapws (`calculisto::hkf`,
+  `calculisto::iapws`, which bring their dependencies), and Eigen 3.
 - The last results are cached (`extension.h`), the calculations being
   iterative: pure water's saturation per T, the solution's per (T, a_w),
   the density per (T, P).

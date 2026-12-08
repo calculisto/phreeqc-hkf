@@ -10,7 +10,6 @@
 
 #include <calculisto/iapws/r14.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
-#include <calculisto/iapws/r7.hpp>
 #include <calculisto/iapws/r8.hpp>
 #include <calculisto/hkf/dielectric_constant_sverjensky_2014.hpp>
 #include <calculisto/hkf/dielectric_constant_johnson_norton_1991.hpp>
@@ -21,7 +20,8 @@ namespace calculisto::phreeqc::water
 namespace
 {
     namespace iapws = calculisto::thermodynamics::iapws;
-    namespace dielectric = calculisto::thermodynamics::dielectric_constant;
+    namespace dielectric =
+        calculisto::thermodynamics::hkf::dielectric_constant;
 
     // A number for a message.
     std::string
@@ -256,7 +256,7 @@ namespace
     double
     melting_pressure_ice_ih (double T)
     {
-        return iapws::r14::ih::melting_pressure_t (T);
+        return iapws::r14::ice_ih::melting_pressure_t (T);
     }
 
     dielectric_t

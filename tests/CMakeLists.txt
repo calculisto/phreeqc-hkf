@@ -30,10 +30,9 @@ foreach(test lifetime water hkf_input hkf_logk hkf_volumes activity)
     $<TARGET_PROPERTY:phreeqc,COMPILE_DEFINITIONS>
   )
   # extension.h (through access.h) includes hkf's data types.
-  target_include_directories(test_${test} SYSTEM PRIVATE
-    "${PROJECT_SOURCE_DIR}/external/calculisto/hkf/include"
+  target_link_libraries(test_${test} PRIVATE
+    calculisto_phreeqc calculisto::hkf
   )
-  target_link_libraries(test_${test} PRIVATE calculisto_phreeqc)
 endforeach()
 
 set(database "${PROJECT_SOURCE_DIR}/phreeqc3/database/phreeqc.dat")

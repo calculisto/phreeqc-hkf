@@ -17,7 +17,4 @@ target_compile_definitions(compare_water PRIVATE
   $<TARGET_PROPERTY:phreeqc,COMPILE_DEFINITIONS>
 )
 # extension.h (through access.h) includes hkf's data types.
-target_include_directories(compare_water SYSTEM PRIVATE
-  "${PROJECT_SOURCE_DIR}/external/calculisto/hkf/include"
-)
-target_link_libraries(compare_water PRIVATE calculisto_phreeqc)
+target_link_libraries(compare_water PRIVATE calculisto_phreeqc calculisto::hkf)

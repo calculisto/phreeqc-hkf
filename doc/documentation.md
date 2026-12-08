@@ -10,9 +10,12 @@ The project combines code from several sources:
 
 - `phreeqc3/`: PHREEQC's sources (v3.9.0), as a **git subtree**, part of
   this repository;
-- `external/calculisto/`: six header-only libraries, as **git submodules**:
-  `array`, `auto_diff`, `finite_difference`, `root_finding`, `iapws` and
-  `hkf`.
+- the calculisto libraries `hkf` and `iapws` (header-only), and theirs
+  (`array`, `root_finding`, `automatic_differentiation`): CMake downloads
+  them when the project is configured (`FetchContent`, pinned to release
+  tags), unless compatible versions are installed;
+- `external/calculisto/`: earlier versions of these libraries, as **git
+  submodules**, which the build no longer uses.
 
 ```sh
 git clone https://github.com/calculisto/phreeqc-hkf.git
@@ -33,7 +36,7 @@ does not use: every library is pinned once in `external/calculisto/`. Avoid
 
 | Tool | For |
 |---|---|
-| CMake 3.16 or later | the build |
+| CMake 3.25 or later | the build; it downloads the calculisto libraries at the first configuration (network access needed, unless they are installed) |
 | a C++23 compiler (GCC 14 or Clang 18 and later; GCC 16 is used) | the extension; PHREEQC's own sources keep their C++ standard and flags |
 | [fmt](https://github.com/fmtlib/fmt) | the calculisto libraries |
 | [Eigen](https://eigen.tuxfamily.org) 3 or later (found as `Eigen3`; 5.0.1 in development) | the calculisto libraries |
@@ -118,9 +121,10 @@ ctest -L calculisto --output-on-failure
 - Run them again after a change to a generator or to a source file:
   `calculisto.hkf_dat` and `calculisto.thermoddem` fail while the databases
   are not up to date.
-- The Thermoddem report also compiles `tools/thermoddem/hkf25.cpp`, which
-  needs a C++23 compiler and fmt; `make -C tools/thermoddem clean` removes
-  it.
+- The Thermoddem report also uses `hkf25` (`tools/thermoddem/hkf25.cpp`),
+  which the Makefile builds with CMake in the development build
+  `build/current/build`, which must be configured (another one with
+  `make -C tools/thermoddem BUILD=<directory>`).
 
 ## Regression check
 
