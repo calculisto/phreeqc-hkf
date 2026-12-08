@@ -64,3 +64,32 @@ jobs:
           path: |
             build/*/*.log
             build/*/*.txt
+
+  # Windows: MSVC and clang-cl (Visual Studio generator, the latter with the
+  # ClangCL toolset), building PHREEQC with the extension and running the
+  # extension's tests. The regression check is Unix-only (bash).
+  windows:
+    name: ${{ matrix.name }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: msvc
+            toolset: ""
+          - name: clang-cl
+            toolset: "-T ClangCL"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versions
+        run: cmake --version
+
+      - name: Configure
+        run: cmake -S . -B build -A x64 ${{ matrix.toolset }}
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Tests of the extension
+        run: ctest --test-dir build -C Release -L calculisto --output-on-failure
