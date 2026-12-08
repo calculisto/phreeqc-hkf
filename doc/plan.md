@@ -886,7 +886,7 @@ that the figures match the code.
      (a side step), the activity model, and the two databases. Each step's
      `results.md` (`tutorials/tables.py`) compares it with the previous
      one; `tutorials/results.md` gathers them, with figures of what each
-     step changes (`tutorials/plot.gp`). Found: the activity model's
+     step changes (`tutorials/plot.py`). Found: the activity model's
      composition warnings were issued during the iterations (fixed by
      `model_converged`).
    - Step 2, done: the examples with the HKF variants, and example 5

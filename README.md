@@ -89,7 +89,7 @@ build/current/build/phreeqc3/phreeqc input.pqi output.txt database/hkf.dat
 ```
 
 Requirements: CMake 3.25 and a C++23 compiler (GCC 14 or Clang 18 and
-later); Python 3 and gnuplot for the tutorials and examples. The first
+later); Python 3 and matplotlib for the tutorials and examples. The first
 configuration downloads the calculisto libraries. Details are in
 [doc/documentation.md](doc/documentation.md).
 

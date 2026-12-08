@@ -46,7 +46,7 @@ cmake --build build/current/build --target tutorials
 ```
 
 or, with an existing build, `python3 tutorials/run.py PHREEQC [WORK_DIR]`
-(Python 3 and gnuplot needed). The runs are made in `WORK_DIR` (by default
+(Python 3 and matplotlib needed). The runs are made in `WORK_DIR` (by default
 `build/tutorials`), and the `results.md` files and the figures are
 regenerated. Step 7 needs `database/thermoddem.dat`, which is not in the
 repository (see `doc/documentation.md`): without it, the step is skipped, and

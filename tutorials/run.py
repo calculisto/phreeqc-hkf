@@ -11,7 +11,7 @@ database, relative to the repository's root). A step whose database is
 missing (database/thermoddem.dat is not in git, see doc/documentation.md) is
 skipped, and its results.md is left as it is, and so are the summary
 (tutorials/results.md) and the figures (tutorials/figures/*.svg, with
-gnuplot), which need every step.
+plot.py), which need every step.
 """
 import glob
 import os
@@ -57,14 +57,15 @@ def main():
             output = os.path.join(directory, 'output.txt')
             print(f'{name}: FAILED (see {output})', flush=True)
             status = 1
-    subprocess.run([sys.executable, '-I',
+    subprocess.run([sys.executable, '-I', '-B',
                     os.path.join(ROOT, 'tutorials', 'tables.py'), work,
                     os.path.join(ROOT, 'tutorials')], check=True)
     if not skipped and status == 0:
         os.makedirs(os.path.join(ROOT, 'tutorials', 'figures'),
                     exist_ok=True)
-        subprocess.run(['gnuplot', '-e', f"work='{work}'", 'plot.gp'],
-                       cwd=os.path.join(ROOT, 'tutorials'), check=True)
+        subprocess.run([sys.executable, '-I', '-B',
+                        os.path.join(ROOT, 'tutorials', 'plot.py'), work],
+                       check=True)
     else:
         print('summary and figures not regenerated: some steps were not run')
     return status

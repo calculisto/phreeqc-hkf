@@ -56,7 +56,7 @@ add_subdirectory(tools/water_comparison)
 add_subdirectory(tools/thermoddem)
 
 # The examples (examples/README.md): runs them with each model and regenerates
-# their figures and tables (requires gnuplot and Python 3). Not built by
+# their figures and tables (requires Python 3 and matplotlib). Not built by
 # default.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
@@ -70,7 +70,8 @@ if(Python3_FOUND)
   )
 
   # The tutorials (tutorials/README.md): runs them and regenerates their
-  # tables and figures (requires gnuplot and Python 3). Not built by default.
+  # tables and figures (requires Python 3 and matplotlib). Not built by
+  # default.
   add_custom_target(tutorials
     COMMAND Python3::Interpreter -I -B
       "${PROJECT_SOURCE_DIR}/tutorials/run.py" $<TARGET_FILE:phreeqc>

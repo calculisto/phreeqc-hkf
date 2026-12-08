@@ -1,5 +1,5 @@
 """Runs the examples with each water model, and regenerates their results:
-the figures (examples/*/figures/*.svg, with gnuplot) and the tables
+the figures (examples/*/figures/*.svg, with plot.py) and the tables
 (examples/*/results.md, with tables.py).
 
 Usage: python3 -I -B examples/run.py PHREEQC [WORK_DIR]
@@ -8,7 +8,7 @@ Usage: python3 -I -B examples/run.py PHREEQC [WORK_DIR]
   WORK_DIR   where the runs are made (default: build/examples)
 
 Each example directory holds input.pqi (the input, without any CALCULISTO_
-keyword), database (the name of its database, in phreeqc3/database), plot.gp,
+keyword), database (the name of its database, in phreeqc3/database), plot.py,
 and optionally variants (the model variants to run, one per line, when not
 the default ones). Each model variant runs the same input, preceded by the
 keywords that select the model, with the example's database or the variant's
@@ -94,9 +94,10 @@ def main():
                 print(f'{name}, {variant}: FAILED (see {output})', flush=True)
                 status = 1
         os.makedirs(os.path.join(example, 'figures'), exist_ok=True)
-        subprocess.run(['gnuplot', '-e', f"work='{os.path.join(work, name)}'",
-                        'plot.gp'], cwd=example, check=True)
-    subprocess.run([sys.executable, '-I',
+        subprocess.run([sys.executable, '-I', '-B',
+                        os.path.join(example, 'plot.py'),
+                        os.path.join(work, name)], check=True)
+    subprocess.run([sys.executable, '-I', '-B',
                     os.path.join(ROOT, 'examples', 'tables.py'), work,
                     os.path.join(ROOT, 'examples')], check=True)
     return status
