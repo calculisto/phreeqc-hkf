@@ -20,8 +20,7 @@ cd phreeqc-hkf
 git submodule update --init
 ```
 
-The repository is private for the moment: cloning it requires access granted
-on GitHub. When a pull changes the pinned submodule versions, run
+When a pull changes the pinned submodule versions, run
 `git submodule update --init` again.
 
 **Do not fetch the submodules recursively.** Each calculisto library holds
