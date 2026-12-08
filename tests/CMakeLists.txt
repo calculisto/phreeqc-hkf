@@ -81,7 +81,18 @@ if(Python3_FOUND)
       $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
       "${CMAKE_CURRENT_BINARY_DIR}/bad_input"
   )
+  # The installation (see the end of the top-level CMakeLists.txt).
+  add_test(NAME calculisto.install
+    COMMAND Python3::Interpreter -I -B
+      "${CMAKE_CURRENT_SOURCE_DIR}/install.py"
+      "${CMAKE_COMMAND}" "${PROJECT_BINARY_DIR}" $<CONFIG>
+      "${CMAKE_INSTALL_BINDIR}"
+      "${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/database"
+      $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/install"
+  )
   set_tests_properties(calculisto.same_outputs calculisto.bad_input
+    calculisto.install
     PROPERTIES LABELS calculisto)
   add_test(NAME calculisto.thermoddem
     COMMAND Python3::Interpreter -I -B
@@ -100,6 +111,6 @@ if(Python3_FOUND)
     PROPERTIES LABELS calculisto SKIP_RETURN_CODE 77)
 else()
   message(WARNING "Python 3 not found: the tests calculisto.same_outputs,
-    calculisto.bad_input, calculisto.thermoddem and calculisto.hkf_dat are
-    not run.")
+    calculisto.bad_input, calculisto.install, calculisto.thermoddem and
+    calculisto.hkf_dat are not run.")
 endif()

@@ -21,7 +21,8 @@ the original's (`tools/regression/regression.sh`, see
 PHREEQC's own `CMakeLists.txt` is not changed: the top-level `CMakeLists.txt` adds
 the include directory of `hooks.h` to the `phreeqc` target and links it with the
 extension (`src/calculisto/CMakeLists.txt`). As a consequence, the patched
-`phreeqc3/` no longer builds on its own.
+`phreeqc3/` no longer builds on its own. PHREEQC's installation rules are not
+used: the top-level `CMakeLists.txt` defines the installation.
 
 ## The extension object
 

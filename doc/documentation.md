@@ -26,7 +26,7 @@ cd phreeqc-hkf
 |---|---|
 | CMake 3.25 or later | the build; it downloads the calculisto libraries at the first configuration (network access needed, unless they are installed) |
 | a C++23 compiler (GCC 14 or Clang 18 and later; GCC 16 is used) | the extension; PHREEQC's own sources keep their C++ standard and flags |
-| Python 3 (standard library only) | the database converters and reports (`tools/thermoddem/`, `tools/supcrt92/`, `tools/databases/`), the tests that run the `phreeqc` executable or check those databases (`calculisto.same_outputs`, `calculisto.bad_input`, `calculisto.thermoddem`, `calculisto.hkf_dat`, not run without it), the tables of the tutorials and examples |
+| Python 3 (standard library only) | the database converters and reports (`tools/thermoddem/`, `tools/supcrt92/`, `tools/databases/`), the tests that run the `phreeqc` executable or check those databases (`calculisto.same_outputs`, `calculisto.bad_input`, `calculisto.install`, `calculisto.thermoddem`, `calculisto.hkf_dat`, not run without it), the tables of the tutorials and examples |
 | matplotlib | the figures of the tutorials and examples |
 
 The targets `examples` and `tutorials` run the Python that CMake finds: to
@@ -70,6 +70,18 @@ ln -sfn build/current/build/compile_commands.json compile_commands.json
 The link is ignored by git: the file holds absolute paths and the flags of
 one machine and one build directory, and each configuration rewrites it.
 
+### Installation
+
+```sh
+cmake --install build/current/build --prefix <prefix>
+```
+
+installs the `phreeqc` executable in `<prefix>/bin`, PHREEQC's databases
+with `hkf.dat` in `<prefix>/share/phreeqc_hkf/database`, and PHREEQC's
+notice in `<prefix>/share/doc/phreeqc_hkf`. PHREEQC's own installation
+rules are not used: they install files made for its release archives, which
+the repository doesn't have.
+
 ### On Windows
 
 With Visual Studio and its C++ tools (the CI uses Visual Studio 2026, MSVC
@@ -83,7 +95,7 @@ ctest --test-dir build -C Release -L calculisto --output-on-failure
 
 For clang-cl, add `-T ClangCL` to the first command. Visual Studio's
 generator holds several configurations: the configuration is chosen when
-building (`--config`) and testing (`-C`), and the executable is
+building and installing (`--config`) and testing (`-C`), and the executable is
 `build\phreeqc3\Release\phreeqc.exe`. This generator writes no compilation
 database.
 
@@ -116,6 +128,7 @@ ctest -L calculisto --output-on-failure
 | `calculisto.activity` | `tests/activity.cpp` | `helgeson_nacl`: b_γ of NaCl against Oelkers and Helgeson (1990); γ± of NaCl at 25 °C against Pitzer et al. (1984); the activity coefficients PHREEQC uses against the formula; `-model database` restoring PHREEQC's; the warnings (beyond 1000 °C or 5 kb, above 6 mol/kgw, a solution not NaCl-dominated; none for a brine heated with calcite and quartz with `hkf.dat`); convergence with much CO₂ at high pressure; the warning when pure water heated to 800 °C at 5 kb fails, and convergence with `INCREMENTAL_REACTIONS true`; the incompatibility with the Pitzer model |
 | `calculisto.same_outputs` | `tests/same_outputs.py` (Python 3) | 20 test cases of `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces, kinetics, solid solutions, transport, inverse modeling, pressure, the Pitzer, SIT and LLNL models), run twice, the second time with `CALCULISTO_` blocks that select PHREEQC's own models: identical outputs, apart from the run time, the database name and the `CALCULISTO_` keywords echoed from the database (`.log` files not compared); a run that does not complete fails |
 | `calculisto.bad_input` | `tests/bad_input.py` (Python 3) | invalid `CALCULISTO_` input is rejected with the expected message, and so are HKF data unusable when a log K is computed (PHREEQC's water models, a charge or composition that differs from the species', with or without `-hydration`) |
+| `calculisto.install` | `tests/install.py` (Python 3) | the installation (`cmake --install` into the build directory): the installed `phreeqc`, with the installed `hkf.dat`, gives the same output as that of the build tree, apart from the run time and the database name |
 | `calculisto.hkf_dat` | `tests/hkf_dat.py` (Python 3) | `database/hkf.dat` is what the generator makes; the log K of all its reactions at 25 °C against SUPCRT92's Gibbs energies; 22 reactions against SUPCRT92 itself, 25 to 600 °C up to 5 kb ("The HKF database" in `plan.md`) |
 | `calculisto.thermoddem` | `tests/thermoddem.py` (Python 3) | converts Thermoddem's XML file into the test's directory, and checks that `database/thermoddem.dat`, if made, is what the converter makes; its log K against Thermoddem's points from 0 to 300 °C (entries with HKF or Maier-Kelley data) or its polynomials from 0 to 100 °C (the others) ("The Thermoddem database" in `plan.md`) |
 

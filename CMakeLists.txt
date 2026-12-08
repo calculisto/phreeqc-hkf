@@ -11,6 +11,10 @@ endif()
 
 enable_testing()
 
+# The installation directories (CMAKE_INSTALL_BINDIR, ...), used by the
+# installation (at the end of this file) and its test.
+include(GNUInstallDirs)
+
 # Compilation database (compile_commands.json in the build directory), for
 # editors and language servers; see doc/documentation.md.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -40,8 +44,13 @@ FetchContent_Declare(calculisto_hkf
 FetchContent_MakeAvailable(calculisto_iapws calculisto_hkf)
 
 # PHREEQC, built with its own (unmodified) CMakeLists.txt: the phreeqc executable,
-# the databases, and the examples and mytest test cases.
-add_subdirectory(phreeqc3)
+# the databases, and the examples and mytest test cases. Its installation
+# rules are left out (EXCLUDE_FROM_ALL), as they install files that the
+# repository doesn't have (doc/NOTICE, README, RELEASE, phreeqc3.chm, made for
+# PHREEQC's release archives): the installation is defined below. The
+# executable is still built by default.
+add_subdirectory(phreeqc3 EXCLUDE_FROM_ALL)
+set_target_properties(phreeqc PROPERTIES EXCLUDE_FROM_ALL FALSE)
 
 # The calculisto extension, linked into the phreeqc executable.
 add_subdirectory(src/calculisto)
@@ -81,3 +90,15 @@ if(Python3_FOUND)
     USES_TERMINAL
   )
 endif()
+
+# The installation: the phreeqc executable, PHREEQC's databases with
+# database/hkf.dat, and PHREEQC's notice. The calculisto libraries are not
+# installed: they are compiled into the executable.
+install(TARGETS phreeqc)
+file(GLOB phreeqc_databases "${PROJECT_SOURCE_DIR}/phreeqc3/database/*.dat")
+install(FILES ${phreeqc_databases} "${PROJECT_SOURCE_DIR}/database/hkf.dat"
+  DESTINATION "${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/database"
+)
+install(FILES "${PROJECT_SOURCE_DIR}/phreeqc3/doc/NOTICE.TXT"
+  DESTINATION "${CMAKE_INSTALL_DOCDIR}"
+)
