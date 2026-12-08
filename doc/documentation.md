@@ -127,6 +127,17 @@ when a `Phreeqc` instance is copied are ignored
 (`tests/lsan_suppressions.txt`). The executable built for use stays without
 the sanitizers: the option is off by default.
 
+The presets (`CMakePresets.json`) configure the test mode in Debug, in
+`build/<preset>`; a workflow preset configures, builds, and runs the
+extension's tests:
+
+```sh
+cmake --workflow --preset gcc
+```
+
+The presets are `dev` (the default compiler), `gcc`, `clang`,
+`clang-libcxx`, and, on Windows, `msvc` and `clang-cl`.
+
 | Test | File | What it checks |
 |---|---|---|
 | `calculisto.lifetime` | `tests/lifetime.cpp` | the extension is created by a `CALCULISTO_` keyword (in the database or the input), kept across simulations, copied with the `Phreeqc` instance, reset when a database is loaded, and destroyed by assignment (which calls `clean_up`) |
@@ -222,11 +233,19 @@ from ours (for example in the order of species with equal values).
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request, on Ubuntu
-24.04, with g++ 14 and with clang. Each job runs the regression check
-(`tools/regression/regression.sh all`), which builds PHREEQC twice, the
-reference and the current tree, and then the extension's tests
-(`ctest -L calculisto`). The tests that need the source databases,
-`calculisto.hkf_dat` and `calculisto.thermoddem`, are skipped there:
-`assets/` is not in the repository. When a job fails, its build and test
-logs are kept as an artifact of the run.
+`.github/workflows/ci.yml` runs on every push and pull request:
+
+- the job `check`, for each platform, builds and tests in the test mode
+  with the platform's workflow preset (`cmake --workflow --preset <name>`):
+  `gcc` (g++ 14) and `clang` on Ubuntu 24.04, `clang-libcxx` (Apple clang)
+  on macOS, `msvc` and `clang-cl` on Windows;
+- the job `regression`, with g++ 14 and with clang on Ubuntu 24.04, runs the
+  regression check (`tools/regression/regression.sh all`), which builds
+  PHREEQC twice, the reference and the current tree, as for use (Release,
+  without the sanitizers), and then the extension's tests on that build
+  (`ctest -L calculisto`). When it fails, its build and test logs are kept
+  as an artifact of the run.
+
+The tests that need the source databases, `calculisto.hkf_dat` and
+`calculisto.thermoddem`, are skipped there: `assets/` is not in the
+repository.

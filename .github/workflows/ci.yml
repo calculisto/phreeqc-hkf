@@ -1,7 +1,14 @@
-# Continuous integration: builds PHREEQC with the calculisto extension, runs
-# the extension's tests, and checks that PHREEQC's own results are unchanged
-# (the regression check, doc/documentation.md). One job per compiler, each
-# building PHREEQC twice (the reference and the current tree).
+# Continuous integration.
+#
+# check: one job per platform, which builds PHREEQC with the calculisto
+# extension in the test mode (sanitizers, warnings as errors for our code)
+# and runs the extension's tests, with the workflow preset of the platform
+# (CMakePresets.json).
+#
+# regression: checks that PHREEQC's own results are unchanged (the
+# regression check, doc/documentation.md), on Linux (bash): each job builds
+# PHREEQC twice (the reference and the current tree), as it is built for use,
+# and also runs the extension's tests on that build.
 #
 # The tests that need the source databases (calculisto.hkf_dat,
 # calculisto.thermoddem) are skipped: assets/ is not in the repository.
@@ -16,15 +23,57 @@ permissions:
   contents: read
 
 jobs:
-  linux:
+  check:
     name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: gcc
+            os: ubuntu-24.04
+            preset: gcc
+          - name: clang
+            os: ubuntu-24.04
+            preset: clang
+          - name: Apple clang + libc++
+            os: macos-latest
+            preset: clang-libcxx
+          - name: MSVC
+            os: windows-latest
+            preset: msvc
+          - name: clang-cl
+            os: windows-latest
+            preset: clang-cl
+    steps:
+      - uses: actions/checkout@v5
+      # The default g++ of Ubuntu 24.04, 13.3, rejects hkf's
+      # zhang_2005::density_pt (p, t) ("info_tag_t's copy constructor used
+      # before its definition"): use g++ 14, also installed, under the
+      # preset's name.
+      - name: Use g++ 14
+        if: matrix.preset == 'gcc'
+        run: |
+          mkdir "$RUNNER_TEMP/bin"
+          ln -s /usr/bin/g++-14 "$RUNNER_TEMP/bin/g++"
+          ln -s /usr/bin/gcc-14 "$RUNNER_TEMP/bin/gcc"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/bin/g++" --version
+      - name: Show the CMake version
+        run: cmake --version
+      # Configure (the calculisto libraries are downloaded), build and test,
+      # with the installation.
+      - name: Configure, build and test
+        run: cmake --workflow --preset ${{ matrix.preset }}
+
+  regression:
+    name: regression (${{ matrix.name }})
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          # g++ 14, not the runner's default g++ 13 (see "Known issues of
-          # the platforms" in the calculisto projects' CLAUDE.md).
+          # g++ 14, not the runner's default g++ 13 (see above).
           - name: gcc
             cc: gcc-14
             cxx: g++-14
@@ -37,7 +86,7 @@ jobs:
     steps:
       # The full history: the regression check builds the reference from
       # the latest subtree squash commit of phreeqc3/.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -52,6 +101,8 @@ jobs:
       - name: Regression check
         run: tools/regression/regression.sh all
 
+      # The extension's tests on the build for use (Release, without the
+      # sanitizers): the regression check doesn't fail on them.
       - name: Tests of the extension
         working-directory: build/current/build
         run: ctest -L calculisto --output-on-failure
@@ -64,32 +115,3 @@ jobs:
           path: |
             build/*/*.log
             build/*/*.txt
-
-  # Windows: MSVC and clang-cl (Visual Studio generator, the latter with the
-  # ClangCL toolset), building PHREEQC with the extension and running the
-  # extension's tests. The regression check is Unix-only (bash).
-  windows:
-    name: ${{ matrix.name }}
-    runs-on: windows-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: msvc
-            toolset: ""
-          - name: clang-cl
-            toolset: "-T ClangCL"
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Versions
-        run: cmake --version
-
-      - name: Configure
-        run: cmake -S . -B build -A x64 ${{ matrix.toolset }}
-
-      - name: Build
-        run: cmake --build build --config Release --parallel
-
-      - name: Tests of the extension
-        run: ctest --test-dir build -C Release -L calculisto --output-on-failure
