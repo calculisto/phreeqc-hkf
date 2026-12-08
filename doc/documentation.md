@@ -70,6 +70,35 @@ ln -sfn build/current/build/compile_commands.json compile_commands.json
 The link is ignored by git: the file holds absolute paths and the flags of
 one machine and one build directory, and each configuration rewrites it.
 
+### On Windows
+
+With Visual Studio and its C++ tools (the CI uses Visual Studio 2026, MSVC
+19.52; clang-cl 22 is tested too), from a command prompt:
+
+```bat
+cmake -S . -B build -A x64
+cmake --build build --config Release --parallel
+ctest --test-dir build -C Release -L calculisto --output-on-failure
+```
+
+For clang-cl, add `-T ClangCL` to the first command. Visual Studio's
+generator holds several configurations: the configuration is chosen when
+building (`--config`) and testing (`-C`), and the executable is
+`build\phreeqc3\Release\phreeqc.exe`. This generator writes no compilation
+database.
+
+Python 3 runs the same tests of the extension as on Linux (without it, they
+are not run).
+The tutorials and examples are run by the same scripts too, but haven't been
+tried on Windows yet:
+
+```bat
+python examples\run.py build\phreeqc3\Release\phreeqc.exe
+```
+
+The regression check (`tools/regression/regression.sh`) and the `Makefile`s
+of the tools need a Unix shell: they are not run on Windows.
+
 ## Tests of the extension
 
 ```sh
