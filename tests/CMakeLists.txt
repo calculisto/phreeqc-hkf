@@ -28,6 +28,9 @@ foreach(test lifetime water hkf_input hkf_logk hkf_volumes activity)
   )
   target_compile_definitions(test_${test} PRIVATE
     $<TARGET_PROPERTY:phreeqc,COMPILE_DEFINITIONS>
+    # Phreeqc.h includes <windows.h> on Windows (WIN32, which CMake defines for
+    # MSVC), whose min and max macros break std::min and std::max.
+    $<$<PLATFORM_ID:Windows>:NOMINMAX>
   )
   # extension.h (through access.h) includes hkf's data types.
   target_link_libraries(test_${test} PRIVATE

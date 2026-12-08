@@ -21,6 +21,9 @@ target_include_directories(calculisto_phreeqc PRIVATE
 )
 target_compile_definitions(calculisto_phreeqc PRIVATE
   $<TARGET_PROPERTY:phreeqc,COMPILE_DEFINITIONS>
+  # Phreeqc.h includes <windows.h> on Windows (WIN32, which CMake defines for
+  # MSVC), whose min and max macros break std::min and std::max.
+  $<$<PLATFORM_ID:Windows>:NOMINMAX>
 )
 
 # The calculisto libraries hkf and iapws (header-only, see the top-level

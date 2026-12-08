@@ -15,6 +15,9 @@ target_include_directories(compare_water PRIVATE
 )
 target_compile_definitions(compare_water PRIVATE
   $<TARGET_PROPERTY:phreeqc,COMPILE_DEFINITIONS>
+  # Phreeqc.h includes <windows.h> on Windows (WIN32, which CMake defines for
+  # MSVC), whose min and max macros break std::min and std::max.
+  $<$<PLATFORM_ID:Windows>:NOMINMAX>
 )
 # extension.h (through access.h) includes hkf's data types.
 target_link_libraries(compare_water PRIVATE calculisto_phreeqc calculisto::hkf)
