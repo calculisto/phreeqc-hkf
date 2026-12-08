@@ -8,32 +8,38 @@
 
 #include "access.h"
 
-namespace calculisto::phreeqc
+    namespace
+calculisto::phreeqc
 {
 namespace
 {
     // The next token of an option line, in lower case.
-    std::string
-    next_token (const char*& next_char)
+        std::string
+    next_token (char const*& next_char)
     {
-        std::string token;
+            std::string
+        token;
         Phreeqc::copy_token (token, &next_char);
         Phreeqc::str_tolower (token);
         return token;
     }
 
     // Reports a value that cannot be selected (yet).
-    void
-    bad_value (Phreeqc& p, const std::string& keyword, const std::string& option,
-        const std::string& value, const std::string& available)
-    {
+        void
+    bad_value (
+          Phreeqc& p
+        , std::string const& keyword
+        , std::string const& option
+        , std::string const& value
+        , std::string const& available
+    ){
         access::input_error (p, keyword + ": " + option + ": unknown value \""
             + value + "\" (available: " + available + ").");
     }
 
     // Reports a line that the keyword does not accept.
-    void
-    bad_line (Phreeqc& p, const std::string& keyword)
+        void
+    bad_line (Phreeqc& p, std::string const& keyword)
     {
         access::input_error (p, "Unknown input in " + keyword + " keyword.");
         access::error_detail (p, access::line_save (p));
@@ -47,22 +53,35 @@ namespace
     // The dielectric model follows the equation of state (default_dielectric)
     // unless -dielectric is given in the same block, whatever the order of
     // the options. Only -dielectric phreeqc is allowed with -eos phreeqc.
-    void
+        void
     read_water_model (Phreeqc& p, extension& e)
     {
-        const std::string keyword = "CALCULISTO_WATER_MODEL";
-        const char* opt_list[] = {
+            std::string const
+        keyword = "CALCULISTO_WATER_MODEL";
+            char const*
+        opt_list[] = {
             "eos",          // 0
             "dielectric",   // 1
         };
-        const int count_opt_list = 2;
-        const water_eos old_eos = e.eos;
-        const dielectric_model old_dielectric = e.dielectric;
-        bool eos_given = false, dielectric_given = false;
+            int const
+        count_opt_list = 2;
+            water_eos const
+        old_eos = e.eos;
+            dielectric_model const
+        old_dielectric = e.dielectric;
+            bool
+          eos_given = false
+        , dielectric_given = false;
         for (bool done = false; !done;)
         {
-            const char* next_char = nullptr;
-            switch (access::get_option (p, opt_list, count_opt_list, &next_char))
+                char const*
+            next_char = nullptr;
+            switch (access::get_option (
+                  p
+                , opt_list
+                , count_opt_list
+                , &next_char
+            ))
             {
             case OPTION_EOF:
             case OPTION_KEYWORD:
@@ -70,7 +89,8 @@ namespace
                 break;
             case 0:
             {
-                const std::string value = next_token (next_char);
+                    std::string const
+                value = next_token (next_char);
                 if (value == "phreeqc")
                     e.eos = water_eos::phreeqc;
                 else if (value == "iapws95")
@@ -85,7 +105,8 @@ namespace
             }
             case 1:
             {
-                const std::string value = next_token (next_char);
+                    std::string const
+                value = next_token (next_char);
                 if (value == "phreeqc")
                     e.dielectric = dielectric_model::phreeqc;
                 else if (value == "iapws")
@@ -141,18 +162,27 @@ namespace
     // (doc/plan.md, "Activity model"). It replaces the activity coefficients
     // of the aqueous species computed by PHREEQC, and so cannot be used with
     // the Pitzer or SIT models.
-    void
+        void
     read_activity_model (Phreeqc& p, extension& e)
     {
-        const std::string keyword = "CALCULISTO_ACTIVITY_MODEL";
-        const char* opt_list[] = {
+            std::string const
+        keyword = "CALCULISTO_ACTIVITY_MODEL";
+            char const*
+        opt_list[] = {
             "model",        // 0
         };
-        const int count_opt_list = 1;
+            int const
+        count_opt_list = 1;
         for (bool done = false; !done;)
         {
-            const char* next_char = nullptr;
-            switch (access::get_option (p, opt_list, count_opt_list, &next_char))
+                char const*
+            next_char = nullptr;
+            switch (access::get_option (
+                  p
+                , opt_list
+                , count_opt_list
+                , &next_char
+            ))
             {
             case OPTION_EOF:
             case OPTION_KEYWORD:
@@ -160,7 +190,8 @@ namespace
                 break;
             case 0:
             {
-                const std::string value = next_token (next_char);
+                    std::string const
+                value = next_token (next_char);
                 if (value == "database")
                     e.activity = activity_model::database;
                 else if (value == "helgeson_nacl")
@@ -176,8 +207,13 @@ namespace
                     e.activity = activity_model::helgeson_nacl;
                 }
                 else
-                    bad_value (p, keyword, "-model", value,
-                        "database, helgeson_nacl");
+                    bad_value (
+                          p
+                        , keyword
+                        , "-model"
+                        , value
+                        , "database, helgeson_nacl"
+                    );
                 break;
             }
             case OPTION_ERROR:
@@ -193,15 +229,21 @@ namespace
 
     // The values of an option line (numbers only). Returns false, after
     // reporting the error, if a token is not a number.
-    bool
-    read_numbers (Phreeqc& p, const std::string& context, const char* next_char,
-        std::vector<double>& values)
-    {
+        bool
+    read_numbers (
+          Phreeqc& p
+        , std::string const& context
+        , char const* next_char
+        , std::vector <double>& values
+    ){
         values.clear ();
-        for (std::string token; Phreeqc::copy_token (token, &next_char) != EMPTY;)
+        for (std::string token;
+            Phreeqc::copy_token (token, &next_char) != EMPTY;)
         {
-            char* end = nullptr;
-            const double value = std::strtod (token.c_str (), &end);
+                char*
+            end = nullptr;
+                double const
+            value = std::strtod (token.c_str (), &end);
             if (end == token.c_str () || *end != '\0')
             {
                 access::input_error (p, context + ": \"" + token
@@ -226,28 +268,37 @@ namespace
     // (or -gas_parameters) (doc/plan.md, "Keywords"); -hydration may come
     // before or after them. The units go back to SI at the start of each
     // block.
-    void
+        void
     read_hkf_data (Phreeqc& p, extension& e, bool phases)
     {
-        const std::string keyword = phases ? "CALCULISTO_HKF_PHASES"
-                                           : "CALCULISTO_HKF_SPECIES";
-        const char* opt_list[] = {
+            std::string const
+        keyword = phases ? "CALCULISTO_HKF_PHASES"
+                         : "CALCULISTO_HKF_SPECIES";
+            char const*
+        opt_list[] = {
             "units",        // 0
             "supcrt",       // 1
             "parameters",   // 2
             "gas_parameters", // 3
             "hydration",    // 4
         };
-        const int count_opt_list = 5;
-        hkf_data::units units = hkf_data::units::si;
-        std::string name;           // current entry
-        bool has_data = false;
-        std::optional<double> hydration;    // of the current entry
-        std::vector<double> values;
+            int const
+        count_opt_list = 5;
+            hkf_data::units
+        units = hkf_data::units::si;
+            std::string
+        name;           // current entry
+            bool
+        has_data = false;
+            std::optional <double>
+        hydration;    // of the current entry
+            std::vector <double>
+        values;
 
         // An entry without data is an error; -hydration applies to the data
         // of the entry, given before or after it.
-        const auto finish_entry = [&] {
+            auto const
+        finish_entry = [&] {
             if (!name.empty () && !has_data)
                 access::input_error (p, keyword + ": " + name
                     + ": no data (-supcrt or -parameters).");
@@ -256,7 +307,8 @@ namespace
             hydration.reset ();
         };
         // An option that needs an entry, and at most one source of data.
-        const auto check_entry = [&] (const std::string& option) {
+            auto const
+        check_entry = [&] (std::string const& option) {
             if (name.empty ())
             {
                 access::input_error (p, keyword + ": " + option
@@ -274,15 +326,23 @@ namespace
             }
             return true;
         };
-        const auto report = [&] (const hkf_data::failure_e& error) {
-            access::input_error (p, keyword + ": " + name + ": " + error.what ());
+            auto const
+        report = [&] (hkf_data::failure_e const& error) {
+            access::input_error (p, keyword + ": " + name + ": "
+                + error.what ());
             access::error_detail (p, access::line_save (p));
         };
 
         for (bool done = false; !done;)
         {
-            const char* next_char = nullptr;
-            switch (access::get_option (p, opt_list, count_opt_list, &next_char))
+                char const*
+            next_char = nullptr;
+            switch (access::get_option (
+                  p
+                , opt_list
+                , count_opt_list
+                , &next_char
+            ))
             {
             case OPTION_EOF:
             case OPTION_KEYWORD:
@@ -295,7 +355,8 @@ namespace
             {
                 // A new entry: the name of a species or phase.
                 finish_entry ();
-                std::string token;
+                    std::string
+                token;
                 Phreeqc::copy_token (name, &next_char);
                 has_data = false;
                 if (Phreeqc::copy_token (token, &next_char) != EMPTY)
@@ -308,7 +369,8 @@ namespace
             }
             case 0:
             {
-                const std::string value = next_token (next_char);
+                    std::string const
+                value = next_token (next_char);
                 if (value == "si")
                     units = hkf_data::units::si;
                 else if (value == "supcrt92")
@@ -320,8 +382,12 @@ namespace
             case 1:
             {
                 if (!check_entry ("-supcrt"))
+                {
                     break;
-                std::string supcrt_name, extra;
+                }
+                    std::string
+                  supcrt_name
+                , extra;
                 Phreeqc::copy_token (supcrt_name, &next_char);
                 if (supcrt_name.empty ()
                     || Phreeqc::copy_token (extra, &next_char) != EMPTY)
@@ -334,7 +400,8 @@ namespace
                 try
                 {
                     if (phases)
-                        e.hkf_phases[name] = hkf_data::supcrt92_phase (supcrt_name);
+                        e.hkf_phases[name]
+                            = hkf_data::supcrt92_phase (supcrt_name);
                     else if (name == "H2O")
                         e.hkf_water = hkf_data::supcrt92_water (supcrt_name);
                     else
@@ -342,7 +409,7 @@ namespace
                             = hkf_data::supcrt92_aqueous_species (supcrt_name);
                     has_data = true;
                 }
-                catch (const hkf_data::failure_e& error)
+                catch (hkf_data::failure_e const& error)
                 {
                     report (error);
                 }
@@ -358,24 +425,28 @@ namespace
                 }
                 if (!check_entry ("-gas_parameters"))
                     break;
-                if (!read_numbers (p, keyword + ": " + name
-                        + ": -gas_parameters", next_char, values))
+                if (!read_numbers (
+                      p
+                    , keyword + ": " + name + ": -gas_parameters"
+                    , next_char
+                    , values
+                ))
                     break;
                 try
                 {
-                    e.hkf_phases[name] = hkf_data::gas_from_parameters (values,
-                        units);
+                    e.hkf_phases[name]
+                        = hkf_data::gas_from_parameters (values, units);
                     has_data = true;
                 }
-                catch (const hkf_data::failure_e& error)
+                catch (hkf_data::failure_e const& error)
                 {
                     report (error);
                 }
                 break;
             case 4:
             {
-                const std::string context = keyword + ": " + name
-                    + ": -hydration";
+                    std::string const
+                context = keyword + ": " + name + ": -hydration";
                 if (phases || name == "H2O")
                 {
                     access::input_error (p, keyword + ": -hydration is for "
@@ -413,8 +484,12 @@ namespace
             {
                 if (!check_entry ("-parameters"))
                     break;
-                if (!read_numbers (p, keyword + ": " + name + ": -parameters",
-                        next_char, values))
+                if (!read_numbers (
+                      p
+                    , keyword + ": " + name + ": -parameters"
+                    , next_char
+                    , values
+                ))
                     break;
                 try
                 {
@@ -429,7 +504,7 @@ namespace
                             = hkf_data::aqueous_from_parameters (values, units);
                     has_data = true;
                 }
-                catch (const hkf_data::failure_e& error)
+                catch (hkf_data::failure_e const& error)
                 {
                     report (error);
                 }
@@ -441,29 +516,30 @@ namespace
 } // namespace
 
     void
-    read_keyword (Phreeqc& p, int key)
+read_keyword (Phreeqc& p, int key)
+{
+        extension*&
+    e = access::ext (p);
+    if (!e)
+        e = new extension;
+    switch (key)
     {
-        extension*& e = access::ext (p);
-        if (!e)
-            e = new extension;
-        switch (key)
-        {
-        case Keywords::KEY_CALCULISTO_WATER_MODEL:
-            read_water_model (p, *e);
-            break;
-        case Keywords::KEY_CALCULISTO_HKF_SPECIES:
-        case Keywords::KEY_CALCULISTO_HKF_PHASES:
-            read_hkf_data (p, *e, key == Keywords::KEY_CALCULISTO_HKF_PHASES);
-            // The log K change with the data.
-            e->hkf.clear ();
-            e->formulas_checked.clear ();
-            access::invalidate_k_temp (p);
-            break;
-        case Keywords::KEY_CALCULISTO_ACTIVITY_MODEL:
-            read_activity_model (p, *e);
-            break;
-        default:
-            break;
-        }
+    case Keywords::KEY_CALCULISTO_WATER_MODEL:
+        read_water_model (p, *e);
+        break;
+    case Keywords::KEY_CALCULISTO_HKF_SPECIES:
+    case Keywords::KEY_CALCULISTO_HKF_PHASES:
+        read_hkf_data (p, *e, key == Keywords::KEY_CALCULISTO_HKF_PHASES);
+        // The log K change with the data.
+        e->hkf.clear ();
+        e->formulas_checked.clear ();
+        access::invalidate_k_temp (p);
+        break;
+    case Keywords::KEY_CALCULISTO_ACTIVITY_MODEL:
+        read_activity_model (p, *e);
+        break;
+    default:
+        break;
     }
+}
 } // namespace calculisto::phreeqc

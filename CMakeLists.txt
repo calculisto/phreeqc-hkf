@@ -47,12 +47,12 @@ FetchContent_Declare(calculisto_hkf
 )
 FetchContent_MakeAvailable(calculisto_iapws calculisto_hkf)
 
-# PHREEQC, built with its own (unmodified) CMakeLists.txt: the phreeqc executable,
-# the databases, and the examples and mytest test cases. Its installation
-# rules are left out (EXCLUDE_FROM_ALL), as they install files that the
-# repository doesn't have (doc/NOTICE, README, RELEASE, phreeqc3.chm, made for
-# PHREEQC's release archives): the installation is defined below. The
-# executable is still built by default.
+# PHREEQC, built with its own (unmodified) CMakeLists.txt: the phreeqc
+# executable, the databases, and the examples and mytest test cases. Its
+# installation rules are left out (EXCLUDE_FROM_ALL), as they install files
+# that the repository doesn't have (doc/NOTICE, README, RELEASE, phreeqc3.chm,
+# made for PHREEQC's release archives): the installation is defined below.
+# The executable is still built by default.
 add_subdirectory(phreeqc3 EXCLUDE_FROM_ALL)
 set_target_properties(phreeqc PROPERTIES EXCLUDE_FROM_ALL FALSE)
 

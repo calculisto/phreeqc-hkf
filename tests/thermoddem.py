@@ -45,7 +45,8 @@ if not os.path.isfile(XML):
 # Entries with HKF or Maier-Kelley data that do not reproduce Thermoddem's
 # points within the tolerances: name -> (tolerance, maximum temperature (C)
 # of the check, reason).
-INCONSISTENT_G = 'their DeltaG does not reproduce their published log K at 25 C (doc/thermoddem_fixme.md, 1.1)'
+INCONSISTENT_G = ('their DeltaG does not reproduce their published log K '
+                  'at 25 C (doc/thermoddem_fixme.md, 1.1)')
 EXCEPTIONS = {
     'Connellite': (0.13, 300, INCONSISTENT_G),
     'Ettringite': (0.06, 300, INCONSISTENT_G),
@@ -80,7 +81,8 @@ if os.path.isfile(DAT):
     check(filecmp.cmp(fresh, DAT, shallow=False),
           'database/thermoddem.dat is up to date (tools/thermoddem/Makefile)')
 else:
-    print('note:   database/thermoddem.dat not made (tools/thermoddem/Makefile)')
+    print('note:   database/thermoddem.dat not made '
+          '(tools/thermoddem/Makefile)')
 
 # 2. log K against Thermoddem.
 root, entries, meta = thermoddem.load(XML)
@@ -122,8 +124,8 @@ lines = ['SELECTED_OUTPUT', '    -file %s' % os.path.join(work, 'logk.sel'),
 for i, (function, name, _, _) in enumerate(items):
     lines.append('%d PUNCH %s("%s")' % (20 + 10 * i, function, name))
 for T, P in conditions:
-    lines += ['SOLUTION 1', '    -temp %g' % T, '    -pressure %.10g' % (P / 1.01325),
-              '    pe -2', 'END']
+    lines += ['SOLUTION 1', '    -temp %g' % T,
+              '    -pressure %.10g' % (P / 1.01325), '    pe -2', 'END']
 with open(os.path.join(work, 'logk.in'), 'w') as f:
     f.write('\n'.join(lines) + '\n')
 run = subprocess.run([phreeqc, 'logk.in', 'logk.out', fresh, 'logk.log'],
@@ -166,7 +168,8 @@ for kind, (d, what) in sorted(worst.items()):
     check(True, '%d log K from %s data, largest deviation %.4f (%s)'
           % (counts[kind], kind, d, what))
 for name, (tolerance, t_max, reason) in sorted(EXCEPTIONS.items()):
-    print('note:   %s: tolerance %g up to %g C: %s' % (name, tolerance, t_max, reason))
+    print('note:   %s: tolerance %g up to %g C: %s'
+          % (name, tolerance, t_max, reason))
 
 print('%d failure(s)' % failures)
 sys.exit(1 if failures else 0)
