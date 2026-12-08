@@ -1,8 +1,9 @@
 # The calculisto extension of PHREEQC (see doc/plan.md, "Architecture").
 #
-# It is a separate library, compiled in C++23, so that PHREEQC's own sources
-# keep their C++ standard and flags (cxx_std_11, set by phreeqc3/CMakeLists.txt)
-# and its outputs stay identical when no CALCULISTO_ keyword is used. Its
+# It is a separate library, so that PHREEQC's own sources keep their flags
+# (but not their standard: they are compiled in C++23 too, see the top-level
+# CMakeLists.txt) and its outputs stay identical when no CALCULISTO_ keyword
+# is used. Its
 # sources include Phreeqc.h, so they use the same include directories and
 # compile definitions as the phreeqc target (which determine the layout of the
 # Phreeqc class).

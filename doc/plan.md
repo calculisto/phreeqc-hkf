@@ -283,7 +283,9 @@ hooks), so PHREEQC's files never include C++23 code, and the type need not
 be complete where PHREEQC copies or destroys it. The extension is a static
 library compiled in C++23 with the `phreeqc` target's include directories and
 compile definitions (which set the layout of `Phreeqc`); PHREEQC's sources
-keep their standard and flags. `Phreeqc` has one friend,
+keep their flags, but are compiled in C++23 too (with libc++, translation
+units in different standards can break the one definition rule).
+`Phreeqc` has one friend,
 `calculisto::phreeqc::access` (`access.h`), which lists explicitly each
 protected member the extension uses.
 

@@ -56,6 +56,17 @@ FetchContent_MakeAvailable(calculisto_iapws calculisto_hkf)
 add_subdirectory(phreeqc3 EXCLUDE_FROM_ALL)
 set_target_properties(phreeqc PROPERTIES EXCLUDE_FROM_ALL FALSE)
 
+# PHREEQC's sources are compiled in the standard of the extension, C++23
+# (their CMakeLists.txt asks for C++11 at least, so they got the compiler's
+# default, C++17), and so is the tests' copy of them (tests/CMakeLists.txt):
+# translation units compiled in different standards break the one
+# definition rule with libc++ (23), whose class templates can differ between
+# C++17 and C++20 under the same name, and the stack is then corrupted.
+set(phreeqc_hkf_standard CXX_STANDARD 23 CXX_STANDARD_REQUIRED ON
+  CXX_EXTENSIONS OFF
+)
+set_target_properties(phreeqc PROPERTIES ${phreeqc_hkf_standard})
+
 # The calculisto extension, linked into the phreeqc executable.
 add_subdirectory(src/calculisto)
 

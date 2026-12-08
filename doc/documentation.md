@@ -25,7 +25,7 @@ cd phreeqc-hkf
 | Tool | For |
 |---|---|
 | CMake 3.25 or later | the build; it downloads the calculisto libraries at the first configuration (network access needed, unless they are installed) |
-| a C++23 compiler (GCC 14 or Clang 18 and later; GCC 16 is used) | the extension; PHREEQC's own sources keep their C++ standard and flags |
+| a C++23 compiler (GCC 14 or Clang 18 and later; GCC 16 is used) | the extension, and PHREEQC's sources, compiled in the same standard (see the top-level `CMakeLists.txt`); they keep their own flags |
 | Python 3 (standard library only) | the database converters and reports (`tools/thermoddem/`, `tools/supcrt92/`, `tools/databases/`), the tests that run the `phreeqc` executable or check those databases (`calculisto.same_outputs`, `calculisto.bad_input`, `calculisto.install`, `calculisto.thermoddem`, `calculisto.hkf_dat`, not run without it), the tables of the tutorials and examples |
 | matplotlib | the figures of the tutorials and examples |
 

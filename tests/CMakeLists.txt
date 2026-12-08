@@ -17,6 +17,9 @@ target_include_directories(phreeqc_objects PRIVATE
 target_compile_definitions(phreeqc_objects PRIVATE
   $<TARGET_PROPERTY:phreeqc,COMPILE_DEFINITIONS>
 )
+# In the same standard as the phreeqc target (see the top-level
+# CMakeLists.txt).
+set_target_properties(phreeqc_objects PROPERTIES ${phreeqc_hkf_standard})
 
 foreach(test lifetime water hkf_input hkf_logk hkf_volumes activity)
   add_executable(test_${test} ${test}.cpp $<TARGET_OBJECTS:phreeqc_objects>)
