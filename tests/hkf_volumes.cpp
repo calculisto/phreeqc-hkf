@@ -140,12 +140,11 @@ H2
             && salty.run (hkf_blocks + solution (100, 100, 100, 1, 200)) == 0,
             "accepted");
         Phreeqc& p = *salty;
-        const species* s = access::s_search (p, "Ca+2");
         const double mu = access::mu_x (p), mu0 = access::mu_x (*dilute);
         check (mu > 0.2, "ionic strength above 0.2");
         // The terms of PHREEQC's calc_vm with the species' parameters.
-        const auto terms = [&] (double I) {
-            const double z2 = 4, sqrt_I = std::sqrt (I);
+        const auto terms = [&] (const species* s, double I) {
+            const double z2 = s->z * s->z, sqrt_I = std::sqrt (I);
             double V = s->logk[b_Av] < 1e-5
                 ? z2 * 0.5 * access::DH_Av (p) * sqrt_I
                 : z2 * 0.5 * access::DH_Av (p) * sqrt_I
@@ -156,8 +155,16 @@ H2
             V += s->logk[vmi4] == 1.0 ? bi * I : bi * std::pow (I, s->logk[vmi4]);
             return V;
         };
-        check_abs (vm (p, "Ca+2") - vm (*dilute, "Ca+2"), terms (mu) - terms (mu0),
-            1e-9, "V - V° of Ca+2: PHREEQC's ionic-strength terms");
+        // Ca+2 has an ion-size parameter b_Av, OH- none (the extended and
+        // the limiting forms).
+        for (const char* name : { "Ca+2", "OH-" })
+        {
+            const species* s = access::s_search (p, name);
+            check_abs (vm (p, name) - vm (*dilute, name),
+                terms (s, mu) - terms (s, mu0), 1e-9, "V - V° of "
+                + std::string (name) + ": PHREEQC's ionic-strength terms");
+        }
+        const species* s = access::s_search (p, "Ca+2");
         // The volumes of the model (calc_vm, which the density uses) are
         // those of Basic VM (calc_vm0).
         check_abs (s->logk[vm_tc], vm (p, "Ca+2"), 1e-9,

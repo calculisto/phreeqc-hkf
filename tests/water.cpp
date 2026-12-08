@@ -281,6 +281,15 @@ namespace
                 "supercritical: warning again in the next simulation");
         }
         {
+            // A vapor-like density (about 0.003 kg/m3 at 400 C, 0.01 atm)
+            // is raised to PHREEQC's floor, 0.01 kg/m3, as PHREEQC's fit is.
+            instance i (phreeqc_dat);
+            check (i.run (iapws + solution (400., 0.01)) == 0
+                && access::rho_0 (*i) == 0.01 / 1e3,
+                "density floor: 0.01 kg/m3 ("
+                + exact_to_string (access::rho_0 (*i)) + " g/cm3)");
+        }
+        {
             instance i (phreeqc_dat);
             i.run (iapws + solution (25., 11000.));
             check (i.count ("Pressure above the validity range of IAPWS-95") == 1,
