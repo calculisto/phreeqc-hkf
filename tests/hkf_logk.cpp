@@ -16,7 +16,7 @@
 // printed saturation indices, the Basic functions SI, LK_PHASE, LK_SPECIES
 // and DELTA_H_PHASE, the pe of redox couples, the solid-solution parameters
 // and the saturation indices of inverse modeling; and the validity warnings
-// of HKF. Input errors are tested by bad_input.sh.
+// of HKF. Input errors are tested by bad_input.py.
 //
 // Usage: test_hkf_logk DATABASE
 

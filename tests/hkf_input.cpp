@@ -4,7 +4,7 @@
 // The data stored by the extension are compared with the SUPCRT92 data built
 // into the hkf library (an independent reference): taken directly with
 // -supcrt, and given as SUPCRT92's printed values or in SI with -parameters.
-// The input errors are tested by bad_input.sh.
+// The input errors are tested by bad_input.py.
 //
 // Usage: test_hkf_input DATABASE
 

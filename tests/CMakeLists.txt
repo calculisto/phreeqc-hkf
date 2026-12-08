@@ -59,26 +59,30 @@ add_test(NAME calculisto.activity
   COMMAND test_activity "${PROJECT_SOURCE_DIR}/phreeqc3/database"
     "${PROJECT_SOURCE_DIR}/database/hkf.dat"
 )
-add_test(NAME calculisto.same_outputs
-  COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/same_outputs.sh"
-    $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
-    "${CMAKE_CURRENT_BINARY_DIR}/same_outputs"
-)
-add_test(NAME calculisto.bad_input
-  COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/bad_input.sh"
-    $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
-    "${CMAKE_CURRENT_BINARY_DIR}/bad_input"
-)
 set_tests_properties(calculisto.lifetime calculisto.water
   calculisto.hkf_input calculisto.hkf_logk calculisto.hkf_volumes
-  calculisto.activity calculisto.same_outputs
-  calculisto.bad_input
+  calculisto.activity
   PROPERTIES LABELS calculisto
 )
 
-# The databases converted by the Python tools are validated in Python.
+# The tests that run the phreeqc executable, and those of the databases
+# converted by the Python tools, are in Python.
 find_package(Python3 COMPONENTS Interpreter)
 if(Python3_FOUND)
+  add_test(NAME calculisto.same_outputs
+    COMMAND Python3::Interpreter -I -B
+      "${CMAKE_CURRENT_SOURCE_DIR}/same_outputs.py"
+      $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/same_outputs"
+  )
+  add_test(NAME calculisto.bad_input
+    COMMAND Python3::Interpreter -I -B
+      "${CMAKE_CURRENT_SOURCE_DIR}/bad_input.py"
+      $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
+      "${CMAKE_CURRENT_BINARY_DIR}/bad_input"
+  )
+  set_tests_properties(calculisto.same_outputs calculisto.bad_input
+    PROPERTIES LABELS calculisto)
   add_test(NAME calculisto.thermoddem
     COMMAND Python3::Interpreter -I -B
       "${CMAKE_CURRENT_SOURCE_DIR}/thermoddem.py"
@@ -95,6 +99,7 @@ if(Python3_FOUND)
   set_tests_properties(calculisto.thermoddem calculisto.hkf_dat
     PROPERTIES LABELS calculisto SKIP_RETURN_CODE 77)
 else()
-  message(WARNING "Python 3 not found: the tests calculisto.thermoddem and
-    calculisto.hkf_dat are not run.")
+  message(WARNING "Python 3 not found: the tests calculisto.same_outputs,
+    calculisto.bad_input, calculisto.thermoddem and calculisto.hkf_dat are
+    not run.")
 endif()
