@@ -1,4 +1,4 @@
-# Figures of example 1 (see examples/run.sh): `work` is the directory of the
+# Figures of example 1 (see examples/run.py): `work` is the directory of the
 # runs, with one subdirectory per model variant.
 #
 # Columns of depth.sel: 1 P (atm), 2 depth (m), 3 pH, 4 density, 5 SI

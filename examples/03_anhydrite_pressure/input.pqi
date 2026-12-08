@@ -12,7 +12,7 @@
 # (pressure dependence of log K), which depend on the compressibility and the
 # dielectric constant of water: the water models differ there.
 #
-# The water model is set by the runner (examples/run.sh), before this input.
+# The water model is set by the runner (examples/run.py), before this input.
 
 SELECTED_OUTPUT 1
     -file       solubility.sel

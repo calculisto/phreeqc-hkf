@@ -6,7 +6,7 @@
 # saturation of calcite and aragonite decreases with depth, which controls the
 # depth below which carbonates dissolve (lysocline).
 #
-# The water model is set by the runner (examples/run.sh), before this input.
+# The water model is set by the runner (examples/run.py), before this input.
 
 SOLUTION 1  Seawater, Nordstrom et al. (1979)
     units       ppm

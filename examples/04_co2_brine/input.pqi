@@ -12,7 +12,7 @@
 # Poynting effect), the molar volumes of the aqueous species (pressure
 # dependence of log K) and the activity coefficients.
 #
-# The water model is set by the runner (examples/run.sh), before this input.
+# The water model is set by the runner (examples/run.py), before this input.
 
 PRINT
     -warnings   0

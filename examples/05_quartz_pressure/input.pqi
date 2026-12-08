@@ -13,7 +13,7 @@
 # default pe of 4, pure water defined directly at 500 C does not converge.
 #
 # phreeqc.dat's log K of quartz, fitted below 300 C, and PHREEQC's water
-# model, limited to 350 C, cannot be used here: the runner (examples/run.sh)
+# model, limited to 350 C, cannot be used here: the runner (examples/run.py)
 # runs this example with the HKF variants only (file `variants`).
 #
 # Pressures: 5 to 20 kbar, given in atm (1 kbar = 986.92 atm).

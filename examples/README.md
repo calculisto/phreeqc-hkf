@@ -73,8 +73,8 @@ and the tables of each example in one document.
 cmake --build build/current/build --target examples
 ```
 
-or, with an existing build, `examples/run.sh PHREEQC [WORK_DIR]`. It requires
-gnuplot and Python 3. The runs are made in `WORK_DIR` (by default
+or, with an existing build, `python3 examples/run.py PHREEQC [WORK_DIR]`. It
+requires gnuplot and Python 3. The runs are made in `WORK_DIR` (by default
 `build/examples`), one directory per example and model variant.
 
 The results are regenerated, and committed, whenever the models change (at the

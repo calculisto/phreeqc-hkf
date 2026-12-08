@@ -1,5 +1,5 @@
-# Figures of the tutorials (see tutorials/run.sh): `work` is the directory of
-# the runs, with one subdirectory per step (all of them: run.sh does not
+# Figures of the tutorials (see tutorials/run.py): `work` is the directory of
+# the runs, with one subdirectory per step (all of them: run.py does not
 # regenerate the figures when a step is skipped).
 #
 # Columns of results.sel: 1 T, 2 P, 3 density of water, 4 density of the

@@ -58,20 +58,25 @@ add_subdirectory(tools/thermoddem)
 # The examples (examples/README.md): runs them with each model and regenerates
 # their figures and tables (requires gnuplot and Python 3). Not built by
 # default.
-add_custom_target(examples
-  COMMAND "${PROJECT_SOURCE_DIR}/examples/run.sh" $<TARGET_FILE:phreeqc>
-    "${CMAKE_BINARY_DIR}/examples"
-  DEPENDS phreeqc
-  WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-  USES_TERMINAL
-)
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_FOUND)
+  add_custom_target(examples
+    COMMAND Python3::Interpreter -I -B
+      "${PROJECT_SOURCE_DIR}/examples/run.py" $<TARGET_FILE:phreeqc>
+      "${CMAKE_BINARY_DIR}/examples"
+    DEPENDS phreeqc
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+    USES_TERMINAL
+  )
 
-# The tutorials (tutorials/README.md): runs them and regenerates their tables
-# (requires Python 3). Not built by default.
-add_custom_target(tutorials
-  COMMAND "${PROJECT_SOURCE_DIR}/tutorials/run.sh" $<TARGET_FILE:phreeqc>
-    "${CMAKE_BINARY_DIR}/tutorials"
-  DEPENDS phreeqc
-  WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-  USES_TERMINAL
-)
+  # The tutorials (tutorials/README.md): runs them and regenerates their
+  # tables and figures (requires gnuplot and Python 3). Not built by default.
+  add_custom_target(tutorials
+    COMMAND Python3::Interpreter -I -B
+      "${PROJECT_SOURCE_DIR}/tutorials/run.py" $<TARGET_FILE:phreeqc>
+      "${CMAKE_BINARY_DIR}/tutorials"
+    DEPENDS phreeqc
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+    USES_TERMINAL
+  )
+endif()

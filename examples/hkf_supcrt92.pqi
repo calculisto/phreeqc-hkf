@@ -1,5 +1,5 @@
 # HKF data from SUPCRT92 for the species and phases of phreeqc.dat and
-# pitzer.dat that SUPCRT92 has (the "hkf" variant of examples/run.sh, which
+# pitzer.dat that SUPCRT92 has (the "hkf" variant of examples/run.py, which
 # puts these blocks before each example's input, after the water model).
 #
 # Derived from database/hkf.dat: each species or phase of phreeqc.dat or

@@ -9,7 +9,7 @@
 # 350 C is the upper limit of PHREEQC's own water properties. Close to the
 # critical point of water (374 C), both models break down (see README.md).
 #
-# The water model is set by the runner (examples/run.sh), before this input.
+# The water model is set by the runner (examples/run.py), before this input.
 
 SOLUTION 1  Synthetic geothermal brine
     units       mmol/kgw

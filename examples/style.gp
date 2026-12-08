@@ -1,6 +1,6 @@
 # Common style of the examples' figures (loaded by each plot.gp).
 #
-# One color per model variant (see examples/run.sh), the same in every
+# One color per model variant (see examples/run.py), the same in every
 # figure; measurements are black points.
 
 set terminal svg size 900,560 dynamic enhanced font 'Helvetica,13' background '#ffffff'

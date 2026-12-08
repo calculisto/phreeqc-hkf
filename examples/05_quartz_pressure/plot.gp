@@ -1,4 +1,4 @@
-# Figure of example 5 (see examples/run.sh): `work` is the directory of the
+# Figure of example 5 (see examples/run.py): `work` is the directory of the
 # runs, with one subdirectory per model variant (not PHREEQC's own models,
 # see the file `variants`).
 #

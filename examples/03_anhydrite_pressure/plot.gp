@@ -1,4 +1,4 @@
-# Figures of example 3 (see examples/run.sh): `work` is the directory of the
+# Figures of example 3 (see examples/run.py): `work` is the directory of the
 # runs, with one subdirectory per model variant.
 #
 # Columns of solubility.sel: 1 T, 2 P, 3 NaCl, 4 CaSO4 (mol/kgw).

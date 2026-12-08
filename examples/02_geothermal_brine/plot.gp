@@ -1,4 +1,4 @@
-# Figures of example 2 (see examples/run.sh): `work` is the directory of the
+# Figures of example 2 (see examples/run.py): `work` is the directory of the
 # runs, with one subdirectory per model variant. The water properties are
 # those of PHREEQC and IAPWS-95 (the HKF variants use IAPWS water too).
 #
