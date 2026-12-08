@@ -19,6 +19,10 @@ include(GNUInstallDirs)
 # editors and language servers; see doc/documentation.md.
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# The test mode (option PHREEQC_HKF_STRICT): sanitizers, and warnings as
+# errors for our code. Before PHREEQC, whose sources are also sanitized.
+include(cmake/strict.cmake)
+
 # The calculisto libraries used by the extension, its tests and tools: the
 # installed ones if their versions are compatible, otherwise downloaded. hkf
 # brings iapws, which the extension also uses directly; both bring their own

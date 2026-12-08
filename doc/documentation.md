@@ -118,6 +118,15 @@ cd build/current/build
 ctest -L calculisto --output-on-failure
 ```
 
+The test mode, configured with `-DPHREEQC_HKF_STRICT=ON`
+(`cmake/strict.cmake`), builds everything, PHREEQC's sources included, with
+the address and undefined behavior sanitizers (only the address sanitizer on
+Windows), and our code (`src/calculisto/`, `tests/`, `tools/`) with warnings
+as errors, with the flags of the calculisto libraries. PHREEQC's own leaks
+when a `Phreeqc` instance is copied are ignored
+(`tests/lsan_suppressions.txt`). The executable built for use stays without
+the sanitizers: the option is off by default.
+
 | Test | File | What it checks |
 |---|---|---|
 | `calculisto.lifetime` | `tests/lifetime.cpp` | the extension is created by a `CALCULISTO_` keyword (in the database or the input), kept across simulations, copied with the `Phreeqc` instance, reset when a database is loaded, and destroyed by assignment (which calls `clean_up`) |

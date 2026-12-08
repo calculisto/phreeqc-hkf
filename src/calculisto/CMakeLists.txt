@@ -16,6 +16,7 @@ add_library(calculisto_phreeqc STATIC
 )
 target_compile_features(calculisto_phreeqc PRIVATE cxx_std_23)
 set_target_properties(calculisto_phreeqc PROPERTIES CXX_EXTENSIONS OFF)
+phreeqc_hkf_strict(calculisto_phreeqc)
 target_include_directories(calculisto_phreeqc PRIVATE
   $<TARGET_PROPERTY:phreeqc,INCLUDE_DIRECTORIES>
 )

@@ -22,6 +22,7 @@ foreach(test lifetime water hkf_input hkf_logk hkf_volumes activity)
   add_executable(test_${test} ${test}.cpp $<TARGET_OBJECTS:phreeqc_objects>)
   target_compile_features(test_${test} PRIVATE cxx_std_23)
   set_target_properties(test_${test} PROPERTIES CXX_EXTENSIONS OFF)
+  phreeqc_hkf_strict(test_${test})
   target_include_directories(test_${test} PRIVATE
     $<TARGET_PROPERTY:phreeqc,INCLUDE_DIRECTORIES>
     "${PROJECT_SOURCE_DIR}/src/calculisto"
@@ -113,4 +114,22 @@ else()
   message(WARNING "Python 3 not found: the tests calculisto.same_outputs,
     calculisto.bad_input, calculisto.install, calculisto.thermoddem and
     calculisto.hkf_dat are not run.")
+endif()
+
+# The test mode (cmake/strict.cmake): the environment of the sanitizers, for
+# every test of this directory (and the phreeqc executable they run).
+if(PHREEQC_HKF_STRICT)
+  get_property(calculisto_tests DIRECTORY PROPERTY TESTS)
+  # PHREEQC 3.9.0 leaks when a Phreeqc instance is copied (see
+  # lsan_suppressions.txt): the leak sanitizer (Linux) ignores these leaks.
+  set(suppressions "${CMAKE_CURRENT_SOURCE_DIR}/lsan_suppressions.txt")
+  set_property(TEST ${calculisto_tests} APPEND PROPERTY ENVIRONMENT
+    "LSAN_OPTIONS=suppressions=${suppressions}"
+  )
+  # On Windows, the address sanitizer's DLL.
+  if(phreeqc_hkf_asan_directory)
+    set_property(TEST ${calculisto_tests} PROPERTY ENVIRONMENT_MODIFICATION
+      "PATH=path_list_prepend:${phreeqc_hkf_asan_directory}"
+    )
+  endif()
 endif()

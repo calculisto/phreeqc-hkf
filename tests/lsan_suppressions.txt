@@ -1,0 +1,11 @@
+# Leaks of PHREEQC 3.9.0 that the leak sanitizer ignores in the tests (see
+# tests/CMakeLists.txt). They happen when a Phreeqc instance is copied (copy
+# constructor and operator=), which calculisto.lifetime does:
+# - Phreeqc::InternalCopy copies each rate with
+#   rates.push_back (*rate_copy (...)): the rate that rate_copy allocates is
+#   never deleted (structures.cpp);
+# - the copy calls initialize (), whose user_print = new rate (mainsubs.cpp)
+#   is replaced without being deleted.
+# Neither rate_copy nor initialize calls the extension.
+leak:Phreeqc::rate_copy
+leak:Phreeqc::initialize
