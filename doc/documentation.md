@@ -38,8 +38,6 @@ does not use: every library is pinned once in `external/calculisto/`. Avoid
 |---|---|
 | CMake 3.25 or later | the build; it downloads the calculisto libraries at the first configuration (network access needed, unless they are installed) |
 | a C++23 compiler (GCC 14 or Clang 18 and later; GCC 16 is used) | the extension; PHREEQC's own sources keep their C++ standard and flags |
-| [fmt](https://github.com/fmtlib/fmt) | the calculisto libraries |
-| [Eigen](https://eigen.tuxfamily.org) 3 or later (found as `Eigen3`; 5.0.1 in development) | the calculisto libraries |
 | Python 3 (standard library only) | the database converters and reports (`tools/thermoddem/`, `tools/supcrt92/`, `tools/databases/`), their tests (`calculisto.thermoddem`, `calculisto.hkf_dat`, skipped without it), the tables of the tutorials and examples |
 | gnuplot | the figures of the tutorials and examples |
 

@@ -544,7 +544,7 @@ Implementation notes (checked with the libraries before Phase 2):
   one it computes for the solution.
 - The libraries' iteration failures are turned into PHREEQC error messages.
 - The extension links hkf and iapws (`calculisto::hkf`,
-  `calculisto::iapws`, which bring their dependencies), and Eigen 3.
+  `calculisto::iapws`, which bring their dependencies).
 - The last results are cached (`extension.h`), the calculations being
   iterative: pure water's saturation per T, the solution's per (T, a_w),
   the density per (T, P).

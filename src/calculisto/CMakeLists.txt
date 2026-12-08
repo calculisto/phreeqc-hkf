@@ -24,13 +24,11 @@ target_compile_definitions(calculisto_phreeqc PRIVATE
 )
 
 # The calculisto libraries hkf and iapws (header-only, see the top-level
-# CMakeLists.txt) and Eigen (3 or later). The sources that use them (water.cpp,
-# hkf_data.cpp, hkf_logk.cpp) do not include Phreeqc.h, whose pi macro clashes
-# with std::numbers::pi; extension.h includes only hkf's database.hpp (data
-# types).
-find_package(Eigen3 REQUIRED NO_MODULE)
+# CMakeLists.txt). The sources that use them (water.cpp, hkf_data.cpp,
+# hkf_logk.cpp) do not include Phreeqc.h, whose pi macro clashes with
+# std::numbers::pi; extension.h includes only hkf's database.hpp (data types).
 target_link_libraries(calculisto_phreeqc PRIVATE
-  calculisto::hkf calculisto::iapws Eigen3::Eigen
+  calculisto::hkf calculisto::iapws
 )
 
 # PHREEQC's sources include "calculisto/hooks.h" and call the hooks.

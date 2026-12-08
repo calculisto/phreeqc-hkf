@@ -43,18 +43,6 @@ jobs:
           fetch-depth: 0
           submodules: true
 
-      # Eigen, and fmt's headers, which auto_diff includes. Ubuntu's fmt 9.1
-      # lacks fmt::println, which auto_diff names (measured): fmt 12.2.1's
-      # headers instead, on the include path. Neither is needed once the
-      # extension uses hkf 0.1.0.
-      - name: Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes libeigen3-dev
-          git clone --quiet --depth 1 --branch 12.2.1 \
-            https://github.com/fmtlib/fmt.git "$RUNNER_TEMP/fmt"
-          echo "CPLUS_INCLUDE_PATH=$RUNNER_TEMP/fmt/include" >> "$GITHUB_ENV"
-
       - name: Versions
         run: |
           "$CXX" --version
