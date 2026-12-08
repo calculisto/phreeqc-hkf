@@ -182,7 +182,9 @@ namespace
         for (int i = 0; i < 200; ++i)
         {
             double next;
-            double rho;
+            // Initialized for MSVC, whose C4701 doesn't see that rho is set
+            // where liquid is true.
+            double rho = 0.;
             bool liquid = true;
             try
             {
