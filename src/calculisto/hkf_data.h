@@ -9,8 +9,7 @@
 // This file does not include Phreeqc.h (whose pi macro clashes with
 // std::numbers::pi).
 
-#ifndef CALCULISTO_PHREEQC_HKF_DATA_H
-#define CALCULISTO_PHREEQC_HKF_DATA_H
+#pragma once
 
 #include <map>
 #include <stdexcept>
@@ -116,5 +115,3 @@ namespace calculisto::phreeqc::hkf_data
     // SUPCRT92's convention for water: name must be "H2O".
     water_reference supcrt92_water (const std::string& name);
 } // namespace calculisto::phreeqc::hkf_data
-
-#endif

@@ -2,9 +2,9 @@
 // models (see water.h). This file must not include Phreeqc.h.
 
 #include "water.h"
+#include "messages.h"
 
 #include <cmath>
-#include <cstdio>
 #include <numbers>
 #include <string>
 
@@ -22,22 +22,6 @@ namespace
     namespace iapws = calculisto::thermodynamics::iapws;
     namespace dielectric =
         calculisto::thermodynamics::hkf::dielectric_constant;
-
-    // A number for a message.
-    std::string
-    num (double x)
-    {
-        char buffer[32];
-        std::snprintf (buffer, sizeof buffer, "%.6g", x);
-        return buffer;
-    }
-
-    std::string
-    at (double T, double P)
-    {
-        return " (T = " + num (T - 273.15) + " C, P = " + num (P / 101325.)
-            + " atm)";
-    }
 
     // Density by Newton's method from the given starting point.
     double
@@ -120,7 +104,7 @@ namespace
         catch (...)
         {
             throw failure_e ("IAPWS-95: no convergence of the saturation "
-                "pressure at T = " + num (T - 273.15) + " C.");
+                "pressure at T = " + num (T - kelvin) + " C.");
         }
     }
 
@@ -249,7 +233,7 @@ namespace
         // part, at the density of the ideal gas at 1 atm.
         const double R = iapws::massic_gas_constant;
         const double rho_l = density (T, P, sat);
-        const double delta_ig = 101325. / (R * T) / critical_density;
+        const double delta_ig = atm / (R * T) / critical_density;
         const double tau = critical_temperature / T;
         const double g_ig = (1. + iapws::r6::detail::phi_0 (delta_ig, tau)) * R * T;
         return (g_ig - massic_gibbs (T, rho_l)) / (R * T * std::numbers::ln10);

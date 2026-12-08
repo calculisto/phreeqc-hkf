@@ -1,6 +1,7 @@
 // Standard Gibbs energies from the HKF data (see hkf_logk.h).
 
 #include "hkf_logk.h"
+#include "messages.h"
 
 #include <cmath>
 #include <optional>
@@ -18,7 +19,6 @@ namespace
     namespace hkf = calculisto::thermodynamics::hkf;
 
     constexpr double joule_per_calorie = 4.184;
-    constexpr double atm = 101325.;     // Pa
 
     // SUPCRT92's water (h2o92d.f, tpset and triple): Helgeson and Kirkham's
     // (1974) values at the triple point, J/g, and SUPCRT92's molar mass

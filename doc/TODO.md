@@ -512,8 +512,9 @@ Below, their reasons and the alternatives rejected.
       were fitted with −56687 cal/mol (9.2 cal/mol lower). The extension does
       not use it ("Computing log K with HKF" in `plan.md`), but `hkf`'s
       reaction code does: take the reference values as a parameter in `hkf`.
-      Minor: its G uses s + 3.51562 kJ/kg/K and its S s + 3.515615 (9·10⁻⁵
-      J/mol/K, negligible).
+      (Its G and S now use the same entropy offset, 3.5156150 kJ/kg/K, since
+      hkf 0.1.0; the offsets of water are to be checked across the
+      calculisto projects, `doc/models.md` in `hkf`.)
 
 ### Upstream reports (USGS)
 

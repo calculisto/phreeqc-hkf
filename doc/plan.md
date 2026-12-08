@@ -245,7 +245,7 @@ silently ineffective without `-use_phreeqc_dha_dhb true`.)
 ```
 phreeqc3/src/              ← subtree: small hook patches only (116 lines, PATCHES.md)
 src/calculisto/            ← all new code (C++23)
-   hooks.h                 ← small header included by PHREEQC, compatible with its C++ standard
+   hooks.h                 ← small header included by PHREEQC, without calculisto headers
    access.h                ← the only access to Phreeqc's protected members (friend class)
    extension.{h,cpp}       ← one object per Phreeqc instance: the selected models, and
                              the hooks
@@ -254,6 +254,7 @@ src/calculisto/            ← all new code (C++23)
    hkf_logk.{h,cpp}        ← Gibbs energies and molar volumes from the HKF data,
                              cached per state of water; the activity model's parameters
    read_keywords.cpp       ← parsers of the CALCULISTO_ keyword blocks
+   messages.h              ← units and numbers in messages, without PHREEQC
 database/hkf.dat           ← standalone HKF database from SUPCRT92 (generated)
 database/thermoddem.dat    ← standalone HKF database from Thermoddem (generated,
                              not in git, see TODO.md, question 3)

@@ -10,41 +10,21 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdio>
 #include <cstring>
 #include <string>
 #include <variant>
 #include <vector>
 
 #include "access.h"
+#include "messages.h"
 
 namespace calculisto::phreeqc
 {
 namespace
 {
-    constexpr double atm = 101325.;     // Pa
-    constexpr double kelvin = 273.15;
-
     // Relative margin below the saturation pressure of pure water beyond which
     // the water properties are reported as those of metastable liquid water.
     constexpr double metastable_margin = 1e-3;
-
-    // A number for a message.
-    std::string
-    num (double x)
-    {
-        char buffer[32];
-        std::snprintf (buffer, sizeof buffer, "%.6g", x);
-        return buffer;
-    }
-
-    // " at T = ... C, P = ... atm"
-    std::string
-    at (double T, double P)
-    {
-        return " (T = " + num (T - kelvin) + " C, P = " + num (P / atm)
-            + " atm)";
-    }
 
     // Comparisons with the limits of validity ranges, with a relative
     // tolerance: a limit given in bar or C is reached from an input in atm
@@ -657,7 +637,7 @@ namespace
         // dielectric constant of Sverjensky et al. (2014). Beyond it, the
         // IAPWS dielectric constant becomes meaningless (at 25 C it falls
         // from 164 at 6 GPa to 0.006 at 20 GPa).
-        constexpr double max_atm = 6000e6 / 101325.;
+        constexpr double max_atm = 6000e6 / atm;
         const extension* e = access::ext (p);
         return e && e->eos != water_eos::phreeqc ? max_atm : phreeqc_max;
     }

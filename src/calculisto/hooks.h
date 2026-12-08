@@ -1,9 +1,10 @@
 // Interface between PHREEQC and the calculisto extension.
 //
-// This header is included by PHREEQC's own sources (through Phreeqc.h), which
-// are compiled with PHREEQC's C++ standard (C++11): it must stay valid C++11
-// and must not include any calculisto header. The extension itself is
-// compiled separately, in C++23 (see src/calculisto/CMakeLists.txt).
+// This header is included by PHREEQC's own sources (through Phreeqc.h): it
+// must not include any calculisto header, whose names would meet PHREEQC's
+// macros (such as pi). The extension is a separate library (see
+// src/calculisto/CMakeLists.txt); both are compiled in C++23 (see the
+// top-level CMakeLists.txt).
 //
 // PHREEQC holds the extension through an opaque pointer, which is null as long
 // as no CALCULISTO_ keyword has been read: PHREEQC then behaves exactly as the
@@ -13,8 +14,7 @@
 // Every line of PHREEQC that calls into this header is marked "// calculisto"
 // and listed in PATCHES.md.
 
-#ifndef CALCULISTO_PHREEQC_HOOKS_H
-#define CALCULISTO_PHREEQC_HOOKS_H
+#pragma once
 
 #include <cstddef>
 #include "phrqtype.h"
@@ -24,9 +24,7 @@ class CReaction;
 class reaction_temp;
 class species;
 
-namespace calculisto
-{
-namespace phreeqc
+namespace calculisto::phreeqc
 {
     // The extension: the models selected with the CALCULISTO_ keywords, and
     // their data. Defined in extension.h, never complete in PHREEQC's sources.
@@ -123,7 +121,4 @@ namespace phreeqc
     // is 0, so that Phreeqc::k_temp must not skip it on a pressure-only
     // change.
     bool logk_depends_on_pressure (const Phreeqc& p);
-} // namespace phreeqc
-} // namespace calculisto
-
-#endif // CALCULISTO_PHREEQC_HOOKS_H
+} // namespace calculisto::phreeqc
