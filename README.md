@@ -76,10 +76,9 @@ log K, and the output warns about it.
 ## Getting started
 
 ```sh
-# get the sources and the libraries they use
+# get the sources
 git clone https://github.com/calculisto/phreeqc-hkf.git
 cd phreeqc-hkf
-git submodule update --init
 
 # build
 cmake -S . -B build/current/build
@@ -130,7 +129,6 @@ See [doc/TODO.md](doc/TODO.md).
 |---|---|
 | `phreeqc3/` | PHREEQC's sources (git subtree), with small marked patches |
 | `src/calculisto/` | the extension |
-| `external/calculisto/` | earlier versions of the IAPWS and HKF libraries and their dependencies (git submodules), no longer used |
 | `database/` | `hkf.dat` (and `thermoddem.dat`, once made) |
 | `tests/` | the extension's tests (`ctest -L calculisto`) |
 | `tools/` | the database generators and the regression check |

@@ -258,10 +258,6 @@ database/hkf.dat           ← standalone HKF database from SUPCRT92 (generated)
 database/thermoddem.dat    ← standalone HKF database from Thermoddem (generated,
                              not in git, see TODO.md, question 3)
 assets/                    ← the source databases: sprons92.dat, Thermoddem's XML
-external/calculisto/       ← earlier versions of hkf, iapws, root_finding,
-                             auto_diff, finite_difference, array (submodules,
-                             no longer used; hkf and iapws are downloaded by
-                             CMake, FetchContent)
 tools/supcrt92/            ← generator of hkf.dat (supcrt92_to_dat.py, sprons92.py)
 tools/thermoddem/          ← converter of thermoddem.dat (thermoddem_to_dat.py,
                              thermoddem.py), report thermoddem_fixme.md (report.py,
@@ -830,7 +826,7 @@ that the figures match the code.
    1.8 % at 100 to 1000 atm (`water_comparison.md`), log K of `H2O(g)`
    within 0.02.
 3. **HKF log K**: aqueous species, then minerals and gases, against SUPCRT92
-   (planned with `external/calculisto/hkf/tests/supcrt_results.hpp`), with
+   (planned with hkf's `tests/supcrt_results.hpp`), with
    tolerances for the water models (Haar-Gallagher-Kell in SUPCRT92,
    IAPWS-95 in `hkf`); the equilibrium, printed saturation indices, Basic
    `SI()` and `LK_PHASE()` and solid solutions use the same log K.

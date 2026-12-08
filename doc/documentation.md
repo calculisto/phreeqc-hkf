@@ -13,24 +13,12 @@ The project combines code from several sources:
 - the calculisto libraries `hkf` and `iapws` (header-only), and theirs
   (`array`, `root_finding`, `automatic_differentiation`): CMake downloads
   them when the project is configured (`FetchContent`, pinned to release
-  tags), unless compatible versions are installed;
-- `external/calculisto/`: earlier versions of these libraries, as **git
-  submodules**, which the build no longer uses.
+  tags), unless compatible versions are installed.
 
 ```sh
 git clone https://github.com/calculisto/phreeqc-hkf.git
 cd phreeqc-hkf
-git submodule update --init
 ```
-
-When a pull changes the pinned submodule versions, run
-`git submodule update --init` again.
-
-**Do not fetch the submodules recursively.** Each calculisto library holds
-nested copies of the others (under `git_submodules/`), which this project
-does not use: every library is pinned once in `external/calculisto/`. Avoid
-`git clone --recurse-submodules`, `git submodule update --recursive` and the
-`submodule.recurse` setting.
 
 ### Requirements
 

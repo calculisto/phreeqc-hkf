@@ -96,7 +96,7 @@ off their log K points, 20 implausible mineral Cp°.
       and `doc/missing_data.md` (Thermoddem's entries and some values),
       `tests/hkf_dat.py` (SUPCRT92 log K), `tests/hkf_input.cpp`
       (`sprons92.dat` values), `tests/hkf_volumes.cpp` (SUPCRT92's results),
-      the `hkf` submodule (`database_supcrt92_prons.hpp`, all of
+      the `hkf` library (`database_supcrt92_prons.hpp`, all of
       `sprons92.dat`); and `database/thermoddem.dat` is in `main`'s history
       (added by aee817a2, removed later).
 

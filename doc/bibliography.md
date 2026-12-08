@@ -2,7 +2,7 @@
 
 The papers this project relies on: what each brings, what it supersedes, and
 what was implemented from it, here or in the calculisto libraries
-(`external/calculisto/iapws` and `external/calculisto/hkf`). How far each
+(`iapws` and `hkf`). How far each
 was read: **studied** (the relevant sections, compared with the code),
 **consulted** (specific passages, tables or equations), **skimmed**
 (abstract and introduction), **not read** (known through other papers or the

@@ -36,12 +36,10 @@ jobs:
       CXX: ${{ matrix.cxx }}
     steps:
       # The full history: the regression check builds the reference from
-      # the latest subtree squash commit of phreeqc3/. The submodules are
-      # not fetched recursively (doc/documentation.md).
+      # the latest subtree squash commit of phreeqc3/.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          submodules: true
 
       - name: Versions
         run: |
