@@ -1,0 +1,80 @@
+# Continuous integration: builds PHREEQC with the calculisto extension, runs
+# the extension's tests, and checks that PHREEQC's own results are unchanged
+# (the regression check, doc/documentation.md). One job per compiler, each
+# building PHREEQC twice (the reference and the current tree).
+#
+# The tests that need the source databases (calculisto.hkf_dat,
+# calculisto.thermoddem) are skipped: assets/ is not in the repository.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # g++ 14, not the runner's default g++ 13 (see "Known issues of
+          # the platforms" in the calculisto projects' CLAUDE.md).
+          - name: gcc
+            cc: gcc-14
+            cxx: g++-14
+          - name: clang
+            cc: clang
+            cxx: clang++
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+    steps:
+      # The full history: the regression check builds the reference from
+      # the latest subtree squash commit of phreeqc3/. The submodules are
+      # not fetched recursively (doc/documentation.md).
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+
+      # Eigen, and fmt's headers, which auto_diff includes. Ubuntu's fmt 9.1
+      # lacks fmt::println, which auto_diff names (measured): fmt 12.2.1's
+      # headers instead, on the include path. Neither is needed once the
+      # extension uses hkf 0.1.0.
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes libeigen3-dev
+          git clone --quiet --depth 1 --branch 12.2.1 \
+            https://github.com/fmtlib/fmt.git "$RUNNER_TEMP/fmt"
+          echo "CPLUS_INCLUDE_PATH=$RUNNER_TEMP/fmt/include" >> "$GITHUB_ENV"
+
+      - name: Versions
+        run: |
+          "$CXX" --version
+          cmake --version
+
+      # Builds the reference and the current tree, runs every test case of
+      # both (and the extension's tests in the current one), and compares
+      # their outputs.
+      - name: Regression check
+        run: tools/regression/regression.sh all
+
+      - name: Tests of the extension
+        working-directory: build/current/build
+        run: ctest -L calculisto --output-on-failure
+
+      - name: Logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: logs-${{ matrix.name }}
+          path: |
+            build/*/*.log
+            build/*/*.txt

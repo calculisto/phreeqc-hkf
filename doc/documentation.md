@@ -175,3 +175,14 @@ With these exclusions, three runs of the reference gave identical results.
 The output files committed by the USGS in `phreeqc3/mytest` cannot serve as
 reference: they were produced with other compilers, and 287 of 475 differ
 from ours (for example in the order of species with equal values).
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every push and pull request, on Ubuntu
+24.04, with g++ 14 and with clang. Each job runs the regression check
+(`tools/regression/regression.sh all`), which builds PHREEQC twice, the
+reference and the current tree, and then the extension's tests
+(`ctest -L calculisto`). The tests that need the source databases,
+`calculisto.hkf_dat` and `calculisto.thermoddem`, are skipped there:
+`assets/` is not in the repository. When a job fails, its build and test
+logs are kept as an artifact of the run.
