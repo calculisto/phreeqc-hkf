@@ -320,13 +320,27 @@ namespace
                 "    -fixed_volume\n    -temperature 100\n    CO2(g) 0\n"
                 "    H2O(g) 0\nREACTION 1\n    CO2 1\n    0 32*1\n"
                 "INCREMENTAL_REACTIONS true\nEND\n";
+            // The number of errors and of warnings, and the last pressure, in
+            // the messages: PHREEQC's own path to its limit depends on the
+            // convergence of its numerical method.
+            const auto outcome = [] (instance& i, int errors)
+            {
+                return " (" + std::to_string (errors) + " errors, "
+                    + std::to_string (i.count ("Program limit"))
+                    + " warnings, " + exact_to_string (access::patm_x (*i))
+                    + " atm)";
+            };
             instance a (phreeqc_dat);
-            check (a.run (co2) != 0 && a.count ("Program limit") > 0,
-                "without the extension: the gas phase stops at 1500 atm");
+            const int errors_a = a.run (co2);
+            check (errors_a != 0 && a.count ("Program limit") > 0,
+                "without the extension: the gas phase stops at 1500 atm"
+                + outcome (a, errors_a));
             instance b (phreeqc_dat);
-            check (b.run ("CALCULISTO_WATER_MODEL\n    -eos phreeqc\nEND\n"
-                + co2) != 0 && b.count ("Program limit") > 0,
-                "PHREEQC's water model: the gas phase stops at 1500 atm");
+            const int errors_b = b.run (
+                "CALCULISTO_WATER_MODEL\n    -eos phreeqc\nEND\n" + co2);
+            check (errors_b != 0 && b.count ("Program limit") > 0,
+                "PHREEQC's water model: the gas phase stops at 1500 atm"
+                + outcome (b, errors_b));
             instance c (phreeqc_dat);
             const bool ok = c.run (iapws + co2) == 0;
             const double P = access::patm_x (*c);
