@@ -3,7 +3,7 @@
 // This header is included by PHREEQC's own sources (through Phreeqc.h), which
 // are compiled with PHREEQC's C++ standard (C++11): it must stay valid C++11
 // and must not include any calculisto header. The extension itself is
-// compiled separately, in C++26 (see src/calculisto/CMakeLists.txt).
+// compiled separately, in C++23 (see src/calculisto/CMakeLists.txt).
 //
 // PHREEQC holds the extension through an opaque pointer, which is null as long
 // as no CALCULISTO_ keyword has been read: PHREEQC then behaves exactly as the

@@ -31,8 +31,8 @@ namespace
     std::string
     solution (double tc, double pa, const std::string& extra = "")
     {
-        return "SOLUTION 1\n    temp " + std::to_string (tc) + "\n    pressure "
-            + std::to_string (pa) + "\n" + extra + "END\n";
+        return "SOLUTION 1\n    temp " + exact_to_string (tc)
+            + "\n    pressure " + exact_to_string (pa) + "\n" + extra + "END\n";
     }
 
     // The quantities derived from the dielectric constant, with the formulas
@@ -69,7 +69,7 @@ namespace
         for (const auto& s : sat)
         {
             const auto r = water::saturation (s.T);
-            const std::string at = " at " + std::to_string (s.T) + " K";
+            const std::string at = " at " + exact_to_string (s.T) + " K";
             check_close (r.pressure, s.p, 1e-7, "saturation pressure" + at);
             check_close (r.liquid_density, s.rho_l, 1e-7, "saturated liquid" + at);
             check_close (r.vapor_density, s.rho_v, 1e-6, "saturated vapor" + at);
@@ -155,8 +155,8 @@ namespace
         };
         for (const auto& s : states)
         {
-            const std::string at = " at " + std::to_string (s.tc) + " C, "
-                + std::to_string (s.pa) + " atm";
+            const std::string at = " at " + exact_to_string (s.tc) + " C, "
+                + exact_to_string (s.pa) + " atm";
             check (iapws.run (solution (s.tc, s.pa)) == 0, "run" + at);
             check (original.run (solution (s.tc, s.pa)) == 0, "original run" + at);
             Phreeqc& p = *iapws;
@@ -332,7 +332,7 @@ namespace
             const double P = access::patm_x (*c);
             check (ok && P > 2500 && c.count ("Program limit") == 0,
                 "IAPWS-95: the gas phase goes beyond 1500 atm ("
-                + std::to_string (P) + " atm)");
+                + exact_to_string (P) + " atm)");
         }
 
         std::cout << "-- LLNL-type database\n";

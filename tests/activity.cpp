@@ -43,9 +43,9 @@ CALCULISTO_ACTIVITY_MODEL
     std::string
     solution (const std::string& composition, double T = 25, double P = 1)
     {
-        return "SOLUTION 1\n    -units mol/kgw\n    -temp " + std::to_string (T)
-            + "\n    -pressure " + std::to_string (P) + "\n    pH 7\n    pe -2\n"
-            + composition + "END\n";
+        return "SOLUTION 1\n    -units mol/kgw\n    -temp "
+            + exact_to_string (T) + "\n    -pressure " + exact_to_string (P)
+            + "\n    pH 7\n    pe -2\n" + composition + "END\n";
     }
 
     void
@@ -115,7 +115,7 @@ CALCULISTO_ACTIVITY_MODEL
                  point { 4, 0.783 }, point { 6, 0.986 } })
         {
             instance i (database);
-            const std::string c = std::to_string (m);
+            const std::string c = exact_to_string (m);
             check (i.run (blocks + solution ("    Na " + c + "\n    Cl " + c
                 + "\n")) == 0, "accepted");
             const double g = std::pow (10., (find (*i, "Na+")->lg
@@ -223,7 +223,7 @@ CALCULISTO_ACTIVITY_MODEL
             const double P = access::patm_x (*i);
             check (ok && P > 300 && i.count ("Gamma of the converged") == 0,
                 "CO2 at high pressure (hkf.dat): converges, Γ consistent ("
-                + std::to_string (P) + " atm)");
+                + exact_to_string (P) + " atm)");
         }
         {
             // Pure water heated to 800 C at 5 kb with hkf.dat. Each

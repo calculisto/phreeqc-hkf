@@ -244,7 +244,7 @@ silently ineffective without `-use_phreeqc_dha_dhb true`.)
 
 ```
 phreeqc3/src/              ← subtree: small hook patches only (116 lines, PATCHES.md)
-src/calculisto/            ← all new code (C++26)
+src/calculisto/            ← all new code (C++23)
    hooks.h                 ← small header included by PHREEQC, compatible with its C++ standard
    access.h                ← the only access to Phreeqc's protected members (friend class)
    extension.{h,cpp}       ← one object per Phreeqc instance: the selected models, and
@@ -281,9 +281,9 @@ PATCHES.md                 ← every change made inside phreeqc3/
 
 PHREEQC holds the extension through an opaque pointer. `hooks.h` declares
 only its type and free functions (`copy`, `destroy`, `read_keyword`, the
-hooks), so PHREEQC's files never include C++26 code, and the type need not
+hooks), so PHREEQC's files never include C++23 code, and the type need not
 be complete where PHREEQC copies or destroys it. The extension is a static
-library compiled in C++26 with the `phreeqc` target's include directories and
+library compiled in C++23 with the `phreeqc` target's include directories and
 compile definitions (which set the layout of `Phreeqc`); PHREEQC's sources
 keep their standard and flags. `Phreeqc` has one friend,
 `calculisto::phreeqc::access` (`access.h`), which lists explicitly each

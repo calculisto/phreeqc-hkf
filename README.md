@@ -89,9 +89,9 @@ cmake --build build/current/build --parallel
 build/current/build/phreeqc3/phreeqc input.pqi output.txt database/hkf.dat
 ```
 
-Requirements: CMake 3.16, a C++26 compiler (GCC 16), fmt and Eigen 3; Python
-3 and gnuplot for the tutorials and examples. Details are in
-[doc/documentation.md](doc/documentation.md).
+Requirements: CMake 3.16, a C++23 compiler (GCC 14 or Clang 18 and later),
+fmt and Eigen 3; Python 3 and gnuplot for the tutorials and examples. Details
+are in [doc/documentation.md](doc/documentation.md).
 
 ## Documentation
 

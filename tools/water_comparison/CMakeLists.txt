@@ -7,7 +7,7 @@
 add_executable(compare_water EXCLUDE_FROM_ALL
   compare_water.cpp $<TARGET_OBJECTS:phreeqc_objects>
 )
-target_compile_features(compare_water PRIVATE cxx_std_26)
+target_compile_features(compare_water PRIVATE cxx_std_23)
 set_target_properties(compare_water PROPERTIES CXX_EXTENSIONS OFF)
 target_include_directories(compare_water PRIVATE
   $<TARGET_PROPERTY:phreeqc,INCLUDE_DIRECTORIES>

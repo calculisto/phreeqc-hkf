@@ -11,7 +11,7 @@ XML      = $(ROOT)/assets/xml_thermoddem_lvl2_no-org_10jul26.xml
 REPORT   = $(ROOT)/doc/thermoddem_fixme.md
 DATABASE = $(ROOT)/database/thermoddem.dat
 
-CXXFLAGS = -std=c++26 -O2 \
+CXXFLAGS = -std=c++23 -O2 \
 	-I$(EXTERNAL)/hkf/include \
 	-I$(EXTERNAL)/iapws/include \
 	-I$(EXTERNAL)/root_finding/include \

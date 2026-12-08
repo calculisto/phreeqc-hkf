@@ -20,7 +20,7 @@ target_compile_definitions(phreeqc_objects PRIVATE
 
 foreach(test lifetime water hkf_input hkf_logk hkf_volumes activity)
   add_executable(test_${test} ${test}.cpp $<TARGET_OBJECTS:phreeqc_objects>)
-  target_compile_features(test_${test} PRIVATE cxx_std_26)
+  target_compile_features(test_${test} PRIVATE cxx_std_23)
   set_target_properties(test_${test} PROPERTIES CXX_EXTENSIONS OFF)
   target_include_directories(test_${test} PRIVATE
     $<TARGET_PROPERTY:phreeqc,INCLUDE_DIRECTORIES>

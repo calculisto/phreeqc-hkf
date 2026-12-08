@@ -4,6 +4,7 @@
 #pragma once
 
 #include <cmath>
+#include <format>
 #include <fstream>
 #include <iostream>
 #include <memory>
@@ -16,6 +17,15 @@ namespace calculisto::phreeqc::tests
 {
     inline int failures = 0;
     constexpr double atm = 101325.;
+
+    // The shortest decimal text that reads back as x, for PHREEQC's input and
+    // the reports: std::to_string keeps only 6 decimals before C++26, which
+    // would pass PHREEQC a rounded value.
+    inline std::string
+    exact_to_string (double x)
+    {
+        return std::format ("{}", x);
+    }
 
     inline void
     check (bool condition, const std::string& what)

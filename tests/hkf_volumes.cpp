@@ -54,12 +54,12 @@ H2
     solution (double T, double P, double ca = 1e-3, double c = 1e-3,
         double cl = 0)
     {
-        std::string s = "SOLUTION 1\n    -temp " + std::to_string (T)
-            + "\n    -pressure " + std::to_string (P) + "\n    pe -2\n"
-            + "    Ca " + std::to_string (ca) + "\n    C " + std::to_string (c)
-            + "\n";
+        std::string s = "SOLUTION 1\n    -temp " + exact_to_string (T)
+            + "\n    -pressure " + exact_to_string (P) + "\n    pe -2\n"
+            + "    Ca " + exact_to_string (ca)
+            + "\n    C " + exact_to_string (c) + "\n";
         if (cl > 0)
-            s += "    Cl " + std::to_string (cl) + "\n";
+            s += "    Cl " + exact_to_string (cl) + "\n";
         return s + "END\n";
     }
 

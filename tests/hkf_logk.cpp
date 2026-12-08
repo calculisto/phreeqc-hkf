@@ -76,8 +76,8 @@ CO2(g)
     std::string
     solution (double T, double P)
     {
-        return "SOLUTION 1\n    -temp " + std::to_string (T)
-            + "\n    -pressure " + std::to_string (P)
+        return "SOLUTION 1\n    -temp " + exact_to_string (T)
+            + "\n    -pressure " + exact_to_string (P)
             + "\n    pe -2\n    Ca 1e-3\n    C 1e-3\nEND\n";
     }
 
@@ -607,8 +607,8 @@ Quartz
         for (const auto& [T, P] : { std::pair { 25., 1. }, std::pair { 200., 500. } })
         {
             instance i (database);
-            check (i.run (blocks + "SOLUTION 1\n    -temp " + std::to_string (T)
-                + "\n    -pressure " + std::to_string (P)
+            check (i.run (blocks + "SOLUTION 1\n    -temp "
+                + exact_to_string (T) + "\n    -pressure " + exact_to_string (P)
                 + "\n    pe -2\n    Si 1e-4\nEND\n") == 0, "accepted");
             Phreeqc& p = *i;
             const double logk = p.calc_logk_p ("Quartz");
