@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.25)
 
-project(phreeqc_hkf LANGUAGES C CXX)
+project(phreeqc_hkf VERSION 0.2.0 LANGUAGES C CXX)
 
 # A fixed default configuration: the regression check compares outputs byte for
 # byte, which requires identical build settings for the reference and the
