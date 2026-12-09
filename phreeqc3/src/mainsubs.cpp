@@ -1,3 +1,6 @@
+// calculisto: modified for the calculisto extension by the Numerical Modelling
+// platform of the ISTO (Orleans, France), in November 2026. The modified lines
+// end with "// calculisto"; PATCHES.md lists them.
 #include <time.h>
 #include <assert.h>
 #include "Utils.h"

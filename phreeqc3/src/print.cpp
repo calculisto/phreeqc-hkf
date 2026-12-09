@@ -1,3 +1,6 @@
+// calculisto: modified for the calculisto extension by the Numerical Modelling
+// platform of the ISTO (Orleans, France), in November 2026. The modified lines
+// end with "// calculisto"; PATCHES.md lists them.
 //Note to encode in ANSI with NP++
 #include "Utils.h"
 #include "Phreeqc.h"

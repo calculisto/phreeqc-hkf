@@ -13,6 +13,11 @@ the changes can be found after a `git subtree pull`:
 grep -rn '// calculisto' phreeqc3/src
 ```
 
+Each of the 15 files also begins with a comment, starting with
+`// calculisto:`, that says who modified it and when, and points to the marked
+lines and this file, as PHREEQC's user rights notice
+(`phreeqc3/doc/NOTICE.TXT`) requires.
+
 When no `CALCULISTO_` keyword is used, the extension pointer is null and none of
 these changes has any effect: the outputs of PHREEQC's test cases are identical to
 the original's (`tools/regression/regression.sh`, see

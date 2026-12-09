@@ -1,3 +1,6 @@
+// calculisto: modified for the calculisto extension by the Numerical Modelling
+// platform of the ISTO (Orleans, France), in November 2026. The modified lines
+// end with "// calculisto"; PATCHES.md lists them.
 #ifndef _INC_PHREEQC_H
 #define _INC_PHREEQC_H
 #if defined(WIN32)
