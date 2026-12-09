@@ -107,7 +107,7 @@ For developers:
 
 | Document | For |
 |---|---|
-| [doc/documentation.md](doc/documentation.md) | building, testing, regenerating the databases, the regression check |
+| [doc/documentation.md](doc/documentation.md) | building, testing, the databases, the regression check |
 | [doc/plan.md](doc/plan.md) | the design and every implementation detail |
 | [PATCHES.md](PATCHES.md) | the changes to PHREEQC's own sources (116 marked lines) |
 | [doc/TODO.md](doc/TODO.md) | decisions taken, open questions, planned work |
