@@ -141,3 +141,31 @@ PHREEQC is developed by D. L. Parkhurst and C. A. J. Appelo at the U.S.
 Geological Survey. SUPCRT92's data are those of Johnson, Oelkers and
 Helgeson (1992); Thermoddem is developed by the BRGM, who authorized us to
 publish `thermoddem.dat`, our conversion of it.
+
+## License
+SPDX-License-Identifier: AGPL-3.0-or-later (`LICENSE.txt`), apart from:
+- PHREEQC's sources and databases (`phreeqc3/`), which keep the U.S.
+  Geological Survey's terms (`phreeqc3/doc/NOTICE.TXT`);
+- `database/thermoddem.dat`, converted from Thermoddem and published with
+  the BRGM's authorization.
+
+## Affiliation
+This material is developed by the Numerical Modelling platform at the
+Institut des Sciences de la Terre d'Orléans (https://www.isto-orleans.fr),
+a joint laboratory of the University of Orléans (https://www.univ-orleans.fr),
+the french National Center For Scientific Research (https://www.cnrs.fr) and
+the french Geological Survey (https://www.brgm.fr).
+
+[![logo ISTO][isto-logo]][isto] &emsp;
+[![logo CNRS][cnrs-logo]][cnrs] &emsp;
+[![logo UO][uo-logo]][uo] &emsp;
+[![logo BRGM][brgm-logo]][brgm]
+
+[isto-logo]: https://calcul-isto.cnrs-orleans.fr/logos/isto-156.png
+[isto]: https://www.isto-orleans.fr
+[cnrs-logo]: https://calcul-isto.cnrs-orleans.fr/logos/cnrs-128.png
+[cnrs]: https://www.cnrs.fr
+[uo-logo]: https://calcul-isto.cnrs-orleans.fr/logos/uo-128.png
+[uo]: https://www.univ-orleans.fr
+[brgm-logo]: https://calcul-isto.cnrs-orleans.fr/logos/brgm-256.png
+[brgm]: https://www.brgm.fr
