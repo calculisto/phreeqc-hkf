@@ -62,43 +62,22 @@ databases ("Activity model of the HKF databases" below). Also:
 - [x] B-dot beyond 300 °C: a warning, with the value at the nearest end of
       the table ("Validity ranges" in `plan.md`).
 
-### 2. Thermoddem entries whose ΔG and log K disagree
+### 2. Thermoddem's ΔG or its published log K
 
-16 minerals have a ΔG that misses their published log K at 25 °C by 0.02 to
-0.075 (section 1.1 of [thermoddem_fixme.md](thermoddem_fixme.md)); HKF
-computes log K from ΔG. Other inconsistencies to discuss with the BRGM: Cp°
-of 185 aqueous species against their HKF parameters, 112 log K polynomials
-off their log K points, 20 implausible mineral Cp°.
+For a few minerals of `thermoddem.dat`, the log K computed from ΔG misses
+Thermoddem's published log K at 25 °C, by up to 0.075; HKF computes log K
+from ΔG.
 
-- [ ] Decide with the BRGM, after their review of the report, whether to
-      compute log K from ΔG or keep Thermoddem's published log K.
-- [ ] Ask the BRGM the unit of `Tmax`: kelvin for almost all minerals (848
-      for α-quartz, 368.54 for α-sulfur), but 8 values at or below 300 K
-      (ferrihydrites 100, pyrrhotites 150 to 275, phillipsites 300) would
-      limit Cp to room temperature or less; maybe °C (section 1.5 of the
-      report). The converter takes kelvin and leaves out those at or below
-      298.15 K.
-- [ ] Ask the BRGM about SO₂(g) and H₂S(g): their HKF log K agree with
-      Thermoddem's points up to 100 °C (within the 0.0057 of the 1 atm
-      standard state), then depart (−0.44 and +0.12 at 300 °C), while SO₃²⁻
-      and HS⁻ agree within 0.001 and the other 21 gases within 0.02: their
-      Maier-Kelley coefficients, or the data behind the points, may differ.
+- [ ] Decide with the BRGM whether to compute log K from ΔG or keep
+      Thermoddem's published log K.
 
 ### 3. Redistribution of the source databases
 
-- [ ] Check the BRGM's terms for redistributing
-      `assets/xml_thermoddem_lvl2_no-org_10jul26.xml`, and those of
-      `assets/sprons92.dat`, before the repository is published. Until then,
-      `assets/` and `database/thermoddem.dat` are not in git, and the tests
-      that need them are skipped. Committed files that still carry their
-      data: `database/hkf.dat` (SUPCRT92's log K at 25 °C, Thermoddem's
-      names, alkalinities and gram formula weights), `doc/thermoddem_fixme.md`
-      and `doc/missing_data.md` (Thermoddem's entries and some values),
-      `tests/hkf_dat.py` (SUPCRT92 log K), `tests/hkf_input.cpp`
-      (`sprons92.dat` values), `tests/hkf_volumes.cpp` (SUPCRT92's results),
-      the `hkf` library (`database_supcrt92_prons.hpp`, all of
-      `sprons92.dat`); and `database/thermoddem.dat` is in `main`'s history
-      (added by aee817a2, removed later).
+- [x] Decided: the BRGM authorizes us to publish `database/thermoddem.dat`,
+      our conversion of Thermoddem; we update it when Thermoddem changes.
+      The source databases, Thermoddem's XML file and SUPCRT92's
+      `sprons92.dat`, stay private (`assets/`, not in git), and so do the
+      tools that read them or regenerate the databases and their reports.
 
 ### 4, 5 and 8. Decided
 
@@ -324,8 +303,7 @@ Below, their reasons and the alternatives rejected.
   Peng-Robinson k_ij (`GAS_BINARY_PARAMETERS`), which neither SUPCRT92 nor
   Thermoddem gives, are `phreeqc.dat`'s (fitted for PHREEQC's example 22:
   H2O with CO2 0.19, H2S 0.19, CH4 0.49, N2 0.49, H2 −0.5), in both
-  databases for the pairs of gases they have
-  (`tools/databases/gas_binary_parameters.py`); before, such mixtures at high
+  databases for the pairs of gases they have; before, such mixtures at high
   pressure had k_ij = 0. Rejected: leaving them out (less accurate
   mixtures), or other published values (none recommended).
 - **Pressure limit of fixed-volume gas phases** (November 2026, "Pressure
@@ -382,8 +360,6 @@ Below, their reasons and the alternatives rejected.
 
 ### Data and databases
 
-- [ ] Submit [thermoddem_fixme.md](thermoddem_fixme.md), the summary of
-      Thermoddem's missing and inconsistent entries, to the BRGM.
 - [ ] Ask the BRGM whether HKF parameters exist, or can be estimated (with
       the correlations of Shock and Helgeson, 1988, and Sverjensky et al.,
       1997, as in the slop files), for Thermoddem's important entries
@@ -414,7 +390,7 @@ Below, their reasons and the alternatives rejected.
       formula units of minerals), other names, the same name for different
       entries: a tool listing, for each pair, the entries matched by name or
       formula and their differences, to build and check the `-supcrt`
-      mappings and `-hydration`. Partly done: `missing_data.py` matches
+      mappings and `-hydration`. Partly done: `missing_data.md` matches
       `phreeqc.dat`'s entries with both databases' by name, then composition
       and charge, then up to waters of hydration; missing: the other pairs,
       and the check of the mappings.
@@ -424,8 +400,8 @@ Below, their reasons and the alternatives rejected.
       mostly, HCO₃⁻ + H⁺ = CO₂ + H₂O strengthens faster with Thermoddem's
       CO₂(aq) and HCO₃⁻ (log K +1.7 between 350 and 400 °C, against +0.9),
       which lowers the pH and dissolves calcite (its Ca as CaCl⁺); and
-      Thermoddem's Cp of calcite, implausible at 25 °C (section 1.4 of
-      `thermoddem_fixme.md`), is extrapolated beyond its Tmax (327 °C).
+      Thermoddem's Cp of calcite, implausible at 25 °C, is extrapolated
+      beyond its Tmax (327 °C).
       Compare both with measurements (carbonic acid dissociation, calcite
       solubility in NaCl brines near the critical point) to tell an error
       from the data's uncertainty; possibly a question for the BRGM.
@@ -434,8 +410,8 @@ Below, their reasons and the alternatives rejected.
       MAJ2020, by the BRGM's ThermoBridge 1.0.3.4; ours is from the 2026
       release): master species, reactions (e⁻ or O₂), activity model, log K.
 - [x] Data missing from our databases, against `phreeqc.dat`'s species and
-      phases as those of typical uses: [missing_data.md](missing_data.md)
-      (`make -C tools/databases`). Findings:
+      phases as those of typical uses: [missing_data.md](missing_data.md).
+      Findings:
   - `hkf.dat` has HKF data for all its entries, but SUPCRT92 (1991) lacks
     most complexes of typical uses: of phreeqc.dat's 232 aqueous species,
     69 are in `hkf.dat`, 163 absent, among them all the hydroxide complexes
@@ -487,7 +463,7 @@ Below, their reasons and the alternatives rejected.
 - [ ] Warn when an entry of `CALCULISTO_HKF_SPECIES` or
       `CALCULISTO_HKF_PHASES` matches no species or phase: its data are then
       silently unused. Found with Thermoddem's `BeF3-1`, which PHREEQC names
-      `BeF3-` (a charge of 1 is its sign alone); the converter writes
+      `BeF3-` (a charge of 1 is its sign alone); `thermoddem.dat` uses
       PHREEQC's name, but a user could make the same mistake.
 - [ ] Activity model for more complex brines (`helgeson_nacl` is for
       NaCl-dominated solutions). Options, by increasing originality:

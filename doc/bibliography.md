@@ -226,7 +226,7 @@ and electrolytes, Am. J. Sci. 288, 19-98 (1988). *Skimmed.*
   state for the standard partial molal properties.
 - **Implemented:** in `hkf` (`hkf.hpp`, aqueous species), through Johnson
   et al. (1992) and SUPCRT92's code; its form, with Θ and Ψ, in the b_γ of
-  `helgeson_nacl` (`hkf_logk.cpp`) and in `tools/thermoddem/report.py`.
+  `helgeson_nacl` (`hkf_logk.cpp`).
 
 ### Shock et al. (1992): the g function
 
@@ -271,7 +271,7 @@ Computers & Geosciences 18, 899-947 (1992). *Studied.*
   - the reference values of the tests (`tests/hkf_logk.cpp`,
     `tests/hkf_volumes.cpp`, `tests/hkf_dat.py`), from SUPCRT92 built from
     its original sources;
-  - `sprons92.dat`, converted into `database/hkf.dat` by `tools/supcrt92/`.
+  - `sprons92.dat`, converted into `database/hkf.dat`.
 
 ### Helgeson, Kirkham and Flowers (1981): HKF IV
 

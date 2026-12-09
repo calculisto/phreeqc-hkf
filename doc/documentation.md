@@ -26,7 +26,7 @@ cd phreeqc-hkf
 |---|---|
 | CMake 3.25 or later | the build; it downloads the calculisto libraries at the first configuration (network access needed, unless they are installed) |
 | a C++23 compiler (GCC 14 or Clang 18 and later; GCC 16 is used) | the extension, and PHREEQC's sources, compiled in the same standard (see the top-level `CMakeLists.txt`); they keep their own flags |
-| Python 3 (standard library only) | the database converters and reports (`tools/thermoddem/`, `tools/supcrt92/`, `tools/databases/`), the tests that run the `phreeqc` executable or check those databases (`calculisto.same_outputs`, `calculisto.bad_input`, `calculisto.install`, `calculisto.thermoddem`, `calculisto.hkf_dat`, not run without it), the tables of the tutorials and examples |
+| Python 3 (standard library only) | the tests that run the `phreeqc` executable or check `hkf.dat` (`calculisto.same_outputs`, `calculisto.bad_input`, `calculisto.install`, `calculisto.hkf_dat`, not run without it), the tables of the tutorials and examples |
 | matplotlib | the figures of the tutorials and examples |
 
 The targets `examples` and `tutorials` run the Python that CMake finds: to
@@ -149,14 +149,8 @@ The presets are `dev` (the default compiler), `gcc`, `clang`,
 | `calculisto.same_outputs` | `tests/same_outputs.py` (Python 3) | 20 test cases of `phreeqc3/examples` and `phreeqc3/mytest` (equilibrium, gases, surfaces, kinetics, solid solutions, transport, inverse modeling, pressure, the Pitzer, SIT and LLNL models), run twice, the second time with `CALCULISTO_` blocks that select PHREEQC's own models: identical outputs, apart from the run time, the database name and the `CALCULISTO_` keywords echoed from the database (`.log` files not compared); a run that does not complete fails |
 | `calculisto.bad_input` | `tests/bad_input.py` (Python 3) | invalid `CALCULISTO_` input is rejected with the expected message, and so are HKF data unusable when a log K is computed (PHREEQC's water models, a charge or composition that differs from the species', with or without `-hydration`) |
 | `calculisto.install` | `tests/install.py` (Python 3) | the installation (`cmake --install` into the build directory): the installed `phreeqc`, with the installed `hkf.dat`, gives the same output as that of the build tree, apart from the run time and the database name |
-| `calculisto.hkf_dat` | `tests/hkf_dat.py` (Python 3) | `database/hkf.dat` is what the generator makes; the log K of all its reactions at 25 °C against SUPCRT92's Gibbs energies; 22 reactions against SUPCRT92 itself, 25 to 600 °C up to 5 kb ("The HKF database" in `plan.md`) |
-| `calculisto.thermoddem` | `tests/thermoddem.py` (Python 3) | converts Thermoddem's XML file into the test's directory, and checks that `database/thermoddem.dat`, if made, is what the converter makes; its log K against Thermoddem's points from 0 to 300 °C (entries with HKF or Maier-Kelley data) or its polynomials from 0 to 100 °C (the others) ("The Thermoddem database" in `plan.md`) |
+| `calculisto.hkf_dat` | `tests/hkf_dat.py` (Python 3) | the log K of 22 reactions of `database/hkf.dat` against SUPCRT92 itself, 25 to 600 °C up to 5 kb ("The HKF database" in `plan.md`) |
 
-- The last two tests, and the database tools below, read the source
-  databases in `assets/` (`sprons92.dat` and Thermoddem's XML file). They
-  are not in the repository until their redistribution terms are checked
-  (question 3 of `TODO.md`): copy them there by hand. Without them, the two
-  tests are skipped.
 - The C++ tests share the helpers of `tests/harness.h` (checks, and
   `Phreeqc` instances fed from strings); `tests/lifetime.cpp` has its own.
 - `ctest` without `-L` also runs PHREEQC's own test cases, whose outputs
@@ -164,19 +158,15 @@ The presets are `dev` (the default compiler), `gcc`, `clang`,
 
 ## Databases
 
-| File | Made by | Command |
-|---|---|---|
-| `database/hkf.dat` (committed) | `tools/supcrt92/supcrt92_to_dat.py`, from SUPCRT92's `sprons92.dat` and Thermoddem's XML file | `make -C tools/supcrt92` |
-| `database/thermoddem.dat` (not in the repository, like the XML file), and the report `doc/thermoddem_fixme.md` | `tools/thermoddem/thermoddem_to_dat.py` and `report.py`, from Thermoddem's XML file | `make -C tools/thermoddem` |
-| `doc/missing_data.md`, the data missing from both databases | `tools/databases/missing_data.py` (makes `database/thermoddem.dat` if needed) | `make -C tools/databases` |
+- `database/hkf.dat` is generated from SUPCRT92's `sprons92.dat` and, for
+  its conventions, Thermoddem's XML file.
+- `database/thermoddem.dat` is converted from Thermoddem's XML file (V1.10,
+  BRGM) and published with the BRGM's authorization; we update it when
+  Thermoddem changes.
+- `doc/missing_data.md` lists the data missing from both databases.
 
-- Run them again after a change to a generator or to a source file:
-  `calculisto.hkf_dat` and `calculisto.thermoddem` fail while the databases
-  are not up to date.
-- The Thermoddem report also uses `hkf25` (`tools/thermoddem/hkf25.cpp`),
-  which the Makefile builds with CMake in the development build
-  `build/current/build`, which must be configured (another one with
-  `make -C tools/thermoddem BUILD=<directory>`).
+The source databases, and the tools that read them or regenerate the
+databases and the report, are private, not in the repository.
 
 ## Regression check
 
@@ -246,6 +236,3 @@ from ours (for example in the order of species with equal values).
   (`ctest -L calculisto`). When it fails, its build and test logs are kept
   as an artifact of the run.
 
-The tests that need the source databases, `calculisto.hkf_dat` and
-`calculisto.thermoddem`, are skipped there: `assets/` is not in the
-repository.

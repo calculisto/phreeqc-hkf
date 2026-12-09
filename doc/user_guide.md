@@ -322,10 +322,6 @@ a warning when they are used, and another outside 0–300 °C).
 It selects IAPWS-95 water, CODATA's reference values of water, and
 `helgeson_nacl`.
 
-It is not in the repository until Thermoddem's redistribution terms are
-checked: make it from Thermoddem's XML file as described in
-[documentation.md](documentation.md).
-
 ### Other databases
 
 - `CALCULISTO_WATER_MODEL` works with any of PHREEQC's databases, including

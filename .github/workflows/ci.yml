@@ -9,9 +9,6 @@
 # regression check, doc/documentation.md), on Linux (bash): each job builds
 # PHREEQC twice (the reference and the current tree), as it is built for use,
 # and also runs the extension's tests on that build.
-#
-# The tests that need the source databases (calculisto.hkf_dat,
-# calculisto.thermoddem) are skipped: assets/ is not in the repository.
 
 name: CI
 

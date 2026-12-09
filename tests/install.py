@@ -1,6 +1,6 @@
 """The installation: the installed phreeqc, with the installed hkf.dat, gives
 the same output as the phreeqc of the build tree with the repository's
-hkf.dat.
+hkf.dat; thermoddem.dat is installed too.
 
 Installs the project into WORK_DIR/prefix, then runs both executables on the
 same input, which uses the extension (IAPWS water, HKF data, the activity
@@ -79,7 +79,8 @@ def main():
     installed = os.path.join(prefix, bindir,
                              os.path.basename(phreeqc))
     database = os.path.join(prefix, datadir, 'hkf.dat')
-    for path in (installed, database):
+    for path in (installed, database,
+                 os.path.join(prefix, datadir, 'thermoddem.dat')):
         if not os.path.isfile(path):
             sys.exit(f'not installed: {path}')
     expected = run(os.path.abspath(phreeqc),

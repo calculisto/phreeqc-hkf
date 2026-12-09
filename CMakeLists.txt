@@ -76,8 +76,10 @@ add_subdirectory(tests)
 # Generator of doc/water_comparison.md (not built by default).
 add_subdirectory(tools/water_comparison)
 
-# hkf25, used by the report of the Thermoddem database (not built by default).
-add_subdirectory(tools/thermoddem)
+# Private tools, not in git (.gitignore), where they are present.
+if(EXISTS "${PROJECT_SOURCE_DIR}/tools/thermoddem/CMakeLists.txt")
+  add_subdirectory(tools/thermoddem)
+endif()
 
 # The examples (examples/README.md): runs them with each model and regenerates
 # their figures and tables (requires Python 3 and matplotlib). Not built by
@@ -107,11 +109,13 @@ if(Python3_FOUND)
 endif()
 
 # The installation: the phreeqc executable, PHREEQC's databases with
-# database/hkf.dat, and PHREEQC's notice. The calculisto libraries are not
-# installed: they are compiled into the executable.
+# database/hkf.dat and database/thermoddem.dat, and PHREEQC's notice. The
+# calculisto libraries are not installed: they are compiled into the
+# executable.
 install(TARGETS phreeqc)
 file(GLOB phreeqc_databases "${PROJECT_SOURCE_DIR}/phreeqc3/database/*.dat")
 install(FILES ${phreeqc_databases} "${PROJECT_SOURCE_DIR}/database/hkf.dat"
+  "${PROJECT_SOURCE_DIR}/database/thermoddem.dat"
   DESTINATION "${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/database"
 )
 install(FILES "${PROJECT_SOURCE_DIR}/phreeqc3/doc/NOTICE.TXT"

@@ -4,10 +4,6 @@ Runs the input of step 6 with `database/thermoddem.dat`, converted from
 Thermoddem (BRGM). The only change to the input: Thermoddem names quartz
 `Quartz(alpha)` (its β form is a separate mineral).
 
-`thermoddem.dat` is not in the repository until Thermoddem's redistribution
-terms are checked: `make -C tools/thermoddem` makes it from Thermoddem's XML
-file (see `doc/documentation.md`).
-
 Like `hkf.dat`, it selects IAPWS water and `helgeson_nacl` itself. Most of its
 entries have HKF or Maier-Kelley data; the others keep Thermoddem's log K
 polynomials, fitted from 0 to 300 °C, with the warnings of step 3.

@@ -7,11 +7,9 @@ Usage: python3 -I -B tutorials/run.py PHREEQC [WORK_DIR]
   WORK_DIR   where the runs are made (default: build/tutorials)
 
 Each step directory holds input.pqi (the complete input) and database (its
-database, relative to the repository's root). A step whose database is
-missing (database/thermoddem.dat is not in git, see doc/documentation.md) is
-skipped, and its results.md is left as it is, and so are the summary
-(tutorials/results.md) and the figures (tutorials/figures/*.svg, with
-plot.py), which need every step.
+database, relative to the repository's root). When a step fails, the summary
+(tutorials/results.md) is regenerated without it, and the figures
+(tutorials/figures/*.svg, with plot.py), which need every step, are not.
 """
 import glob
 import os
@@ -29,7 +27,6 @@ def main():
     work = os.path.abspath(sys.argv[2] if len(sys.argv) == 3
                            else os.path.join(ROOT, 'build', 'tutorials'))
     status = 0
-    skipped = False
     for step in sorted(glob.glob(os.path.join(ROOT, 'tutorials',
                                               '[0-9][0-9]_*', ''))):
         step = os.path.dirname(step)
@@ -42,8 +39,8 @@ def main():
         directory = os.path.join(work, name)
         shutil.rmtree(directory, ignore_errors=True)
         if not os.path.isfile(database):
-            print(f'{name}: skipped ({relative} is missing)', flush=True)
-            skipped = True
+            print(f'{name}: FAILED ({relative} is missing)', flush=True)
+            status = 1
             continue
         os.makedirs(directory)
         shutil.copy(os.path.join(step, 'input.pqi'), directory)
@@ -60,14 +57,14 @@ def main():
     subprocess.run([sys.executable, '-I', '-B',
                     os.path.join(ROOT, 'tutorials', 'tables.py'), work,
                     os.path.join(ROOT, 'tutorials')], check=True)
-    if not skipped and status == 0:
+    if status == 0:
         os.makedirs(os.path.join(ROOT, 'tutorials', 'figures'),
                     exist_ok=True)
         subprocess.run([sys.executable, '-I', '-B',
                         os.path.join(ROOT, 'tutorials', 'plot.py'), work],
                        check=True)
     else:
-        print('summary and figures not regenerated: some steps were not run')
+        print('figures not regenerated: some steps failed')
     return status
 
 

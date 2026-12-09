@@ -2,52 +2,26 @@
 
 Usage: python3 -I -B tests/hkf_dat.py PHREEQC SOURCE_DIR WORK_DIR
 
-Without the source databases in assets/ (not in git), the test is skipped
-(exit code 77).
-
-1. database/hkf.dat is what tools/supcrt92/supcrt92_to_dat.py makes of
-   sprons92.dat and Thermoddem's XML (the generated file is up to date).
-2. The log K of every reaction of the database at 25 C, 1 bar, against the
-   log K from SUPCRT92's Gibbs energies (sprons92.dat): this checks the
-   reactions the generator writes (stoichiometry, waters of hydration,
-   electrons, standard state of gases). G(H2O) at 25 C, 1 bar is the
-   extension's (IAPWS-95 with SUPCRT92's triple-point values), deduced from
-   Kw; SUPCRT92's own water model gives 0.3 cal/mol less, 0.0002 in log K per
-   H2O.
-3. The log K of 22 reactions of the database from 25 to 600 C and up to
-   5 kb, with -dielectric johnson_norton_1991, against those computed by
-   SUPCRT92 itself (sup92d.f as distributed, the same data). The reactions
-   are those of hkf.dat written with SUPCRT92's names (H4SiO4 = SiO2,aq +
-   2 H2O, e- = 1/2 H2,g - H+), species and phases on the left: SUPCRT92's log
-   K of a species' dissociation is minus PHREEQC's of its formation, and the
-   standard state of gases is 1 atm in PHREEQC (log K higher by 0.0057). The
-   tolerances, 0.02 up to 2 kb and 0.15 at 5 kb, are the differences of the
-   water models (IAPWS-95 against Haar, Gallagher and Kell): at 500 C, 5 kb,
-   the densities differ by 0.7 % (0.870 and 0.876 g/cm3).
+The log K of 22 reactions of the database from 25 to 600 C and up to 5 kb,
+with -dielectric johnson_norton_1991, against those computed by SUPCRT92
+itself (sup92d.f as distributed, the same data). The reactions are those of
+hkf.dat written with SUPCRT92's names (H4SiO4 = SiO2,aq + 2 H2O, e- = 1/2
+H2,g - H+), species and phases on the left: SUPCRT92's log K of a species'
+dissociation is minus PHREEQC's of its formation, and the standard state of
+gases is 1 atm in PHREEQC (log K higher by 0.0057). The tolerances, 0.02 up
+to 2 kb and 0.15 at 5 kb, are the differences of the water models (IAPWS-95
+against Haar, Gallagher and Kell): at 500 C, 5 kb, the densities differ by
+0.7 % (0.870 and 0.876 g/cm3).
 """
-import filecmp
 import math
 import os
 import subprocess
 import sys
 
 phreeqc, source, work = (os.path.abspath(a) for a in sys.argv[1:4])
-sys.path.insert(0, os.path.join(source, 'tools', 'supcrt92'))
-import supcrt92_to_dat  # noqa: E402
 
-SPRONS = os.path.join(source, 'assets', 'sprons92.dat')
-XML = os.path.join(source, 'assets', 'xml_thermoddem_lvl2_no-org_10jul26.xml')
-SKIP = 77
-
-# The source databases are not in git (see doc/documentation.md): without
-# them, the test is skipped (SKIP_RETURN_CODE in tests/CMakeLists.txt).
-for f in (SPRONS, XML):
-    if not os.path.isfile(f):
-        print('skipped: %s is missing' % os.path.relpath(f, source))
-        sys.exit(SKIP)
 DAT = os.path.join(source, 'database', 'hkf.dat')
 GAS_1_ATM = math.log10(1.01325)
-RT_LN10 = 1.9872 * 298.15 * math.log(10)       # cal/mol
 
 # (T (C), P (bar)): one-phase points, above the saturation pressure.
 POINTS = [(25, 1), (100, 5), (200, 20), (300, 100), (25, 500), (200, 500),
@@ -141,43 +115,7 @@ def run(name, functions, conditions, dielectric=None):
 
 os.makedirs(work, exist_ok=True)
 
-# 1. The generated file is up to date.
-fresh = os.path.join(work, 'hkf.dat')
-db = supcrt92_to_dat.main(SPRONS, XML, fresh)
-check(filecmp.cmp(fresh, DAT, shallow=False),
-      'database/hkf.dat is up to date (tools/supcrt92/Makefile)')
-
-# 2. Every reaction at 25 C, 1 bar against SUPCRT92's Gibbs energies.
-items = []          # (Basic function, name, reaction, kind)
-for e in db.aqueous:
-    if e['phreeqc'] not in db.masters:
-        items.append(('LK_SPECIES', e['phreeqc'],
-                      db.decompose(e['phreeqc_elements'], e['charge']), e))
-for e in db.minerals + db.gases:
-    if e['phreeqc'] != 'H2O(g)':        # from IAPWS-95
-        items.append(('LK_PHASE', e['phreeqc'],
-                      db.decompose(e['elements'], 0), e))
-row = run('logk25', [('LK_SPECIES', 'OH-')] + [(f, n) for f, n, _, _ in items],
-          [(25, 1)])[0]
-# Kw: G(OH-) - G(H2O) = -RT ln 10 log K(OH-) (formation from H2O, less H+).
-G_OH = db.by_name['OH-']['G']
-supcrt92_to_dat.G_WATER = G_OH + RT_LN10 * row[0]
-check(abs(supcrt92_to_dat.G_WATER + 56687) < 1,
-      'G(H2O) at 25 C, 1 bar: %.3f cal/mol (SUPCRT92: -56688)'
-      % supcrt92_to_dat.G_WATER)
-worst = (0, '')
-for (function, name, reaction, e), value in zip(items, row[1:]):
-    expected = (db.log_k_species(e, reaction) if function == 'LK_SPECIES'
-                else db.log_k_phase(e, reaction))
-    d = abs(value - expected)
-    if d > 2e-4:
-        check(False, '%s at 25 C: log K %.5f, from the Gibbs energies %.5f'
-              % (name, value, expected))
-    worst = max(worst, (d, name))
-check(True, '%d reactions at 25 C, 1 bar: largest deviation %.1e (%s)'
-      % (len(items), worst[0], worst[1]))
-
-# 3. 22 reactions against SUPCRT92, with its dielectric constant.
+# 22 reactions against SUPCRT92, with its dielectric constant.
 names = list(SUPCRT92)
 rows = run('supcrt92',
            [('LK_SPECIES' if SUPCRT92[n][0] == 'S' else 'LK_PHASE', n)

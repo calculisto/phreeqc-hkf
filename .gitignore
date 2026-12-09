@@ -1,7 +1,13 @@
-# Reference databases, kept out of git until redistribution terms are checked (see doc/TODO.md)
+# Private: the source databases (SUPCRT92's sprons92.dat, Thermoddem's XML
+# file), what reads them or only concerns them, and their notes
 assets/
-# Converted from Thermoddem (tools/thermoddem/Makefile), for the same reason
-/database/thermoddem.dat
+/tools/databases/
+/tools/supcrt92/
+/tools/thermoddem/
+/tests/hkf_dat_sources.py
+/tests/thermoddem.py
+/doc/thermoddem_fixme.md
+/doc/thermoddem_notes.md
 
 # Build folders (see tools/regression/regression.sh)
 /build/

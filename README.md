@@ -129,7 +129,7 @@ See [doc/TODO.md](doc/TODO.md).
 |---|---|
 | `phreeqc3/` | PHREEQC's sources (git subtree), with small marked patches |
 | `src/calculisto/` | the extension |
-| `database/` | `hkf.dat` (and `thermoddem.dat`, once made) |
+| `database/` | `hkf.dat` and `thermoddem.dat` |
 | `tests/` | the extension's tests (`ctest -L calculisto`) |
 | `tools/` | the database generators and the regression check |
 | `tutorials/`, `examples/` | inputs, generated results and figures |
@@ -139,4 +139,5 @@ See [doc/TODO.md](doc/TODO.md).
 
 PHREEQC is developed by D. L. Parkhurst and C. A. J. Appelo at the U.S.
 Geological Survey. SUPCRT92's data are those of Johnson, Oelkers and
-Helgeson (1992); Thermoddem is developed by the BRGM.
+Helgeson (1992); Thermoddem is developed by the BRGM, who authorized us to
+publish `thermoddem.dat`, our conversion of it.

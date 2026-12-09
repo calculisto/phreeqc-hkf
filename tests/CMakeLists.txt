@@ -95,28 +95,34 @@ if(Python3_FOUND)
       $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
       "${CMAKE_CURRENT_BINARY_DIR}/install"
   )
-  set_tests_properties(calculisto.same_outputs calculisto.bad_input
-    calculisto.install
-    PROPERTIES LABELS calculisto)
-  add_test(NAME calculisto.thermoddem
-    COMMAND Python3::Interpreter -I -B
-      "${CMAKE_CURRENT_SOURCE_DIR}/thermoddem.py"
-      $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
-      "${CMAKE_CURRENT_BINARY_DIR}/thermoddem"
-  )
+  # The log K of database/hkf.dat against SUPCRT92's.
   add_test(NAME calculisto.hkf_dat
     COMMAND Python3::Interpreter -I -B
       "${CMAKE_CURRENT_SOURCE_DIR}/hkf_dat.py"
       $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
       "${CMAKE_CURRENT_BINARY_DIR}/hkf_dat"
   )
-  # Skipped (exit code 77) when the source databases in assets/ are missing.
-  set_tests_properties(calculisto.thermoddem calculisto.hkf_dat
-    PROPERTIES LABELS calculisto SKIP_RETURN_CODE 77)
+  set_tests_properties(calculisto.same_outputs calculisto.bad_input
+    calculisto.install calculisto.hkf_dat
+    PROPERTIES LABELS calculisto)
+  # Private tests, not in git (.gitignore), where they are present; skipped
+  # (exit code 77) without the private source databases.
+  foreach(name IN ITEMS hkf_dat_sources thermoddem)
+    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${name}.py")
+      add_test(NAME calculisto.${name}
+        COMMAND Python3::Interpreter -I -B
+          "${CMAKE_CURRENT_SOURCE_DIR}/${name}.py"
+          $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
+          "${CMAKE_CURRENT_BINARY_DIR}/${name}"
+      )
+      set_tests_properties(calculisto.${name}
+        PROPERTIES LABELS calculisto SKIP_RETURN_CODE 77)
+    endif()
+  endforeach()
 else()
   message(WARNING "Python 3 not found: the tests calculisto.same_outputs,
-    calculisto.bad_input, calculisto.install, calculisto.thermoddem and
-    calculisto.hkf_dat are not run.")
+    calculisto.bad_input, calculisto.install and calculisto.hkf_dat are not
+    run.")
 endif()
 
 # The test mode (cmake/strict.cmake): the environment of the sanitizers, for
