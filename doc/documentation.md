@@ -58,17 +58,11 @@ Other targets:
 
 For example `cmake --build build/current/build --target tutorials`.
 
-Each configuration also writes a compilation database,
-`compile_commands.json`, in the build directory. For an editor or a language
-server (clangd, for example in Neovim) to find it, link it at the root of
-the working tree:
-
-```sh
-ln -sfn build/current/build/compile_commands.json compile_commands.json
-```
-
-The link is ignored by git: the file holds absolute paths and the flags of
-one machine and one build directory, and each configuration rewrites it.
+For an editor or a language server (clangd, for example in Neovim),
+`compile_flags.txt` gives the extension's flags in the test mode (C++23,
+warnings as errors), with the headers of the calculisto libraries that the
+`dev` preset downloads (`cmake --preset dev`). PHREEQC's own sources, which
+are compiled with fewer warnings, then show theirs.
 
 ### Installation
 

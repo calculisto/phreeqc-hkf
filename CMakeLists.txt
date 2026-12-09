@@ -15,10 +15,6 @@ enable_testing()
 # installation (at the end of this file) and its test.
 include(GNUInstallDirs)
 
-# Compilation database (compile_commands.json in the build directory), for
-# editors and language servers; see doc/documentation.md.
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-
 # The test mode (option PHREEQC_HKF_STRICT): sanitizers, and warnings as
 # errors for our code. Before PHREEQC, whose sources are also sanitized.
 include(cmake/strict.cmake)
