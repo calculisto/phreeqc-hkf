@@ -8,6 +8,8 @@ assets/
 /tests/thermoddem.py
 /doc/thermoddem_fixme.md
 /doc/thermoddem_notes.md
+/doc/thermoddem_questions.md
+/doc/thermoddem_report.pdf
 
 # Build folders (see tools/regression/regression.sh)
 /build/
