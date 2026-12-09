@@ -264,8 +264,8 @@ CO2(g)
         , original (database);
         check (
               hkf.run (hkf_blocks + solution (150, 100)) == 0
-                && original.run ("CALCULISTO_WATER_MODEL\n    -eos iapws95\n"
-                    + solution (150, 100)) == 0
+              && original.run ("CALCULISTO_WATER_MODEL\n    -eos iapws95\n"
+                  + solution (150, 100)) == 0
             , "accepted"
         );
         // CaHCO3+ has no SUPCRT92 data; CaCO3 (aq) neither.
@@ -289,7 +289,7 @@ CO2(g)
         );
         check (
               std::fabs (hkf.p->calc_logk_p ("Calcite")
-                - original.p->calc_logk_p ("Calcite")) > 1e-3
+                  - original.p->calc_logk_p ("Calcite")) > 1e-3
             , "phase with HKF data: HKF's log K"
         );
     }
@@ -303,10 +303,14 @@ CO2(g)
         // Equilibrium with calcite at 200 C and 1000 atm, then the pressure
         // raised to 2000 atm within the same simulation (only the pressure
         // changes: log K must still be recomputed).
-        check (i.run (hkf_blocks + "SOLUTION 1\n    -temp 200\n    -pressure "
-            "1000\n    pH 7 charge\n    Ca 1\n    C 2\nEQUILIBRIUM_PHASES 1\n"
-            "    Calcite 0 10\nSAVE SOLUTION 2\nEND\nUSE SOLUTION 2\n"
-            "REACTION_PRESSURE 1\n    2000\nEND\n") == 0, "accepted");
+        check (
+              i.run (hkf_blocks + "SOLUTION 1\n    -temp 200\n"
+                  "    -pressure 1000\n    pH 7 charge\n    Ca 1\n    C 2\n"
+                  "EQUILIBRIUM_PHASES 1\n    Calcite 0 10\nSAVE SOLUTION 2\n"
+                  "END\nUSE SOLUTION 2\n"
+                  "REACTION_PRESSURE 1\n    2000\nEND\n") == 0
+            , "accepted"
+        );
             Phreeqc&
         p = *i;
             LDBLE
@@ -332,9 +336,12 @@ CO2(g)
 
             instance
         eq (database);
-        check (eq.run (hkf_blocks + "SOLUTION 1\n    -temp 200\n    -pressure "
-            "1000\n    pH 7 charge\n    Ca 1\n    C 2\nEQUILIBRIUM_PHASES 1\n"
-            "    Calcite 0 10\nEND\n") == 0, "accepted");
+        check (
+              eq.run (hkf_blocks + "SOLUTION 1\n    -temp 200\n"
+                  "    -pressure 1000\n    pH 7 charge\n    Ca 1\n    C 2\n"
+                  "EQUILIBRIUM_PHASES 1\n    Calcite 0 10\nEND\n") == 0
+            , "accepted"
+        );
         eq.p->saturation_index ("Calcite", &iap, &si);
         check_abs (
               si
@@ -419,7 +426,7 @@ END
             check (i.run (blocks + input) == 0, "accepted");
             check (
                   original.run ("CALCULISTO_WATER_MODEL\n    -eos iapws95\n"
-                    + input) == 0
+                      + input) == 0
                 , "accepted (phreeqc.dat's log K)"
             );
                 Phreeqc&
@@ -438,9 +445,9 @@ END
             basic = last_match (
                   out
                 , "BASIC" + std::string (R"(\s+)") + number + R"(\s+)" + number
-                    + R"(\s+)" + number + R"(\s+)" + number
-                    + R"(\s+)" + number + R"(\s+)" + number
-                    + R"(\s+)" + number
+                  + R"(\s+)" + number + R"(\s+)" + number
+                  + R"(\s+)" + number + R"(\s+)" + number
+                  + R"(\s+)" + number
             );
             check (basic.size () == 7, "Basic values printed");
             if (basic.size () == 7)
@@ -537,8 +544,8 @@ END
                 inverse = last_match (
                       out
                     , R"(\n\s+)" + phase
-                        + R"(\s+\S+\s+\S+\s+\S+\s+\S+\s+\(\s*)" + number
-                        + R"(,\s*)" + number + R"(\))"
+                      + R"(\s+\S+\s+\S+\s+\S+\s+\S+\s+\(\s*)" + number
+                      + R"(,\s*)" + number + R"(\))"
                 );
                 // The saturation-index tables of the two solutions.
                     std::vector <double>
@@ -552,7 +559,7 @@ END
                 check (
                       inverse.size () == 2 && table.size () == 2
                     , "inverse modeling: saturation indices of " + phase
-                        + " printed"
+                      + " printed"
                 );
                 if (inverse.size () == 2 && table.size () == 2)
                 {
@@ -561,14 +568,14 @@ END
                         , table[0]
                         , 1e-9
                         , "inverse modeling: " "SI of " + phase
-                            + " in solution 1"
+                          + " in solution 1"
                     );
                     check_abs (
                           inverse[1]
                         , table[1]
                         , 1e-9
                         , "inverse modeling: " "SI of " + phase
-                            + " in solution 2"
+                          + " in solution 2"
                     );
                 }
             }
@@ -589,7 +596,7 @@ END
             ratio = std::pow (
                   10.
                 , i.p->calc_logk_p ("Calcite")
-                    - i.p->calc_logk_p ("Rhodochrosite")
+                  - i.p->calc_logk_p ("Rhodochrosite")
             );
                 char
             q[32];
@@ -645,7 +652,7 @@ END
                 check_abs (
                       dh[0]
                     , (-132120. - 126191. + 269880.
-                        + 298.15 * (-13.5 - 11.95 - 22.15)) * 4.184e-3
+                          + 298.15 * (-13.5 - 11.95 - 22.15)) * 4.184e-3
                     , 0.003
                     , "DELTA_H_PHASE of calcite at 25 C (kJ/mol)"
                 );
@@ -721,7 +728,7 @@ END
                 check (
                       i.count (w) == (expected ? 1 : 0)
                     , (expected ? "warning, once: \"" : "no warning: \"") + w
-                        + "\"" + at
+                      + "\"" + at
                 );
             }
         }
@@ -743,10 +750,10 @@ END
             r8.run (hkf_blocks + solution (500, 5000));
             check (
                   i.count (reference) == 1
-                    && i.count ("should not be used "
-                        "outside 100 to 1200 C") == 1
+                  && i.count ("should not be used "
+                      "outside 100 to 1200 C") == 1
                 , "sverjensky_2014 within its range: warning, once, for the "
-                    "reference state of HKF"
+                  "reference state of HKF"
             );
             check (
                   r8.count (reference) == 0
@@ -804,10 +811,10 @@ END
         , given (database);
         check (
               supcrt.run (hkf_blocks + solution (200, 500)) == 0
-                && given.run (hkf_blocks + "CALCULISTO_HKF_PHASES\n"
-                    "    -units supcrt92\nCO2(g)\n    -gas_parameters -94254 "
-                    "-94051 51.085 10.57 2.10 -2.06 2500\n"
-                    + solution (200, 500)) == 0
+              && given.run (hkf_blocks + "CALCULISTO_HKF_PHASES\n"
+                  "    -units supcrt92\nCO2(g)\n    -gas_parameters -94254 "
+                  "-94051 51.085 10.57 2.10 -2.06 2500\n"
+                  + solution (200, 500)) == 0
             , "accepted"
         );
         check_abs (
@@ -846,8 +853,8 @@ Quartz
             i (database);
             check (
                   i.run (blocks + "SOLUTION 1\n    -temp " + exact_to_string (T)
-                    + "\n    -pressure " + exact_to_string (P)
-                    + "\n    pe -2\n    Si 1e-4\nEND\n") == 0
+                      + "\n    -pressure " + exact_to_string (P)
+                      + "\n    pe -2\n    Si 1e-4\nEND\n") == 0
                 , "accepted"
             );
                 Phreeqc&

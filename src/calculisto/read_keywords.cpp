@@ -33,8 +33,11 @@ namespace
         , std::string const& value
         , std::string const& available
     ){
-        access::input_error (p, keyword + ": " + option + ": unknown value \""
-            + value + "\" (available: " + available + ").");
+        access::input_error (
+              p
+            , keyword + ": " + option + ": unknown value \"" + value
+              + "\" (available: " + available + ")."
+        );
     }
 
     // Reports a line that the keyword does not accept.
@@ -119,9 +122,14 @@ namespace
                     e.dielectric = dielectric_model::uematsu_franck_1980;
                 else
                 {
-                    bad_value (p, keyword, "-dielectric", value,
-                        "phreeqc, iapws, sverjensky_2014, johnson_norton_1991, "
-                        "uematsu_franck_1980");
+                    bad_value (
+                          p
+                        , keyword
+                        , "-dielectric"
+                        , value
+                        , "phreeqc, iapws, sverjensky_2014, "
+                          "johnson_norton_1991, uematsu_franck_1980"
+                    );
                     break;
                 }
                 dielectric_given = true;
@@ -140,10 +148,12 @@ namespace
         if (e.eos == water_eos::phreeqc
             && e.dielectric != dielectric_model::phreeqc)
         {
-            access::input_error (p, keyword + ": the dielectric models "
-                "iapws, sverjensky_2014, johnson_norton_1991 and "
-                "uematsu_franck_1980 require -eos "
-                "iapws95 (they depend on the density of water).");
+            access::input_error (
+                  p
+                , keyword + ": the dielectric models iapws, sverjensky_2014, "
+                  "johnson_norton_1991 and uematsu_franck_1980 require -eos "
+                  "iapws95 (they depend on the density of water)."
+            );
             e.eos = old_eos;
             e.dielectric = old_dielectric;
             return;
@@ -198,9 +208,11 @@ namespace
                 {
                     if (access::pitzer_model (p) || access::sit_model (p))
                     {
-                        access::input_error (p, keyword + ": -model "
-                            "helgeson_nacl cannot be used with the Pitzer or "
-                            "SIT models of the database.");
+                        access::input_error (
+                              p
+                            , keyword + ": -model helgeson_nacl cannot be used "
+                              "with the Pitzer or SIT models of the database."
+                        );
                         access::error_detail (p, access::line_save (p));
                         break;
                     }
@@ -246,8 +258,10 @@ namespace
             value = std::strtod (token.c_str (), &end);
             if (end == token.c_str () || *end != '\0')
             {
-                access::input_error (p, context + ": \"" + token
-                    + "\" is not a number.");
+                access::input_error (
+                      p
+                    , context + ": \"" + token + "\" is not a number."
+                );
                 access::error_detail (p, access::line_save (p));
                 return false;
             }
@@ -300,8 +314,11 @@ namespace
             auto const
         finish_entry = [&] {
             if (!name.empty () && !has_data)
-                access::input_error (p, keyword + ": " + name
-                    + ": no data (-supcrt or -parameters).");
+                access::input_error (
+                      p
+                    , keyword + ": " + name
+                      + ": no data (-supcrt or -parameters)."
+                );
             else if (has_data && hydration)
                 e.hkf_species[name].hydration = *hydration;
             hydration.reset ();
@@ -311,16 +328,21 @@ namespace
         check_entry = [&] (std::string const& option) {
             if (name.empty ())
             {
-                access::input_error (p, keyword + ": " + option
-                    + " before the name of a "
-                    + (phases ? "phase." : "species."));
+                access::input_error (
+                      p
+                    , keyword + ": " + option + " before the name of a "
+                      + (phases ? "phase." : "species.")
+                );
                 access::error_detail (p, access::line_save (p));
                 return false;
             }
             if (has_data)
             {
-                access::input_error (p, keyword + ": " + name + ": data "
-                    "given twice (use either -supcrt or -parameters).");
+                access::input_error (
+                      p
+                    , keyword + ": " + name + ": data given twice "
+                      "(use either -supcrt or -parameters)."
+                );
                 access::error_detail (p, access::line_save (p));
                 return false;
             }
@@ -328,8 +350,10 @@ namespace
         };
             auto const
         report = [&] (hkf_data::failure_e const& error) {
-            access::input_error (p, keyword + ": " + name + ": "
-                + error.what ());
+            access::input_error (
+                  p
+                , keyword + ": " + name + ": " + error.what ()
+            );
             access::error_detail (p, access::line_save (p));
         };
 
@@ -361,8 +385,11 @@ namespace
                 has_data = false;
                 if (Phreeqc::copy_token (token, &next_char) != EMPTY)
                 {
-                    access::input_error (p, keyword + ": " + name
-                        + ": unexpected \"" + token + "\" after the name.");
+                    access::input_error (
+                          p
+                        , keyword + ": " + name + ": unexpected \"" + token
+                          + "\" after the name."
+                    );
                     access::error_detail (p, access::line_save (p));
                 }
                 break;
@@ -392,8 +419,11 @@ namespace
                 if (supcrt_name.empty ()
                     || Phreeqc::copy_token (extra, &next_char) != EMPTY)
                 {
-                    access::input_error (p, keyword + ": " + name
-                        + ": -supcrt takes one SUPCRT92 name.");
+                    access::input_error (
+                          p
+                        , keyword + ": " + name
+                          + ": -supcrt takes one SUPCRT92 name."
+                    );
                     access::error_detail (p, access::line_save (p));
                     break;
                 }
@@ -418,8 +448,11 @@ namespace
             case 3:
                 if (!phases)
                 {
-                    access::input_error (p, keyword + ": -gas_parameters "
-                        "is for phases (CALCULISTO_HKF_PHASES).");
+                    access::input_error (
+                          p
+                        , keyword + ": -gas_parameters is for phases "
+                          "(CALCULISTO_HKF_PHASES)."
+                    );
                     access::error_detail (p, access::line_save (p));
                     break;
                 }
@@ -449,16 +482,20 @@ namespace
                 context = keyword + ": " + name + ": -hydration";
                 if (phases || name == "H2O")
                 {
-                    access::input_error (p, keyword + ": -hydration is for "
-                        "aqueous species (a hydrated mineral is a different "
-                        "phase).");
+                    access::input_error (
+                          p
+                        , keyword + ": -hydration is for aqueous species "
+                          "(a hydrated mineral is a different phase)."
+                    );
                     access::error_detail (p, access::line_save (p));
                     break;
                 }
                 if (name.empty ())
                 {
-                    access::input_error (p, keyword + ": -hydration before "
-                        "the name of a species.");
+                    access::input_error (
+                          p
+                        , keyword + ": -hydration before the name of a species."
+                    );
                     access::error_detail (p, access::line_save (p));
                     break;
                 }
@@ -472,8 +509,11 @@ namespace
                     break;
                 if (values.size () != 1)
                 {
-                    access::input_error (p, context + " takes one number "
-                        "(the waters of hydration).");
+                    access::input_error (
+                          p
+                        , context + " takes one number "
+                          "(the waters of hydration)."
+                    );
                     access::error_detail (p, access::line_save (p));
                     break;
                 }

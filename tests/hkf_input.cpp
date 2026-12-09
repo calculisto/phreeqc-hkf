@@ -179,7 +179,7 @@ namespace
             s = species (*i, "Ca+2");
             check (
                   s && same (s->data, reference) && s->data.charge == 2
-                    && s->charge_known && s->source == "SUPCRT92 Ca+2"
+                  && s->charge_known && s->source == "SUPCRT92 Ca+2"
                 , "-supcrt Ca+2: SUPCRT92's data, with the charge"
             );
         }
@@ -197,7 +197,7 @@ namespace
             s = species (*i, "Ca+2");
             check (
                   s && same (s->data, reference) && !s->charge_known
-                    && s->source == "parameters"
+                  && s->source == "parameters"
                 , "-units supcrt92: printed values converted as SUPCRT92 does"
             );
         }
@@ -239,8 +239,8 @@ namespace
             c = species (*i, "Na+");
             check (
                   a && b && c && same (a->data, reference)
-                    && same (b->data, reference)
-                    && same (c->data, supcrt92.get_aqueous_species ("Na+"))
+                  && same (b->data, reference)
+                  && same (c->data, supcrt92.get_aqueous_species ("Na+"))
                 , "-units within a block: applies to the following entries"
             );
         }
@@ -289,9 +289,12 @@ namespace
         {
                 instance
             i (database);
-            check (i.run ("CALCULISTO_HKF_PHASES\nCalcite\n    -supcrt CALCITE\n"
-                "Quartz\n    -supcrt QUARTZ\nCO2(g)\n    -supcrt CARBON-DIOXIDE\n"
-                "END\n") == 0, "-supcrt: accepted");
+            check (
+                  i.run ("CALCULISTO_HKF_PHASES\nCalcite\n    -supcrt CALCITE\n"
+                      "Quartz\n    -supcrt QUARTZ\n"
+                      "CO2(g)\n    -supcrt CARBON-DIOXIDE\nEND\n") == 0
+                , "-supcrt: accepted"
+            );
                 auto const*
             m = mineral (*i, "Calcite");
             check (
@@ -302,7 +305,7 @@ namespace
             q = mineral (*i, "Quartz");
             check (
                   q && q->max_phase_transition_count == 1
-                    && q->T[0] == supcrt92.get_mineral ("QUARTZ").T[0]
+                  && q->T[0] == supcrt92.get_mineral ("QUARTZ").T[0]
                 , "-supcrt QUARTZ: with its phase transition"
             );
                 auto const&
@@ -316,7 +319,7 @@ namespace
             gas = supcrt92.get_gas ("CARBON-DIOXIDE");
             check (
                   g && close (g->DG, gas.DG) && close (g->S, gas.S)
-                    && close (g->a, gas.a) && close (g->c, gas.c)
+                  && close (g->a, gas.a) && close (g->c, gas.c)
                 , "-supcrt CARBON-DIOXIDE: a gas"
             );
         }

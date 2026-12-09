@@ -132,9 +132,9 @@ CALCULISTO_ACTIVITY_MODEL
                 , t.b
                 , tolerance
                 , "b_γ at " + std::to_string (int (t.T)) + " C, "
-                    + (t.P > 0
-                        ? std::to_string (int (t.P)) + " bar"
-                        : std::string ("P_sat"))
+                  + (t.P > 0
+                      ? std::to_string (int (t.P)) + " bar"
+                      : std::string ("P_sat"))
             );
         }
         c.set_state (
@@ -239,8 +239,8 @@ CALCULISTO_ACTIVITY_MODEL
             check_abs (
                   s->lg
                 , -A * z2 * std::sqrt (I)
-                    / (1 + nacl.ion_size * B * std::sqrt (I))
-                    + Gamma + nacl.b_gamma * I
+                  / (1 + nacl.ion_size * B * std::sqrt (I))
+                  + Gamma + nacl.b_gamma * I
                 , 1e-7
                 , std::string ("log γ of ") + name
             );
@@ -290,7 +290,7 @@ CALCULISTO_ACTIVITY_MODEL
             i.run (blocks + solution ("    Na 1\n    Cl 1\n"));
             check (
                   i.count (nacl) == 0 && i.count (ionic) == 0
-                    && i.count (range) == 0
+                  && i.count (range) == 0
                 , "NaCl 1 mol/kgw at 25 C: no warning"
             );
         }
@@ -320,14 +320,17 @@ CALCULISTO_ACTIVITY_MODEL
             // composition concern the converged solution only.
                 instance
             i (hkf_dat);
-            check (i.run ("SOLUTION 1\n    -units mol/kgw\n    -pressure 500\n"
-                "    pH 8.3\n    Na 1.01\n    Cl 1\n    C(4) 0.01\n"
-                "EQUILIBRIUM_PHASES 1\n    Calcite 0 1\n    Quartz 0 1\n"
-                "REACTION_TEMPERATURE 1\n    25 100 150 200 250 300 350 400\n"
-                "REACTION_PRESSURE 1\n    500\nEND\n") == 0
-                && i.count (nacl) == 0 && i.count (ionic) == 0,
-                "NaCl brine heated to 400 C (hkf.dat): no warning on the "
-                "composition");
+            check (
+                  i.run ("SOLUTION 1\n    -units mol/kgw\n    -pressure 500\n"
+                      "    pH 8.3\n    Na 1.01\n    Cl 1\n    C(4) 0.01\n"
+                      "EQUILIBRIUM_PHASES 1\n    Calcite 0 1\n    Quartz 0 1\n"
+                      "REACTION_TEMPERATURE 1\n"
+                      "    25 100 150 200 250 300 350 400\n"
+                      "REACTION_PRESSURE 1\n    500\nEND\n") == 0
+                  && i.count (nacl) == 0 && i.count (ionic) == 0
+                , "NaCl brine heated to 400 C (hkf.dat): no warning on the "
+                  "composition"
+            );
         }
         {
             // Much neutral solute: CO2 added to water in a fixed-volume gas
@@ -348,7 +351,7 @@ CALCULISTO_ACTIVITY_MODEL
             check (
                   ok && P > 300 && i.count ("Gamma of the converged") == 0
                 , "CO2 at high pressure (hkf.dat): converges, Γ consistent ("
-                    + exact_to_string (P) + " atm)"
+                  + exact_to_string (P) + " atm)"
             );
         }
         {
@@ -369,7 +372,7 @@ CALCULISTO_ACTIVITY_MODEL
             i (hkf_dat);
             check (
                   i.run (heating) > 0 && i.count (remedy) == 1
-                    && i.count ("b_gamma of NaCl is negative") == 1
+                  && i.count ("b_gamma of NaCl is negative") == 1
                 , "pure water heated to 800 C at 5 kb (hkf.dat): fails, with "
                   "the warning on the starting point, once"
             );
@@ -379,7 +382,7 @@ CALCULISTO_ACTIVITY_MODEL
             j (hkf_dat);
             check (
                   j.run ("INCREMENTAL_REACTIONS true\n" + heating) == 0
-                    && j.count (remedy) == 0
+                  && j.count (remedy) == 0
                 , "the same with INCREMENTAL_REACTIONS true: converges"
             );
         }
@@ -389,10 +392,10 @@ CALCULISTO_ACTIVITY_MODEL
             i (pitzer_dat);
             check (
                   i.run (blocks) > 0
-                    && i.count (
-                        "cannot be used with the "
-                        "Pitzer or SIT models"
-                    ) == 1
+                  && i.count (
+                      "cannot be used with the "
+                      "Pitzer or SIT models"
+                  ) == 1
                 , "Pitzer database: input error"
             );
         }

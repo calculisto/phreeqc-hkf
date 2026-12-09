@@ -398,8 +398,8 @@ namespace
             original.run (solution (100., 1.));
             check (
                   access::rho_0 (*i) == access::rho_0 (*original)
-                    && access::eps_r (*i) == access::eps_r (*original)
-                    && access::DH_Av (*i) == access::DH_Av (*original)
+                  && access::eps_r (*i) == access::eps_r (*original)
+                  && access::DH_Av (*i) == access::DH_Av (*original)
                 , "-eos phreeqc again: identical to the original"
             );
             // The other dielectric models run.
@@ -430,10 +430,10 @@ namespace
             );
             check (
                   i.count ("Sverjensky et al. (2014)") == 1
-                    && i.count (
-                        "the authors state explicitly that this "
-                        "empirical equation should not be used outside"
-                    ) == 1
+                  && i.count (
+                      "the authors state explicitly that this "
+                      "empirical equation should not be used outside"
+                  ) == 1
                 , "sverjensky_2014 below 1 kbar: warning, with the authors' "
                   "statement"
             );
@@ -477,9 +477,9 @@ namespace
             i (phreeqc_dat);
             check (
                   i.run (iapws + solution (400., 0.01)) == 0
-                    && access::rho_0 (*i) == 0.01 / 1e3
+                  && access::rho_0 (*i) == 0.01 / 1e3
                 , "density floor: 0.01 kg/m3 ("
-                    + exact_to_string (access::rho_0 (*i)) + " g/cm3)"
+                  + exact_to_string (access::rho_0 (*i)) + " g/cm3)"
             );
         }
         {
@@ -488,7 +488,7 @@ namespace
             i.run (iapws + solution (25., 11000.));
             check (
                   i.count ("Pressure above the validity range of IAPWS-95")
-                    == 1
+                  == 1
                 , "above 1000 MPa: warning"
             );
         }
@@ -577,7 +577,7 @@ namespace
             check (
                   ok && P > 2500 && c.count ("Program limit") == 0
                 , "IAPWS-95: the gas phase goes beyond 1500 atm ("
-                    + exact_to_string (P) + " atm)"
+                  + exact_to_string (P) + " atm)"
             );
         }
 

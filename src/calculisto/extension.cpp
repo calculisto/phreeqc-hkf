@@ -210,13 +210,17 @@ namespace
         case dielectric_model::sverjensky_2014:
             if (below (tc, 100.) || above (tc, 1200.) || below (P, 100e6)
                 || above (P, 6000e6))
-                warn_once (p, e, "sverjensky_2014.range", "Outside the "
-                    "validity range of the dielectric constant of Sverjensky "
-                    "et al. (2014)" + at (T, P) + ": the authors state "
-                    "explicitly that this empirical equation should not be "
-                    "used outside 100 to 1200 C and 1 to 60 kbar (Sverjensky "
-                    "et al., 2014, p. 131, after eq. 8). The results are not "
-                    "reliable there.");
+                warn_once (
+                      p
+                    , e
+                    , "sverjensky_2014.range"
+                    , "Outside the validity range of the dielectric constant "
+                      "of Sverjensky et al. (2014)" + at (T, P)
+                      + ": the authors state explicitly that this empirical "
+                      "equation should not be used outside 100 to 1200 C and "
+                      "1 to 60 kbar (Sverjensky et al., 2014, p. 131, after "
+                      "eq. 8). The results are not reliable there."
+                );
             break;
         case dielectric_model::johnson_norton_1991:
         {
@@ -228,12 +232,17 @@ namespace
             iapws_density (e, T, P, rho, d_rho_d_p);
             if (below (tc, 0.) || above (tc, 1000.) || below (P, 1e5)
                 || above (P, 5000e5) || below (rho, 50.) || above (rho, 1100.))
-                warn_once (p, e, "johnson_norton_1991.range", "Outside the "
-                    "validity range of the dielectric constant of Johnson and "
-                    "Norton (1991)" + at (T, P) + ", density of water "
-                    + num (rho / 1e3) + " g/cm3: it is valid from 0 to 1000 C, "
-                    "1 to 5000 bar, and densities from 0.05 to 1.10 g/cm3 "
-                    "(Johnson et al., 1992).");
+                warn_once (
+                      p
+                    , e
+                    , "johnson_norton_1991.range"
+                    , "Outside the validity range of the dielectric constant "
+                      "of Johnson and Norton (1991)" + at (T, P)
+                      + ", density of water " + num (rho / 1e3)
+                      + " g/cm3: it is valid from 0 to 1000 C, 1 to 5000 bar, "
+                      "and densities from 0.05 to 1.10 g/cm3 (Johnson et al., "
+                      "1992)."
+                );
             break;
         }
         case dielectric_model::uematsu_franck_1980:
@@ -246,12 +255,16 @@ namespace
             iapws_density (e, T, P, rho, d_rho_d_p);
             if (below (T, 273.15) || above (T, 823.15) || above (rho, 1150.)
                 || above (P, 500e6))
-                warn_once (p, e, "uematsu_franck_1980.range", "Outside the "
-                    "validity range of the dielectric constant of Uematsu and "
-                    "Franck (1980)" + at (T, P) + ", density of water "
-                    + num (rho / 1e3) + " g/cm3: it is valid from 0 to 550 C, "
-                    "densities up to 1.15 g/cm3 and pressures up to about "
-                    "500 MPa (4935 atm).");
+                warn_once (
+                      p
+                    , e
+                    , "uematsu_franck_1980.range"
+                    , "Outside the validity range of the dielectric constant "
+                      "of Uematsu and Franck (1980)" + at (T, P)
+                      + ", density of water " + num (rho / 1e3)
+                      + " g/cm3: it is valid from 0 to 550 C, densities up to "
+                      "1.15 g/cm3 and pressures up to about 500 MPa (4935 atm)."
+                );
             break;
         }
         case dielectric_model::phreeqc:
@@ -561,21 +574,30 @@ namespace
             // omega Y at 25 C, 1 bar, are computed with the selected
             // dielectric model, whatever the conditions of the calculation.
             if (e.dielectric == dielectric_model::sverjensky_2014)
-                warn_once (p, e, "hkf.sverjensky_2014.reference", "HKF with "
-                    "the dielectric constant of Sverjensky et al. (2014): the "
-                    "Born functions of the reference state of aqueous species "
-                    "(25 C, 1 bar) are computed with it, outside its validity "
-                    "range, whatever the conditions of the calculation. The "
-                    "authors state explicitly that this empirical equation "
-                    "should not be used outside 100 to 1200 C and 1 to 60 kbar "
-                    "(Sverjensky et al., 2014, p. 131, after eq. 8); the "
-                    "properties of aqueous species may not be reliable (e.g. "
-                    + name + ").");
+                warn_once (
+                      p
+                    , e
+                    , "hkf.sverjensky_2014.reference"
+                    , "HKF with the dielectric constant of Sverjensky et al. "
+                      "(2014): the Born functions of the reference state of "
+                      "aqueous species (25 C, 1 bar) are computed with it, "
+                      "outside its validity range, whatever the conditions of "
+                      "the calculation. The authors state explicitly that this "
+                      "empirical equation should not be used outside 100 to "
+                      "1200 C and 1 to 60 kbar (Sverjensky et al., 2014, "
+                      "p. 131, after eq. 8); the properties of aqueous species "
+                      "may not be reliable (e.g. " + name + ")."
+                );
             if (above (tc, 1000) || above (P_bar, 5000))
-                warn_once (p, e, "hkf.aqueous.range", "HKF: aqueous species "
-                    "beyond 1000 C or 5 kbar" + where + ": their parameters "
-                    "were fitted with data up to about 1000 C and 5 kbar, and "
-                    "are extrapolated (e.g. " + name + ").");
+                warn_once (
+                      p
+                    , e
+                    , "hkf.aqueous.range"
+                    , "HKF: aqueous species beyond 1000 C or 5 kbar" + where
+                      + ": their parameters were fitted with data up to about "
+                      "1000 C and 5 kbar, and are extrapolated "
+                      "(e.g. " + name + ")."
+                );
             if (t.s->z != 0)
             {
                 if (D < 0.35)
@@ -591,12 +613,16 @@ namespace
                           "compute charged species (e.g. " + name + ")."
                     );
                 else if (tc > 350 && tc < 400 && P_bar < 500)
-                    warn_once (p, e, "hkf.charged.critical", "HKF: between 350 "
-                        "and 400 C below 500 bar" + where + ": near the "
-                        "critical point, the uncertainties of the g function "
-                        "are too large for the properties of charged species, "
-                        "which SUPCRT92 does not compute there (e.g. " + name
-                        + ").");
+                    warn_once (
+                          p
+                        , e
+                        , "hkf.charged.critical"
+                        , "HKF: between 350 and 400 C below 500 bar" + where
+                          + ": near the critical point, the uncertainties of "
+                          "the g function are too large for the properties of "
+                          "charged species, which SUPCRT92 does not compute "
+                          "there (e.g. " + name + ")."
+                    );
             }
             else if (D < 0.05)
                 warn_once (
@@ -656,11 +682,16 @@ namespace
         p_sat = T < water::critical_temperature
             ? saturation (e, T).pressure : 0.;
         if (tc < 0. || tc > 300. || P > 1.05 * std::max (atm, p_sat))
-            warn_once (p, e, "hkf.fallback.range", "HKF: log K of species or "
-                "phases without HKF data, computed from the database's log K "
-                "expressions" + at (T, P) + ": such expressions are usually "
-                "fitted from 0 to 300 C along the saturation curve, and may be "
-                "inaccurate here (e.g. " + name + ").");
+            warn_once (
+                  p
+                , e
+                , "hkf.fallback.range"
+                , "HKF: log K of species or phases without HKF data, computed "
+                  "from the database's log K expressions" + at (T, P)
+                  + ": such expressions are usually fitted from 0 to 300 C "
+                  "along the saturation curve, and may be inaccurate here "
+                  "(e.g. " + name + ")."
+            );
     }
 
     // The log K of a reaction from the HKF data (doc/plan.md, "Computing log K

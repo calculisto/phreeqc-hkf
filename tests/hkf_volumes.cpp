@@ -175,8 +175,8 @@ H2
         , salty (database);
         check (
               dilute.run (hkf_blocks + solution (100, 100, 1e-6, 1e-6)) == 0
-                && salty.run (hkf_blocks + solution (100, 100, 100, 1, 200))
-                    == 0
+              && salty.run (hkf_blocks + solution (100, 100, 100, 1, 200))
+                  == 0
             , "accepted"
         );
             Phreeqc&
@@ -217,7 +217,7 @@ H2
                 , terms (s, mu) - terms (s, mu0)
                 , 1e-9
                 , "V - V° of " + std::string (name)
-                    + ": PHREEQC's ionic-strength terms"
+                  + ": PHREEQC's ionic-strength terms"
             );
         }
             species const*
@@ -272,7 +272,7 @@ H2
         );
         check (
               std::fabs (access::rho_0 (p) - access::rho_0 (*original)) < 1e-12
-                && std::fabs (p.calc_dens () - original.p->calc_dens ()) > 1e-6
+              && std::fabs (p.calc_dens () - original.p->calc_dens ()) > 1e-6
             , "the solution density changes with the volumes"
         );
     }
@@ -295,7 +295,7 @@ Ca+2
         , salty (database);
         check (
               dilute.run (blocks + solution (100, 100, 1e-6, 1e-6)) == 0
-                && salty.run (blocks + solution (100, 100, 100, 1, 200)) == 0
+              && salty.run (blocks + solution (100, 100, 100, 1, 200)) == 0
             , "accepted"
         );
             double const
