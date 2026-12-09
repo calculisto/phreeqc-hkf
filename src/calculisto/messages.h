@@ -10,9 +10,9 @@
     namespace
 calculisto::phreeqc
 {
-    constexpr double
+    inline constexpr double
 atm = 101325.;     // Pa
-    constexpr double
+    inline constexpr double
 kelvin = 273.15;   // K at 0 C
 
 // A number for a message.

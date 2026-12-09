@@ -112,13 +112,13 @@ water_reference
 };
 
 // Number of values of -parameters.
-    constexpr std::size_t
+    inline constexpr std::size_t
 aqueous_parameter_count = 10;  // G H S a1 a2 a3 a4 c1 c2 omega
-    constexpr std::size_t
+    inline constexpr std::size_t
 phase_parameter_count = 7;     // G H S V a b c [Tmax]
-    constexpr std::size_t
+    inline constexpr std::size_t
 gas_parameter_count = 6;       // G H S a b c [Tmax]
-    constexpr std::size_t
+    inline constexpr std::size_t
 water_parameter_count = 3;     // G H S
 
 // Data from the values of -parameters, converted from the given units.

@@ -18,7 +18,7 @@ calculisto::phreeqc::tests
 {
     inline int
 failures = 0;
-    constexpr double
+    inline constexpr double
 atm = 101325.;
 
 // The shortest decimal text that reads back as x, for PHREEQC's input and the
