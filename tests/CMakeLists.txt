@@ -105,20 +105,6 @@ if(Python3_FOUND)
   set_tests_properties(calculisto.same_outputs calculisto.bad_input
     calculisto.install calculisto.hkf_dat
     PROPERTIES LABELS calculisto)
-  # Private tests, not in git (.gitignore), where they are present; skipped
-  # (exit code 77) without the private source databases.
-  foreach(name IN ITEMS hkf_dat_sources thermoddem)
-    if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/${name}.py")
-      add_test(NAME calculisto.${name}
-        COMMAND Python3::Interpreter -I -B
-          "${CMAKE_CURRENT_SOURCE_DIR}/${name}.py"
-          $<TARGET_FILE:phreeqc> "${PROJECT_SOURCE_DIR}"
-          "${CMAKE_CURRENT_BINARY_DIR}/${name}"
-      )
-      set_tests_properties(calculisto.${name}
-        PROPERTIES LABELS calculisto SKIP_RETURN_CODE 77)
-    endif()
-  endforeach()
 else()
   message(WARNING "Python 3 not found: the tests calculisto.same_outputs,
     calculisto.bad_input, calculisto.install and calculisto.hkf_dat are not

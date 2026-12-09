@@ -76,7 +76,7 @@ from ΔG.
 - [x] Decided: the BRGM authorizes us to publish `database/thermoddem.dat`,
       our conversion of Thermoddem; we update it when Thermoddem changes.
       The source databases, Thermoddem's XML file and SUPCRT92's
-      `sprons92.dat`, stay private (`assets/`, not in git), and so do the
+      `sprons92.dat`, stay private (`private/`, not in git), and so do the
       tools that read them or regenerate the databases and their reports.
 
 ### 4, 5 and 8. Decided
@@ -351,7 +351,7 @@ Below, their reasons and the alternatives rejected.
   without Maier-Kelley Cp; 123 minerals without S; 128 minerals and 14 of 23
   gases without molar volume): Thermoddem's log K polynomial (0 to 300 °C
   along the saturation curve), with the warnings.
-- **Source databases** in `assets/`:
+- **Source databases** in `private/assets/` (not in git):
   `xml_thermoddem_lvl2_no-org_10jul26.xml`, Thermoddem V1.10 (BRGM, 10 July
   2026); `sprons92.dat`, SUPCRT92's database (last updated 15 February
   1991), from which `hkf`'s `database_supcrt92_prons.hpp` was generated.

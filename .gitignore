@@ -1,15 +1,6 @@
 # Private: the source databases (SUPCRT92's sprons92.dat, Thermoddem's XML
 # file), what reads them or only concerns them, and their notes
-assets/
-/tools/databases/
-/tools/supcrt92/
-/tools/thermoddem/
-/tests/hkf_dat_sources.py
-/tests/thermoddem.py
-/doc/thermoddem_fixme.md
-/doc/thermoddem_notes.md
-/doc/thermoddem_questions.md
-/doc/thermoddem_report.pdf
+/private/
 
 # Build folders (see tools/regression/regression.sh)
 /build/

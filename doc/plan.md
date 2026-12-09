@@ -20,7 +20,7 @@
 | Electron convention | Standard hydrogen electrode: G(e⁻) = ½·G(H₂,g) − G(H⁺) at T and P, G(H⁺) = 0. |
 | Keyword names | Prefix `CALCULISTO_`. |
 | Entries without HKF or Cp data (Thermoddem) | The database's log K polynomial, with warnings. |
-| Source databases | Kept in `assets/` (Thermoddem XML, SUPCRT92 `sprons92.dat`), private, not in git. |
+| Source databases | Kept in `private/assets/` (Thermoddem XML, SUPCRT92 `sprons92.dat`), not in git. |
 | Lifetime of the settings | Persist across simulations until another `CALCULISTO_` block changes them; reset when a database is loaded. |
 | Log K with HKF | From the HKF Gibbs energies at T and P only: no V·dP correction, no ionic-strength ΔV term. |
 | Molar volumes with HKF | V°(HKF) + ½·z²·A_v·√I, with PHREEQC's `b_Av` and `vmi1`…`vmi4` terms (0 by default); V°(HKF) alone with B-dot and tabulated A and B (activity coefficients independent of pressure). For density, `V_solutes` and `VM()`, not for log K. |

@@ -72,9 +72,10 @@ add_subdirectory(tests)
 # Generator of doc/water_comparison.md (not built by default).
 add_subdirectory(tools/water_comparison)
 
-# Private tools, not in git (.gitignore), where they are present.
-if(EXISTS "${PROJECT_SOURCE_DIR}/tools/thermoddem/CMakeLists.txt")
-  add_subdirectory(tools/thermoddem)
+# The private part (private/, not in git), where it is present: the tools
+# that read the source databases, and their tests.
+if(EXISTS "${PROJECT_SOURCE_DIR}/private/CMakeLists.txt")
+  add_subdirectory(private)
 endif()
 
 # The examples (examples/README.md): runs them with each model and regenerates
