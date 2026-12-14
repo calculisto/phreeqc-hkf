@@ -54,9 +54,10 @@ J. Phys. Chem. Ref. Data 31, 387 (2002). Release IAPWS R6-95. *Consulted.*
 - **Implemented:** `iapws` (`r6.hpp`, `r6_inverse.hpp`); used by
   `water.cpp` (density, compressibility, saturation of pure water and of
   solutions, metastable liquid, log K of H₂O(g)) and by `hkf`'s
-  `iapws_eos_t` (water for HKF). Its enthalpy and entropy anchor the Gibbs
-  energy of water for HKF (`hkf_logk.cpp`, see Helgeson and Kirkham,
-  1974a). Its range gives the warnings of `check_iapws95` (`extension.cpp`).
+  `eos_h2o::iapws_95_t` (water for HKF). Its enthalpy and entropy anchor
+  the Gibbs energy of water for HKF (`hkf_logk.cpp`, see Helgeson and
+  Kirkham, 1974a). Its range gives the warnings of `check_iapws95`
+  (`extension.cpp`).
 
 ### Wagner et al. (2011): IAPWS R14-08
 
@@ -92,10 +93,10 @@ by the code).*
   the conversion of IAPWS-95's enthalpy and entropy to the apparent standard
   properties of the HKF tradition, anchored on CODATA's values (Cox et al.,
   1989).
-- **Implemented:** in `hkf`'s `iapws_eos_t` (G, H and S of water); the
-  extension does not use that G, but the database's reference values (see
-  Helgeson and Kirkham, 1974a, and "Reference values of water with HKF" in
-  `TODO.md`).
+- **Implemented:** in `hkf`'s `eos_h2o::iapws_95_t` (G, H and S of water);
+  the extension does not use that G, but the database's reference values
+  (see Helgeson and Kirkham, 1974a, and "Reference values of water with
+  HKF" in `TODO.md`).
 
 ### Helgeson and Kirkham (1974a, b, 1976): HKF I-III
 
@@ -137,7 +138,7 @@ correlations).*
   slope in the liquid it finds too small), Archer and Wang (1990).
 - **Implemented:** `iapws` (`r8.hpp`); `-dielectric iapws`, the default with
   `-eos iapws95` (`water.cpp`, `dielectric_iapws`), and `hkf`'s
-  `iapws_eos_t` default. Its range gives the warnings of
+  `eos_h2o::iapws_95_t` default. Its range gives the warnings of
   `check_dielectric`.
 
 ### Bradley and Pitzer (1979)
@@ -168,12 +169,12 @@ are in Johnson et al., 1992, Table 1).*
   and Kirkham (1974a) below 350 °C and Pitzer (1983) above 550 °C;
   SUPCRT92's dielectric constant, valid from 0 to 1000 °C, 1 to 5000 bar
   and 0.05 to 1.10 g/cm³.
-- **Implemented:** both in `hkf`, their ranges in the warnings of
+- **Implemented:** both in `h2o`, their ranges in the warnings of
   `check_dielectric`:
-  - Johnson and Norton: `dielectric_constant_johnson_norton_1991.hpp`,
+  - Johnson and Norton: `johnson_norton_1991.hpp`,
     `-dielectric johnson_norton_1991`; first named after Uematsu and Franck
     ("Findings" below);
-  - Uematsu and Franck: `dielectric_constant_uematsu_franck_1980.hpp`,
+  - Uematsu and Franck: `uematsu_franck_1980.hpp`,
     `-dielectric uematsu_franck_1980` (273.15-823.15 K, up to 1150 kg/m³,
     about 500 MPa); tested against the release's table, computed with IFC-68
     densities: within 0.3 % up to 100 MPa with IAPWS-95 densities, 1.1 % at
@@ -193,7 +194,7 @@ Table 1, and the restriction of its use, p. 131).*
   completely empirical and should only be used between 100 and 1200 °C when
   the pressure is at least 1.0 kb". **Extends:** Franck et al. (1990),
   Pitzer (1983).
-- **Implemented:** `hkf`'s `dielectric_constant_sverjensky_2014.hpp` (eq. 8
+- **Implemented:** `h2o`'s `sverjensky_2014.hpp` (eq. 8
   and Table 1, checked), `-dielectric sverjensky_2014`. The restriction is
   quoted in the warnings of `check_dielectric` and `check_hkf`
   (`extension.cpp`), also for HKF's reference state, 25 °C and 1 bar,
@@ -207,8 +208,8 @@ Bunsenges. Phys. Chem. 94, 199-203 (1990). *Skimmed.*
 
 - **Brings:** a statistical-mechanical (dipolar hard sphere) extrapolation
   of the dielectric constant to 1000 °C and 1 g/cm³ (16 kbar).
-- **Implemented:** in `hkf` (`franck_1990` in
-  `dielectric_constant_sverjensky_2014.hpp`), not exposed by the extension.
+- **Implemented:** no. (`hkf`'s `franck_1990`, removed in hkf 0.1.0, was
+  Johnson and Norton's equation.)
 
 ## Aqueous species: the HKF model
 

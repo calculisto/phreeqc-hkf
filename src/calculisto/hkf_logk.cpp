@@ -8,7 +8,7 @@
 #include <unordered_map>
 
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
-#include <calculisto/hkf/eos_h2o_iapws.hpp>
+#include <calculisto/hkf/eos_h2o_iapws_95.hpp>
 #include <calculisto/iapws/r6.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
 
@@ -35,21 +35,21 @@ namespace
         constexpr double
     supcrt92_molar_mass = 18.0152;     // g/mol
 
-        hkf::dielectric_model_t
+        hkf::eos_h2o::dielectric_model_t
     hkf_model (dielectric model)
     {
         switch (model)
         {
         case dielectric::sverjensky_2014:
-            return hkf::dielectric_model_t::sverjensky_2014;
+            return hkf::eos_h2o::dielectric_model_t::sverjensky_2014;
         case dielectric::johnson_norton_1991:
-            return hkf::dielectric_model_t::johnson_norton_1991;
+            return hkf::eos_h2o::dielectric_model_t::johnson_norton_1991;
         case dielectric::uematsu_franck_1980:
-            return hkf::dielectric_model_t::uematsu_franck_1980;
+            return hkf::eos_h2o::dielectric_model_t::uematsu_franck_1980;
         case dielectric::iapws_r8_97:
             break;
         }
-        return hkf::dielectric_model_t::iapws_r8_97;
+        return hkf::eos_h2o::dielectric_model_t::iapws_r8_97;
     }
 } // namespace
 
@@ -61,7 +61,7 @@ calculator::impl
 {
     // The equation of state of water, built for one dielectric model (its
     // constructor computes the reference Born functions).
-        std::optional <hkf::iapws_eos_t <double>>
+        std::optional <hkf::eos_h2o::iapws_95_t <double>>
     eos;
         dielectric
     model = dielectric::iapws_r8_97;
@@ -81,7 +81,7 @@ calculator::impl
     {
         reference = r;
             namespace
-        iapws = calculisto::thermodynamics::iapws;
+        iapws = calculisto::thermodynamics::h2o::iapws;
         if (r.supcrt92)
         {
             M = supcrt92_molar_mass * 1e-3;
@@ -203,7 +203,7 @@ calculator::water ()
     if (!d->water_G)
     {
             namespace
-        iapws = calculisto::thermodynamics::iapws;
+        iapws = calculisto::thermodynamics::h2o::iapws;
             double const
         h = iapws::r6::massic_enthalpy_dt (d->rho, d->T);
             double const
@@ -264,7 +264,7 @@ calculator::species_properties (
         if (data.hydration != 0)
         {
                 namespace
-            iapws = calculisto::thermodynamics::iapws;
+            iapws = calculisto::thermodynamics::h2o::iapws;
             G += data.hydration * water ();
             V += data.hydration * iapws::molar_mass / d->rho;
         }

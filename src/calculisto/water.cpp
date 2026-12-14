@@ -11,9 +11,9 @@
 #include <calculisto/iapws/r14.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <calculisto/iapws/r8.hpp>
-#include <calculisto/hkf/dielectric_constant_sverjensky_2014.hpp>
-#include <calculisto/hkf/dielectric_constant_johnson_norton_1991.hpp>
-#include <calculisto/hkf/dielectric_constant_uematsu_franck_1980.hpp>
+#include <calculisto/h2o/sverjensky_2014.hpp>
+#include <calculisto/h2o/johnson_norton_1991.hpp>
+#include <calculisto/h2o/uematsu_franck_1980.hpp>
 
     namespace
 calculisto::phreeqc::water
@@ -21,9 +21,9 @@ calculisto::phreeqc::water
 namespace
 {
         namespace
-    iapws = calculisto::thermodynamics::iapws;
+    iapws = calculisto::thermodynamics::h2o::iapws;
         namespace
-    dielectric = calculisto::thermodynamics::hkf::dielectric_constant;
+    h2o = calculisto::thermodynamics::h2o;
 
     // Density by Newton's method from the given starting point.
         double
@@ -286,9 +286,9 @@ dielectric_iapws (double T, double rho, double d_rho_d_p)
 dielectric_sverjensky_2014 (double T, double rho, double d_rho_d_p)
 {
     return {
-          dielectric::sverjensky_2014::dielectric_constant_dt (rho, T)
-        , dielectric::sverjensky_2014
-            ::d_dielectric_constant_d_pressure_at_temperature_dt (
+          h2o::sverjensky_2014::relative_permittivity_dt (rho, T)
+        , h2o::sverjensky_2014
+            ::d_relative_permittivity_d_pressure_at_temperature_dt (
                   rho
                 , T
                 , d_rho_d_p
@@ -300,9 +300,9 @@ dielectric_sverjensky_2014 (double T, double rho, double d_rho_d_p)
 dielectric_johnson_norton_1991 (double T, double rho, double d_rho_d_p)
 {
     return {
-          dielectric::johnson_norton_1991::dielectric_constant_dt (rho, T)
-        , dielectric::johnson_norton_1991
-            ::d_dielectric_constant_d_pressure_at_temperature_dt (
+          h2o::johnson_norton_1991::relative_permittivity_dt (rho, T)
+        , h2o::johnson_norton_1991
+            ::d_relative_permittivity_d_pressure_at_temperature_dt (
                   rho
                 , T
                 , d_rho_d_p
@@ -314,9 +314,9 @@ dielectric_johnson_norton_1991 (double T, double rho, double d_rho_d_p)
 dielectric_uematsu_franck_1980 (double T, double rho, double d_rho_d_p)
 {
     return {
-          dielectric::uematsu_franck_1980::dielectric_constant_dt (rho, T)
-        , dielectric::uematsu_franck_1980
-            ::d_dielectric_constant_d_pressure_at_temperature_dt (
+          h2o::uematsu_franck_1980::relative_permittivity_dt (rho, T)
+        , h2o::uematsu_franck_1980
+            ::d_relative_permittivity_d_pressure_at_temperature_dt (
                   rho
                 , T
                 , d_rho_d_p

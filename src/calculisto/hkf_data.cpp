@@ -42,19 +42,20 @@ namespace
     }
 
         char const*
-    kind_name (prons::type t)
+    kind_name (prons::species_type_t t)
     {
         switch (t)
         {
-        case prons::type::mineral: return "a mineral";
-        case prons::type::gas: return "a gas";
-        case prons::type::aqueous_species: return "an aqueous species";
+        case prons::species_type_t::mineral: return "a mineral";
+        case prons::species_type_t::gas: return "a gas";
+        case prons::species_type_t::aqueous_species:
+            return "an aqueous species";
         }
         return "";
     }
 
     // The kind of a SUPCRT92 name; throws failure_e if it is unknown.
-        prons::type
+        prons::species_type_t
     supcrt92_kind (std::string const& name)
     {
             auto const&
@@ -331,9 +332,9 @@ supcrt92_water (std::string const& name)
     aqueous_species
 supcrt92_aqueous_species (std::string const& name)
 {
-        prons::type const
+        prons::species_type_t const
     t = supcrt92_kind (name);
-    if (t != prons::type::aqueous_species)
+    if (t != prons::species_type_t::aqueous_species)
     {
         throw failure_e ("-supcrt: \"" + name + "\" is " + kind_name (t)
             + " in SUPCRT92, not an aqueous species.");
@@ -363,16 +364,16 @@ supcrt92_aqueous_species (std::string const& name)
     phase
 supcrt92_phase (std::string const& name)
 {
-        prons::type const
+        prons::species_type_t const
     t = supcrt92_kind (name);
-    if (t == prons::type::aqueous_species)
+    if (t == prons::species_type_t::aqueous_species)
     {
         throw failure_e ("-supcrt: \"" + name + "\" is an aqueous species "
             "in SUPCRT92, not a mineral or a gas.");
     }
         std::string const
     source = "SUPCRT92 " + name;
-    if (t == prons::type::gas)
+    if (t == prons::species_type_t::gas)
     {
             auto const
         d = prons::supcrt92_prons.get_gas (name);

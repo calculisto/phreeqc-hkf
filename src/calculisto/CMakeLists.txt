@@ -27,12 +27,12 @@ target_compile_definitions(calculisto_phreeqc PRIVATE
   $<$<PLATFORM_ID:Windows>:NOMINMAX>
 )
 
-# The calculisto libraries hkf and iapws (header-only, see the top-level
+# The calculisto libraries hkf, iapws and h2o (header-only, see the top-level
 # CMakeLists.txt). The sources that use them (water.cpp, hkf_data.cpp,
 # hkf_logk.cpp) do not include Phreeqc.h, whose pi macro clashes with
 # std::numbers::pi; extension.h includes only hkf's database.hpp (data types).
 target_link_libraries(calculisto_phreeqc PRIVATE
-  calculisto::hkf calculisto::iapws
+  calculisto::hkf calculisto::iapws calculisto::h2o
 )
 
 # PHREEQC's sources include "calculisto/hooks.h" and call the hooks.

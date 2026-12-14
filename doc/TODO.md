@@ -483,11 +483,12 @@ Below, their reasons and the alternatives rejected.
 - [ ] New Basic functions for H, S, Cp and V of species and reactions from
       the HKF data (Phase 6, skipped for now): a patch to PHREEQC's Basic
       interpreter (`PBasic`), the only larger change to PHREEQC.
-- [ ] `hkf`: the Gibbs energy of water of `iapws_eos_t` is CODATA's (G =
-      −237.140 kJ/mol at 25 °C), while SUPCRT92's data, built into `hkf`,
-      were fitted with −56687 cal/mol (9.2 cal/mol lower). The extension does
-      not use it ("Computing log K with HKF" in `plan.md`), but `hkf`'s
-      reaction code does: take the reference values as a parameter in `hkf`.
+- [ ] `hkf`: the Gibbs energy of water of `eos_h2o::iapws_95_t` is CODATA's
+      (G = −237.140 kJ/mol at 25 °C), while SUPCRT92's data, built into
+      `hkf`, were fitted with −56687 cal/mol (9.2 cal/mol lower). The
+      extension does not use it ("Computing log K with HKF" in `plan.md`),
+      but `hkf`'s reaction code does: take the reference values as a
+      parameter in `hkf`.
       (Its G and S now use the same entropy offset, 3.5156150 kJ/kg/K, since
       hkf 0.1.0; the offsets of water are to be checked across the
       calculisto projects, `doc/models.md` in `hkf`.)
