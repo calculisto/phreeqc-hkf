@@ -134,7 +134,7 @@ public:
                 double
             rho = 0;         // kg/m3
                 double
-            d_rho_d_p = 0;   // kg/m3/Pa
+            d_rho_d_P_at_T = 0;   // kg/m3/Pa
         }
     density_cache;
 

@@ -148,7 +148,7 @@ density (double T, double P, saturation_t const* sat)
 }
 
     double
-d_density_d_pressure (double T, double rho)
+d_density_d_pressure_at_temperature (double T, double rho)
 {
     return 1. / iapws::r6::d_pressure_d_density_at_temperature_dt (rho, T);
 }
@@ -272,20 +272,20 @@ melting_pressure_ice_ih (double T)
 }
 
     dielectric_t
-dielectric_iapws (double T, double rho, double d_rho_d_p)
+dielectric_iapws (double T, double rho, double d_rho_d_P_at_T)
 {
     return {
           iapws::r8::relative_permittivity_dt (rho, T)
         , iapws::r8::d_relative_permittivity_d_pressure_at_temperature_dt (
               rho
             , T
-            , d_rho_d_p
+            , d_rho_d_P_at_T
           )
     };
 }
 
     dielectric_t
-dielectric_sverjensky_2014 (double T, double rho, double d_rho_d_p)
+dielectric_sverjensky_2014 (double T, double rho, double d_rho_d_P_at_T)
 {
     return {
           h2o::sverjensky_2014::relative_permittivity_dt (rho, T)
@@ -293,13 +293,13 @@ dielectric_sverjensky_2014 (double T, double rho, double d_rho_d_p)
             ::d_relative_permittivity_d_pressure_at_temperature_dt (
                   rho
                 , T
-                , d_rho_d_p
+                , d_rho_d_P_at_T
               )
     };
 }
 
     dielectric_t
-dielectric_johnson_norton_1991 (double T, double rho, double d_rho_d_p)
+dielectric_johnson_norton_1991 (double T, double rho, double d_rho_d_P_at_T)
 {
     return {
           h2o::johnson_norton_1991::relative_permittivity_dt (rho, T)
@@ -307,13 +307,13 @@ dielectric_johnson_norton_1991 (double T, double rho, double d_rho_d_p)
             ::d_relative_permittivity_d_pressure_at_temperature_dt (
                   rho
                 , T
-                , d_rho_d_p
+                , d_rho_d_P_at_T
               )
     };
 }
 
     dielectric_t
-dielectric_uematsu_franck_1980 (double T, double rho, double d_rho_d_p)
+dielectric_uematsu_franck_1980 (double T, double rho, double d_rho_d_P_at_T)
 {
     return {
           h2o::uematsu_franck_1980::relative_permittivity_dt (rho, T)
@@ -321,7 +321,7 @@ dielectric_uematsu_franck_1980 (double T, double rho, double d_rho_d_p)
             ::d_relative_permittivity_d_pressure_at_temperature_dt (
                   rho
                 , T
-                , d_rho_d_p
+                , d_rho_d_P_at_T
               )
     };
 }

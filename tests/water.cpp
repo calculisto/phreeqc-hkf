@@ -85,9 +85,9 @@ namespace
     derive (
           double T
         , double rho
-        , double d_rho_d_p
+        , double d_rho_d_P_at_T
         , double eps
-        , double d_eps_d_p
+        , double d_eps_d_P_at_T
     )
     {
             double const
@@ -95,13 +95,13 @@ namespace
             double const
         B = std::sqrt (8 * pi * AVOGADRO * e2_DkT * rho / 1e3 / 1e3);
             double const
-        kappa = d_rho_d_p / rho * atm;
+        kappa = d_rho_d_P_at_T / rho * atm;
         return {
               B * e2_DkT / (2. * std::numbers::ln10)
             , B / 1e8
             , B * e2_DkT * R_LITER_ATM * 1e3 * T
-                * (d_eps_d_p * atm / eps - kappa / 3.)
-            , d_eps_d_p * 1e5 / eps / eps * 41.84004
+                * (d_eps_d_P_at_T * atm / eps - kappa / 3.)
+            , d_eps_d_P_at_T * 1e5 / eps / eps * 41.84004
         };
     }
 
@@ -153,7 +153,7 @@ namespace
             d = water::dielectric_iapws (
                   298.15
                 , rho
-                , water::d_density_d_pressure (298.15, rho)
+                , water::d_density_d_pressure_at_temperature (298.15, rho)
             );
             check_close (d.eps, 78.41, 2e-4, "R8-97 at 25 C, 1 atm");
         }
@@ -319,19 +319,26 @@ namespace
                 double const
             rho = water::density (T, P, &sat);
                 double const
-            d_rho_d_p = water::d_density_d_pressure (T, rho);
+            d_rho_d_P_at_T
+                = water::d_density_d_pressure_at_temperature (T, rho);
             check_close (access::rho_0 (p) * 1e3, rho, 1e-12, "rho_0" + at);
             check_close (
                   access::kappa_0 (p)
-                , d_rho_d_p / rho * atm
+                , d_rho_d_P_at_T / rho * atm
                 , 1e-12
                 , "kappa_0" + at
             );
                 auto const
-            d = water::dielectric_iapws (T, rho, d_rho_d_p);
+            d = water::dielectric_iapws (T, rho, d_rho_d_P_at_T);
             check_close (access::eps_r (p), d.eps, 1e-12, "eps_r" + at);
                 auto const
-            x = derive (T, rho, d_rho_d_p, d.eps, d.d_eps_d_pressure);
+            x = derive (
+                  T
+                , rho
+                , d_rho_d_P_at_T
+                , d.eps
+                , d.d_eps_d_pressure_at_temperature
+            );
             check_close (access::DH_A (p), x.DH_A, 1e-10, "DH_A" + at);
             check_close (access::DH_B (p), x.DH_B, 1e-10, "DH_B" + at);
             check_close (access::DH_Av (p), x.DH_Av, 1e-10, "DH_Av" + at);
@@ -449,7 +456,7 @@ namespace
                 , water::dielectric_iapws (
                         T
                       , rho
-                      , water::d_density_d_pressure (T, rho)
+                      , water::d_density_d_pressure_at_temperature (T, rho)
                   ).eps
                 , 1e-12
                 , "-eos iapws95 alone: IAPWS dielectric constant"

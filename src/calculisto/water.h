@@ -54,7 +54,7 @@ density (double T, double P, saturation_t const* sat);
 
 // d(density)/dP at constant T, kg/m3/Pa.
     double
-d_density_d_pressure (double T, double rho);
+d_density_d_pressure_at_temperature (double T, double rho);
 
 // Log K of the reaction H2O(g) = H2O(l) at T and P: the liquid at T and P,
 // the gas in its ideal-gas standard state at T and 1 atm.
@@ -73,14 +73,14 @@ dielectric_t
         double
     eps;
         double
-    d_eps_d_pressure;
+    d_eps_d_pressure_at_temperature;
 };
     dielectric_t
-dielectric_iapws (double T, double rho, double d_rho_d_p);
+dielectric_iapws (double T, double rho, double d_rho_d_P_at_T);
     dielectric_t
-dielectric_sverjensky_2014 (double T, double rho, double d_rho_d_p);
+dielectric_sverjensky_2014 (double T, double rho, double d_rho_d_P_at_T);
     dielectric_t
-dielectric_johnson_norton_1991 (double T, double rho, double d_rho_d_p);
+dielectric_johnson_norton_1991 (double T, double rho, double d_rho_d_P_at_T);
     dielectric_t
-dielectric_uematsu_franck_1980 (double T, double rho, double d_rho_d_p);
+dielectric_uematsu_franck_1980 (double T, double rho, double d_rho_d_P_at_T);
 } // namespace calculisto::phreeqc::water

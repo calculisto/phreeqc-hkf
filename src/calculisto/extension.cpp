@@ -118,7 +118,7 @@ namespace
         , double T
         , double P
         , double& rho
-        , double& d_rho_d_p
+        , double& d_rho_d_P_at_T
     )
     {
             auto&
@@ -130,12 +130,13 @@ namespace
                 ? &saturation (e, T)
                 : nullptr;
             c.rho = water::density (T, P, sat);
-            c.d_rho_d_p = water::d_density_d_pressure (T, c.rho);
+            c.d_rho_d_P_at_T
+                = water::d_density_d_pressure_at_temperature (T, c.rho);
             c.T = T;
             c.P = P;
         }
         rho = c.rho;
-        d_rho_d_p = c.d_rho_d_p;
+        d_rho_d_P_at_T = c.d_rho_d_P_at_T;
     }
 
     // Validity range of IAPWS-95 (R6-95): the stable fluid region from the
@@ -229,8 +230,8 @@ namespace
             // densities of water from 0.05 to 1.10 g/cm3.
                 double
               rho
-            , d_rho_d_p;
-            iapws_density (e, T, P, rho, d_rho_d_p);
+            , d_rho_d_P_at_T;
+            iapws_density (e, T, P, rho, d_rho_d_P_at_T);
             if (below (tc, 0.) || above (tc, 1000.) || below (P, 1e5)
                 || above (P, 5000e5) || below (rho, 50.) || above (rho, 1100.))
                 warn_once (
@@ -252,8 +253,8 @@ namespace
             // 1150 kg/m3, about 500 MPa.
                 double
               rho
-            , d_rho_d_p;
-            iapws_density (e, T, P, rho, d_rho_d_p);
+            , d_rho_d_P_at_T;
+            iapws_density (e, T, P, rho, d_rho_d_P_at_T);
             if (below (T, 273.15) || above (T, 823.15) || above (rho, 1150.)
                 || above (P, 500e6))
                 warn_once (
@@ -302,8 +303,8 @@ namespace
     {
             double
           rho
-        , d_rho_d_p;
-        iapws_density (e, T, P, rho, d_rho_d_p);
+        , d_rho_d_P_at_T;
+        iapws_density (e, T, P, rho, d_rho_d_P_at_T);
             hkf_logk::dielectric
         model = hkf_logk::dielectric::iapws_r8_97;
         if (e.dielectric == dielectric_model::sverjensky_2014)
@@ -344,8 +345,8 @@ namespace
         {
                 double
               rho
-            , d_rho_d_p;
-            iapws_density (e, T, P, rho, d_rho_d_p);
+            , d_rho_d_P_at_T;
+            iapws_density (e, T, P, rho, d_rho_d_P_at_T);
             if (tc > 350 && P / 1e5 < 1000 && rho >= 350)
                 warn_once (
                       p
@@ -945,12 +946,12 @@ calc_rho_0 (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result)
         P = pa * atm;
             double
           rho
-        , d_rho_d_p;
-        iapws_density (*e, T, P, rho, d_rho_d_p);
+        , d_rho_d_P_at_T;
+        iapws_density (*e, T, P, rho, d_rho_d_P_at_T);
         access::rho_0 (p) = std::max (rho, 0.01);
         access::rho_0_sat (p)
             = subcritical ? saturation (*e, T).liquid_density : rho;
-        access::kappa_0 (p) = d_rho_d_p / rho * atm;
+        access::kappa_0 (p) = d_rho_d_P_at_T / rho * atm;
         access::p_sat (p) = p_sat;
 
         // Metastable liquid: more than 0.1 % below the saturation pressure of
@@ -1022,32 +1023,32 @@ calc_dielectrics (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result)
         // read_water_model).
             double
           rho
-        , d_rho_d_p;
-        iapws_density (*e, T, P, rho, d_rho_d_p);
+        , d_rho_d_P_at_T;
+        iapws_density (*e, T, P, rho, d_rho_d_P_at_T);
             double const
-        kappa = d_rho_d_p / rho * atm;
+        kappa = d_rho_d_P_at_T / rho * atm;
 
             water::dielectric_t
         d {};
         switch (e->dielectric)
         {
         case dielectric_model::iapws:
-            d = water::dielectric_iapws (T, rho, d_rho_d_p);
+            d = water::dielectric_iapws (T, rho, d_rho_d_P_at_T);
             break;
         case dielectric_model::sverjensky_2014:
-            d = water::dielectric_sverjensky_2014 (T, rho, d_rho_d_p);
+            d = water::dielectric_sverjensky_2014 (T, rho, d_rho_d_P_at_T);
             break;
         case dielectric_model::johnson_norton_1991:
-            d = water::dielectric_johnson_norton_1991 (T, rho, d_rho_d_p);
+            d = water::dielectric_johnson_norton_1991 (T, rho, d_rho_d_P_at_T);
             break;
         case dielectric_model::uematsu_franck_1980:
-            d = water::dielectric_uematsu_franck_1980 (T, rho, d_rho_d_p);
+            d = water::dielectric_uematsu_franck_1980 (T, rho, d_rho_d_P_at_T);
             break;
         case dielectric_model::phreeqc:
             break;
         }
         check_dielectric (p, *e, T, P);
-        if (!(d.eps > 1.) || !std::isfinite (d.d_eps_d_pressure))
+        if (!(d.eps > 1.) || !std::isfinite (d.d_eps_d_pressure_at_temperature))
         {
             throw failure_e ("Dielectric constant of water: "
                 "invalid value " + num (d.eps) + at (T, P) + ".");
@@ -1076,16 +1077,18 @@ calc_dielectrics (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result)
         }
         // d(ln eps)/dP in 1/atm, and d(eps)/dP in 1/bar.
             double const
-        d_ln_eps_d_p_atm = d.d_eps_d_pressure * atm / eps;
+        d_eps_d_P_at_T = d.d_eps_d_pressure_at_temperature;
             double const
-        d_eps_d_p_bar = d.d_eps_d_pressure * 1e5;
+        d_ln_eps_d_P_at_T_per_atm = d_eps_d_P_at_T * atm / eps;
+            double const
+        d_eps_d_P_at_T_per_bar = d_eps_d_P_at_T * 1e5;
         access::DH_Av (p) = DH_B * e2_DkT * R_LITER_ATM * 1e3 * T
-            * (d_ln_eps_d_p_atm - kappa / 3.);
+            * (d_ln_eps_d_P_at_T_per_atm - kappa / 3.);
         DH_B /= 1e8;
         access::a_llnl (p) = access::DH_A (p);
         access::b_llnl (p) = DH_B;
         access::ZBrn (p) = (-1 / eps + 1.0) * 41.84004;
-        access::QBrn (p) = d_eps_d_p_bar / eps / eps * 41.84004;
+        access::QBrn (p) = d_eps_d_P_at_T_per_bar / eps / eps * 41.84004;
         access::dgdP (p) = 0;
         result = OK;
         return true;
