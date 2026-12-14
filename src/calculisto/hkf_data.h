@@ -12,26 +12,19 @@
 #pragma once
 
 #include <map>
-#include <stdexcept>
 #include <string>
 #include <variant>
 #include <vector>
 
 #include <calculisto/hkf/database.hpp>
 
+#include "messages.h"
+
     namespace
 calculisto::phreeqc::hkf_data
 {
     namespace
 hkf = calculisto::thermodynamics::hkf;
-
-// Errors in the HKF data (unknown SUPCRT92 name, missing values, ...).
-    struct
-failure_e
-    : std::runtime_error
-{
-        using std::runtime_error::runtime_error;
-};
 
 // Units of the values given with -parameters.
     enum class
@@ -122,7 +115,7 @@ gas_parameter_count = 6;       // G H S a b c [Tmax]
 water_parameter_count = 3;     // G H S
 
 // Data from the values of -parameters, converted from the given units.
-// Throws failure_e if the number of values is wrong.
+// Throws failure_e (messages.h) if the number of values is wrong.
     aqueous_species
 aqueous_from_parameters (std::vector <double> const& values, units u);
     phase

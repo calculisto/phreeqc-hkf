@@ -6,6 +6,7 @@
 
 #include <cmath>
 #include <numbers>
+#include <stdexcept>
 #include <string>
 
 #include <calculisto/iapws/r14.hpp>
@@ -25,7 +26,9 @@ namespace
         namespace
     h2o = calculisto::thermodynamics::h2o;
 
-    // Density by Newton's method from the given starting point.
+    // Density by Newton's method from the given starting point. Newton's
+    // method throws a std::runtime_error where it doesn't converge, or meets
+    // a zero derivative.
         double
     newton_density (double T, double P, double guess)
     {
@@ -33,7 +36,7 @@ namespace
         {
             return iapws::r6_inverse::density_pt (P, T, guess);
         }
-        catch (...)
+        catch (std::runtime_error const&)
         {
             throw failure_e ("IAPWS-95: no convergence of the density"
                 + at (T, P) + ".");
@@ -75,7 +78,7 @@ namespace
                 if (is_vapor (T, rho))
                     return rho;
             }
-            catch (...)
+            catch (std::runtime_error const&)
             {
             }
         }
@@ -104,15 +107,14 @@ saturation (double T)
     {
             auto const
         [p, rho_l, rho_v] = iapws::r6_inverse::saturation_pressure_t (T);
-        if (!(std::isfinite (p) && rho_l > rho_v))
-            throw 0;
-        return { p, rho_l, rho_v };
+        if (std::isfinite (p) && rho_l > rho_v)
+            return { p, rho_l, rho_v };
     }
-    catch (...)
+    catch (std::runtime_error const&)
     {
-        throw failure_e ("IAPWS-95: no convergence of the saturation "
-            "pressure at T = " + num (T - kelvin) + " C.");
     }
+    throw failure_e ("IAPWS-95: no convergence of the saturation "
+        "pressure at T = " + num (T - kelvin) + " C.");
 }
 
     double
@@ -193,7 +195,7 @@ solution_saturation_pressure (double T, double aw, saturation_t const& pure)
             rho = iapws::r6_inverse::density_pt (P, T, rho_l);
             liquid = is_liquid (T, rho);
         }
-        catch (...)
+        catch (std::runtime_error const&)
         {
             liquid = false;
         }

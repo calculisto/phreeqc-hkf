@@ -474,7 +474,7 @@ namespace
                         "of hydration, add -hydration "
                         + num (diff["O"] + hydration) + ".";
             }
-            throw water::failure_e ("HKF data of " + std::string (name)
+            throw failure_e ("HKF data of " + std::string (name)
                 + " (" + source + "): its composition, "
                 + hkf_data::to_string (supcrt) + ", differs from that of "
                 + name + ", " + hkf_data::to_string (c) + "." + hint);
@@ -812,7 +812,7 @@ namespace
                     , data.hydration
                 );
                 if (data.charge_known && data.data.charge != t.s->z)
-                    throw water::failure_e ("HKF data of "
+                    throw failure_e ("HKF data of "
                         + std::string (t.s->name) + " (" + data.source
                         + "): charge " + num (data.data.charge)
                         + ", while the species has " "charge " + num (t.s->z)
@@ -833,13 +833,13 @@ namespace
             // dissolution of tokens[0] into the others.
             logk = (phase_reaction ? G0 - sum : sum - G0) / RT_ln10;
             if (!std::isfinite (logk))
-                throw water::failure_e (std::string ("HKF: invalid log K for ")
+                throw failure_e (std::string ("HKF: invalid log K for ")
                     + (tokens[0].s ? tokens[0].s->name : tokens[0].name)
                     + at (T, P) + ".");
             check_hkf (p, e, tokens, T, P, rho);
             return true;
         }
-        catch (water::failure_e const& x)
+        catch (failure_e const& x)
         {
             failure = x.what ();
         }
@@ -973,7 +973,7 @@ calc_rho_0 (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result)
         result = access::rho_0 (p) / 1e3;
         return true;
     }
-    catch (water::failure_e const& x)
+    catch (failure_e const& x)
     {
         failure = x.what ();
     }
@@ -1049,7 +1049,7 @@ calc_dielectrics (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result)
         check_dielectric (p, *e, T, P);
         if (!(d.eps > 1.) || !std::isfinite (d.d_eps_d_pressure))
         {
-            throw water::failure_e ("Dielectric constant of water: "
+            throw failure_e ("Dielectric constant of water: "
                 "invalid value " + num (d.eps) + at (T, P) + ".");
         }
 
@@ -1090,7 +1090,7 @@ calc_dielectrics (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result)
         result = OK;
         return true;
     }
-    catch (water::failure_e const& x)
+    catch (failure_e const& x)
     {
         failure = x.what ();
     }
@@ -1278,7 +1278,7 @@ calc_vm (Phreeqc& p, LDBLE tc, LDBLE pa)
         }
         return true;
     }
-    catch (water::failure_e const& x)
+    catch (failure_e const& x)
     {
         failure = x.what ();
     }
@@ -1357,7 +1357,7 @@ calc_vm0 (
         result = hkf_volume (p, *e, s, it->second, T, P, mu);
         return true;
     }
-    catch (water::failure_e const& x)
+    catch (failure_e const& x)
     {
         failure = x.what ();
     }
@@ -1412,7 +1412,7 @@ k_calc (
         logk = water::log_k_h2o_gas (tempk, presPa, sat);
         return true;
     }
-    catch (water::failure_e const& x)
+    catch (failure_e const& x)
     {
         failure = x.what ();
     }
@@ -1571,7 +1571,7 @@ gammas (Phreeqc& p, LDBLE mu)
             );
         return;
     }
-    catch (water::failure_e const& x)
+    catch (failure_e const& x)
     {
         failure = x.what ();
     }

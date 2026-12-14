@@ -1,15 +1,26 @@
-// Units and numbers in messages, shared by the files that include Phreeqc.h
-// and those that must not (see water.h): this header includes neither
-// Phreeqc.h nor the calculisto libraries.
+// The extension's failures, and the units and numbers in their messages,
+// shared by the files that include Phreeqc.h and those that must not (see
+// water.h): this header includes neither Phreeqc.h nor the calculisto
+// libraries.
 
 #pragma once
 
 #include <cstdio>
+#include <stdexcept>
 #include <string>
 
     namespace
 calculisto::phreeqc
 {
+// A failure of the extension (no convergence, no liquid branch, invalid HKF
+// data, ...), whose message is meant for the user.
+    struct
+failure_e : std::runtime_error
+{
+        using
+    std::runtime_error::runtime_error;
+};
+
     inline constexpr double
 atm = 101325.;     // Pa
     inline constexpr double

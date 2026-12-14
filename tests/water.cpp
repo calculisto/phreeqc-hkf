@@ -20,6 +20,7 @@
 
 #include "access.h"
 #include "harness.h"
+#include "messages.h"
 #include "water.h"
 
     using calculisto::phreeqc::access;
@@ -161,7 +162,7 @@ namespace
                 near_critical = water::saturation (645.);
                 water::solution_saturation_pressure (645., 0.2, near_critical);
             }
-            catch (water::failure_e const&)
+            catch (calculisto::phreeqc::failure_e const&)
             {
                 thrown = true;
             }
@@ -190,7 +191,7 @@ namespace
             {
                 water::solution_saturation_pressure (633.15, 0.9, s360);
             }
-            catch (water::failure_e const&)
+            catch (calculisto::phreeqc::failure_e const&)
             {
                 thrown = true;
             }

@@ -6,23 +6,13 @@
 // them). SI units throughout: K, Pa, kg/m3.
 //
 // Failures (no convergence, no liquid branch) are reported by throwing
-// calculisto::phreeqc::water::failure_e, whose message is meant for the user.
+// calculisto::phreeqc::failure_e (messages.h).
 
 #pragma once
-
-#include <stdexcept>
-#include <string>
 
     namespace
 calculisto::phreeqc::water
 {
-    struct
-failure_e : std::runtime_error
-{
-        using
-    std::runtime_error::runtime_error;
-};
-
 // Constants of IAPWS-95.
     extern double const
 critical_temperature;   // K

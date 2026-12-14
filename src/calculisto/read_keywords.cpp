@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "access.h"
+#include "messages.h"
 
     namespace
 calculisto::phreeqc
@@ -349,7 +350,7 @@ namespace
             return true;
         };
             auto const
-        report = [&] (hkf_data::failure_e const& error) {
+        report = [&] (failure_e const& error) {
             access::input_error (
                   p
                 , keyword + ": " + name + ": " + error.what ()
@@ -439,7 +440,7 @@ namespace
                             = hkf_data::supcrt92_aqueous_species (supcrt_name);
                     has_data = true;
                 }
-                catch (hkf_data::failure_e const& error)
+                catch (failure_e const& error)
                 {
                     report (error);
                 }
@@ -471,7 +472,7 @@ namespace
                         = hkf_data::gas_from_parameters (values, units);
                     has_data = true;
                 }
-                catch (hkf_data::failure_e const& error)
+                catch (failure_e const& error)
                 {
                     report (error);
                 }
@@ -544,7 +545,7 @@ namespace
                             = hkf_data::aqueous_from_parameters (values, units);
                     has_data = true;
                 }
-                catch (hkf_data::failure_e const& error)
+                catch (failure_e const& error)
                 {
                     report (error);
                 }
