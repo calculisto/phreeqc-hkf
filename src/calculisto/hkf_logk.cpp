@@ -9,6 +9,7 @@
 
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
 #include <calculisto/hkf/eos_h2o_iapws_95.hpp>
+#include <calculisto/hkf/standard_properties.hpp>
 #include <calculisto/iapws/r6.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
 
@@ -19,9 +20,6 @@ namespace
 {
         namespace
     hkf = calculisto::thermodynamics::hkf;
-
-        constexpr double
-    joule_per_calorie = 4.184;
 
     // SUPCRT92's water (h2o92d.f, tpset and triple): Helgeson and Kirkham's
     // (1974) values at the triple point, J/g, and SUPCRT92's molar mass
@@ -54,7 +52,8 @@ namespace
 } // namespace
 
     double const
-gas_constant = hkf::gas_constant_in_cal_per_mol_per_K * joule_per_calorie;
+gas_constant = hkf::gas_constant_in_cal_per_mol_per_K
+    * hkf::joule_per_calorie;
 
     struct
 calculator::impl
@@ -91,8 +90,8 @@ calculator::impl
         }
         // G and S at 25 C, 1 bar are those given.
             double const
-          Tr = 298.15
-        , Pr = 1e5;
+          Tr = hkf::standard_temperature
+        , Pr = hkf::standard_pressure;
             double const
         Dr = iapws::r6_inverse::density_pt (Pr, Tr);
             double const
@@ -287,7 +286,7 @@ calculator::phase (std::string const& name, hkf_data::phase const& data)
     if (auto const* gas = std::get_if <hkf::data_gas_t> (&data.data))
         // From the standard state at 1 bar to 1 atm.
         G = hkf::compute_properties (*gas, d->T, d->P).gibbs_energy
-            + gas_constant * d->T * std::log (atm / 1e5);
+            + gas_constant * d->T * std::log (atm / hkf::standard_pressure);
     else
         G = hkf::compute_properties (
               std::get <hkf::data_mineral_t> (data.data)
@@ -338,7 +337,7 @@ calculator::nacl_activity ()
       R = 1.987
     , ln10 = 2.303;   // as in the paper
         constexpr double
-      Tr = 298.15
+      Tr = hkf::standard_temperature
     , Pr = 1.
     , Theta = 228.
     , Psi = 2600.;
@@ -355,7 +354,7 @@ calculator::nacl_activity ()
     h2o = d->water ();
         double const
       T = d->T
-    , P = d->P / 1e5;      // K, bar
+    , P = d->P / hkf::pascal_per_bar;      // K, bar
         static auto const
     na = hkf::database::supcrt92_prons.get_aqueous_species ("Na+");
         static auto const

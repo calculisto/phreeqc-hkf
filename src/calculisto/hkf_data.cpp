@@ -11,6 +11,7 @@
 #include <string_view>
 
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
+#include <calculisto/hkf/standard_properties.hpp>
 
     namespace
 calculisto::phreeqc::hkf_data
@@ -19,11 +20,6 @@ namespace
 {
         namespace
     prons = calculisto::thermodynamics::hkf::database;
-
-        constexpr double
-    joule_per_calorie = 4.184;
-        constexpr double
-    pascal_per_bar = 1e5;
 
     // SUPCRT92's markers of missing values (sup92d.f, XNULLM and XNULLA):
     // 999999 for minerals and gases, 999 for the a1-a4 of aqueous species
@@ -174,9 +170,9 @@ aqueous_from_parameters (std::vector <double> const& v, units u)
         // SI: J/mol, J/(mol K), a1 J/(mol Pa), a2 J/mol, a3 J K/(mol Pa),
         // a4 J K/mol, c1 J/(mol K), c2 J K/mol, omega J/mol.
             double const
-        cal = 1 / joule_per_calorie;
+        cal = hkf::calorie_per_joule;
             double const
-        cal_per_bar = pascal_per_bar / joule_per_calorie;
+        cal_per_bar = hkf::pascal_per_bar / hkf::joule_per_calorie;
         d.DG = v[0] * cal;
         d.DH = v[1] * cal;
         d.S = v[2] * cal;
@@ -225,7 +221,7 @@ phase_from_parameters (std::vector <double> const& v, units u)
         // SI: J/mol, J/(mol K), m3/mol; Cp = a + b T + c / T^2 in
         // J/(mol K).
             double const
-        cal = 1 / joule_per_calorie;
+        cal = hkf::calorie_per_joule;
         d.DG = v[0] * cal;
         d.DH = v[1] * cal;
         d.S = v[2] * cal;
@@ -240,7 +236,7 @@ phase_from_parameters (std::vector <double> const& v, units u)
     d.T[0] = v.size () > phase_parameter_count
         ? v[phase_parameter_count]
         : std::numeric_limits <double>::infinity ();
-    if (!(d.T[0] > 298.15))
+    if (!(d.T[0] > hkf::standard_temperature))
         throw failure_e ("-parameters: Tmax must be above 298.15 K.");
     return { d, "parameters", {} };
 }
@@ -273,7 +269,7 @@ gas_from_parameters (std::vector <double> const& v, units u)
     {
         // SI: J/mol, J/(mol K); Cp = a + b T + c / T^2 in J/(mol K).
             double const
-        cal = 1 / joule_per_calorie;
+        cal = hkf::calorie_per_joule;
         d.DG = v[0] * cal;
         d.DH = v[1] * cal;
         d.S = v[2] * cal;
@@ -285,7 +281,7 @@ gas_from_parameters (std::vector <double> const& v, units u)
     d.T_max = v.size () > gas_parameter_count
         ? v[gas_parameter_count]
         : std::numeric_limits <double>::infinity ();
-    if (!(d.T_max > 298.15))
+    if (!(d.T_max > hkf::standard_temperature))
         throw failure_e ("-gas_parameters: Tmax must be above 298.15 K.");
     return { d, "parameters", {} };
 }
@@ -303,7 +299,7 @@ water_from_parameters (std::vector <double> const& v, units u)
     }
     // Stored in SI.
         double const
-    f = u == units::supcrt92 ? joule_per_calorie : 1.;
+    f = u == units::supcrt92 ? hkf::joule_per_calorie : 1.;
         water_reference
     r;
     r.supcrt92 = false;
