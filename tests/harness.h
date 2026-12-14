@@ -7,6 +7,7 @@
 #include <format>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <sstream>
 #include <string>
@@ -38,18 +39,43 @@ check (bool condition, std::string const& what)
         ++failures;
 }
 
-// |a - b| <= tolerance * |b|
+// The report of a comparison: both values with all their digits, and the
+// tolerance.
+    inline std::string
+compared (
+      std::string const& what
+    , double a
+    , double b
+    , char const* kind
+    , double tolerance
+){
+        std::ostringstream
+    text;
+    text.precision (std::numeric_limits <double>::max_digits10);
+    text << what << " (" << a << " vs " << b << ", " << kind << " "
+        << tolerance << ")";
+    return text.str ();
+}
+
+// |a - b| <= tolerance
+    inline void
+check_abs (double a, double b, double tolerance, std::string const& what)
+{
+    check (
+          std::fabs (a - b) <= tolerance
+        , compared (what, a, b, "tolerance", tolerance)
+    );
+}
+
+// |a - b| <= tolerance * max (|a|, |b|): symmetric in a and b.
     inline void
 check_close (double a, double b, double tolerance, std::string const& what)
 {
-        bool const
-    ok = std::fabs (a - b) <= tolerance * std::fabs (b);
-        std::ostringstream
-    text;
-    text.precision (10);
-    text << what << " (" << a << " vs " << b << ", relative tolerance "
-        << tolerance << ")";
-    check (ok, text.str ());
+    check (
+          std::fabs (a - b)
+              <= tolerance * std::fmax (std::fabs (a), std::fabs (b))
+        , compared (what, a, b, "relative tolerance", tolerance)
+    );
 }
 
     inline std::string

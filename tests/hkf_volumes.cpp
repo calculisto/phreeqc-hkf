@@ -81,17 +81,6 @@ H2
         );
     }
 
-        void
-    check_abs (double a, double b, double tolerance, std::string const& what)
-    {
-            std::ostringstream
-        text;
-        text.precision (10);
-        text << what << " (" << a << " vs " << b << ", tolerance "
-            << tolerance << ")";
-        check (std::fabs (a - b) <= tolerance, text.str ());
-    }
-
     // Standard molal volumes (cm3/mol) computed by SUPCRT92 at T (C) and P
     // (bar; 0: saturation pressure), printed with one decimal.
         struct

@@ -132,17 +132,6 @@ CO2(g)
     atm_per_bar = std::log10 (1.01325);
 
         void
-    check_abs (double a, double b, double tolerance, std::string const& what)
-    {
-            std::ostringstream
-        text;
-        text.precision (12);
-        text << what << " (" << a << " vs " << b << ", tolerance "
-            << tolerance << ")";
-        check (std::fabs (a - b) <= tolerance, text.str ());
-    }
-
-        void
     test_supcrt92 (std::string const& database)
     {
         std::cout << "-- log K against SUPCRT92\n";

@@ -51,17 +51,6 @@ CALCULISTO_ACTIVITY_MODEL
             + "\n    pH 7\n    pe -2\n" + composition + "END\n";
     }
 
-        void
-    check_abs (double a, double b, double tolerance, std::string const& what)
-    {
-            std::ostringstream
-        text;
-        text.precision (8);
-        text << what << " (" << a << " vs " << b << ", tolerance "
-            << tolerance << ")";
-        check (std::fabs (a - b) <= tolerance, text.str ());
-    }
-
         species*
     find (Phreeqc& p, char const* name)
     {
