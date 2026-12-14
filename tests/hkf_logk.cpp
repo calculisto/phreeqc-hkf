@@ -24,6 +24,7 @@
 #include <cmath>
 #include <cstdio>
 #include <iostream>
+#include <numbers>
 #include <regex>
 #include <string>
 #include <vector>
@@ -242,7 +243,7 @@ CO2(g)
         // G(H2O) of CODATA is 9.2 cal/mol above SUPCRT92's.
         check_abs (
               supcrt - codata
-            , -9.2 * 4.184 / (8.3145 * 298.15 * std::log (10.))
+            , -9.2 * 4.184 / (8.3145 * 298.15 * std::numbers::ln10)
             , 3e-4
             , "Kw: CODATA against SUPCRT92's water"
         );
@@ -873,7 +874,8 @@ Quartz
                 , 0
             );
                 double const
-            RT_ln10 = hkf_logk::gas_constant * (T + 273.15) * std::log (10.);
+            RT_ln10 = hkf_logk::gas_constant * (T + 273.15)
+                * std::numbers::ln10;
                 std::string const
             at = " at " + std::to_string (int (T)) + " C";
             check_abs (

@@ -14,6 +14,7 @@
 #include <fstream>
 #include <iostream>
 #include <memory>
+#include <numbers>
 #include <sstream>
 #include <string>
 
@@ -64,7 +65,7 @@ namespace
             double const
         kappa = d_rho_d_p / rho * atm;
         return {
-              B * e2_DkT / (2. * std::log (10.))
+              B * e2_DkT / (2. * std::numbers::ln10)
             , B / 1e8
             , B * e2_DkT * R_LITER_ATM * 1e3 * T
                 * (d_eps_d_p * atm / eps - kappa / 3.)

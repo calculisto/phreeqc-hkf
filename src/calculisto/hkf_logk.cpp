@@ -335,7 +335,7 @@ calculator::nacl_activity ()
     , c2 = 53300.;
         constexpr double
       R = 1.987
-    , ln10 = 2.303;   // as in the paper
+    , ln10_rounded = 2.303;   // ln 10 as the paper writes it
         constexpr double
       Tr = hkf::standard_temperature
     , Pr = 1.
@@ -346,7 +346,7 @@ calculator::nacl_activity ()
         constexpr double
     b_H_ref = 470.;            // cal kg mol-2
         double const
-    b_G_ref = -2 * ln10 * R * Tr * b_gamma_ref;
+    b_G_ref = -2 * ln10_rounded * R * Tr * b_gamma_ref;
         double const
     b_S_ref = (b_H_ref - b_G_ref) / Tr;
 
@@ -398,7 +398,7 @@ calculator::nacl_activity ()
             + std::fabs (s.charge) * g;
     };
     d->nacl = nacl_activity_t {
-          minus_b_G / (2 * ln10 * R * T)
+          minus_b_G / (2 * ln10_rounded * R * T)
         , radius (na) + radius (cl)
     };
     return *d->nacl;

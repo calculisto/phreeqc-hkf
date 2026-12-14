@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <numbers>
 #include <string>
 #include <variant>
 #include <vector>
@@ -827,7 +828,7 @@ namespace
                 double const
             G0 = gibbs (tokens[0]);
                 double const
-            RT_ln10 = hkf_logk::gas_constant * T * std::log (10.);
+            RT_ln10 = hkf_logk::gas_constant * T * std::numbers::ln10;
             // Species: formation of tokens[0] from the others; phase:
             // dissolution of tokens[0] into the others.
             logk = (phase_reaction ? G0 - sum : sum - G0) / RT_ln10;
