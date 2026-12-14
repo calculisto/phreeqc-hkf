@@ -18,6 +18,11 @@
 #include <sstream>
 #include <string>
 
+// Before access.h, which includes Phreeqc.h, whose macros (pi, ...) clash
+// with the calculisto libraries.
+#include <calculisto/iapws/r6.hpp>
+#include <calculisto/iapws/r6_inverse.hpp>
+
 #include "access.h"
 #include "harness.h"
 #include "messages.h"
@@ -31,6 +36,32 @@ water = calculisto::phreeqc::water;
 
 namespace
 {
+    // The function whose root is the saturation pressure of a solution,
+    // f (P) = g_l + R T ln aw - g_v (massic), computed with IAPWS-95
+    // independently of water.cpp, from the densities of the saturated
+    // phases.
+        double
+    solution_saturation_function (
+          double T
+        , double aw
+        , double P
+        , water::saturation_t const& pure
+    ){
+            namespace
+        iapws = calculisto::thermodynamics::h2o::iapws;
+            double const
+        rho_l = iapws::r6_inverse::density_pt (P, T, pure.liquid_density);
+            double const
+        rho_v = iapws::r6_inverse::density_pt (
+              P
+            , T
+            , pure.vapor_density * P / pure.pressure
+        );
+        return iapws::r6::massic_gibbs_free_energy_dt (rho_l, T)
+            + iapws::massic_gas_constant * T * std::log (aw)
+            - iapws::r6::massic_gibbs_free_energy_dt (rho_v, T);
+    }
+
         std::string
     solution (double tc, double pa, std::string const& extra = "")
     {
@@ -196,6 +227,37 @@ namespace
                 thrown = true;
             }
             check (thrown, "no liquid at 360 C for aw = 0.9 (spinodal)");
+        }
+        // The saturation pressure of a solution is a root: f changes sign
+        // within 1e-9 of it, relative. Up to 300 C, where the liquid is
+        // found unambiguously from the saturated liquid (above, IAPWS-95
+        // has liquid-like roots inside the two-phase region).
+        for (double T = 273.16; T < 573.2; T += 25.)
+        {
+                auto const
+            pure = water::saturation (T);
+            for (double aw: { 1e-6, 1e-3, 0.1, 0.5, 0.9, 0.999, 0.999999 })
+            {
+                    double const
+                P = water::solution_saturation_pressure (T, aw, pure);
+                check (
+                        solution_saturation_function (
+                              T
+                            , aw
+                            , P * (1 - 1e-9)
+                            , pure
+                        ) > 0
+                    and solution_saturation_function (
+                              T
+                            , aw
+                            , P * (1 + 1e-9)
+                            , pure
+                        ) < 0
+                    , "root of the saturation pressure at T = "
+                      + exact_to_string (T) + " K, aw = "
+                      + exact_to_string (aw)
+                );
+            }
         }
         // Log K of H2O(g) at 25 C: phreeqc.dat gives 1.506.
         {

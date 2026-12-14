@@ -492,6 +492,13 @@ Below, their reasons and the alternatives rejected.
       (Its G and S now use the same entropy offset, 3.5156150 kJ/kg/K, since
       hkf 0.1.0; the offsets of water are to be checked across the
       calculisto projects, `doc/models.md` in `hkf`.)
+- [ ] `water.cpp`'s `is_liquid` accepts, between about 595 and 620 K,
+      densities that Newton's method on IAPWS-95 finds inside the
+      two-phase region (dP/dρ > 0 and ρ > ρ_c, near 343 kg/m³): there, the
+      pressures without liquid don't form an interval, and whether the
+      saturation pressure of a solution is found, and at which pressure
+      the spinodal is reported, depend on the points evaluated. Tell the
+      liquid branch from these roots.
 
 ### Upstream reports (USGS)
 

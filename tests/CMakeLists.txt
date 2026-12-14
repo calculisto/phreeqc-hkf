@@ -36,9 +36,10 @@ foreach(test lifetime water hkf_input hkf_logk hkf_volumes activity)
     # MSVC), whose min and max macros break std::min and std::max.
     $<$<PLATFORM_ID:Windows>:NOMINMAX>
   )
-  # extension.h (through access.h) includes hkf's data types.
+  # extension.h (through access.h) includes hkf's data types; test_water
+  # checks the saturation pressure of solutions with iapws.
   target_link_libraries(test_${test} PRIVATE
-    calculisto_phreeqc calculisto::hkf
+    calculisto_phreeqc calculisto::hkf calculisto::iapws
   )
 endforeach()
 

@@ -5,6 +5,7 @@
 #include "messages.h"
 
 #include <cmath>
+#include <limits>
 #include <numbers>
 #include <stdexcept>
 #include <string>
@@ -15,6 +16,7 @@
 #include <calculisto/h2o/sverjensky_2014.hpp>
 #include <calculisto/h2o/johnson_norton_1991.hpp>
 #include <calculisto/h2o/uematsu_franck_1980.hpp>
+#include <calculisto/root_finding/root_finding.hpp>
 
     namespace
 calculisto::phreeqc::water
@@ -25,6 +27,8 @@ namespace
     iapws = calculisto::thermodynamics::h2o::iapws;
         namespace
     h2o = calculisto::thermodynamics::h2o;
+        namespace
+    root_finding = calculisto::root_finding;
 
     // Density by Newton's method from the given starting point. Newton's
     // method throws a std::runtime_error where it doesn't converge, or meets
@@ -163,87 +167,83 @@ solution_saturation_pressure (double T, double aw, saturation_t const& pure)
     // P (df/dP = v_l - v_v < 0) and is R T ln aw < 0 at the saturation
     // pressure of pure water: the root is below it, where the liquid is
     // metastable. Below the liquid spinodal there is no liquid, and close to
-    // the critical point the spinodal is close to the saturation pressure.
-    // Safeguarded Newton's method: the root is kept in [lo, hi], where f(hi)
-    // < 0 and either f(lo) > 0 or there is no liquid at lo; a step outside
-    // the interval is replaced by a bisection. Starting point: Raoult's law.
+    // the critical point the spinodal is close to the saturation pressure:
+    // f is NaN there, and at P = 0, where there is no vapor. Newton's method
+    // kept in the bracket [0, saturation pressure], from Raoult's law.
         double const
     RT = iapws::massic_gas_constant * T;
-        double
-      hi = pure.pressure
-    , lo = 0.;
-        bool
-    lo_is_liquid = false;  // f(lo) > 0 (a root exists below hi)
-        double
-    P = aw * pure.pressure;
+        double const
+    nan = std::numeric_limits <double>::quiet_NaN ();
+    // The densities at the last pressure where there was liquid: the
+    // starting points of the next, and the derivative of f there.
         double
     rho_l = pure.liquid_density;
         double
     rho_v = pure.vapor_density * aw;
-    for (int i = 0; i < 200; ++i)
+        auto const
+    f = [&] (double P)
     {
+        if (P == 0.)
+        {
+            return nan;
+        }
             double
-        next;
-        // Initialized for MSVC, whose C4701 doesn't see that rho is set where
-        // liquid is true.
-            double
-        rho = 0.;
-            bool
-        liquid = true;
+        rho;
         try
         {
             rho = iapws::r6_inverse::density_pt (P, T, rho_l);
-            liquid = is_liquid (T, rho);
         }
         catch (std::runtime_error const&)
         {
-            liquid = false;
+            return nan;
         }
-        if (!liquid)
+        if (!is_liquid (T, rho))
         {
-            lo = P;
-            lo_is_liquid = false;
-            next = 0.5 * (lo + hi);
+            return nan;
         }
-        else
-        {
-            rho_l = rho;
-            rho_v = vapor_density (T, P, rho_v);
-                double const
-            f = massic_gibbs (T, rho_l) + RT * std::log (aw)
-                - massic_gibbs (T, rho_v);
-            if (f < 0.)
-                hi = P;
-            else
-            {
-                lo = P;
-                lo_is_liquid = true;
-            }
-            next = P - f / (1. / rho_l - 1. / rho_v);
-            if (next > lo && next < hi)
-            {
-                // Converged on a Newton step (not on a bisection, whose steps
-                // also shrink when the interval collapses onto the spinodal
-                // without containing a root).
-                if (std::fabs (next - P) < 1e-12 * P)
-                    return next;
-            }
-            else
-                next = 0.5 * (lo + hi);
-        }
-        if (hi - lo < 1e-12 * hi)
-        {
-            if (lo_is_liquid)
-                return 0.5 * (lo + hi);
-            throw failure_e ("IAPWS-95: no liquid water" + at (T, hi)
-                + ": the saturation pressure of the solution (water "
-                "activity " + num (aw) + ") is beyond the limit of the "
-                "metastable liquid (liquid spinodal).");
-        }
-        P = next;
+        rho_l = rho;
+        rho_v = vapor_density (T, P, rho_v);
+        return massic_gibbs (T, rho_l) + RT * std::log (aw)
+            - massic_gibbs (T, rho_v);
+    };
+        auto const
+    d_f_d_pressure = [&] (double /* P */)
+    {
+        return 1. / rho_l - 1. / rho_v;
+    };
+    try
+    {
+        return root_finding::bracketed_newton (
+              f
+            , d_f_d_pressure
+            , aw * pure.pressure
+            , 0.
+            , pure.pressure
+        );
     }
-    throw failure_e ("IAPWS-95: no convergence of the saturation pressure "
-        "of the solution" + at (T, P) + ".");
+    catch (
+        root_finding::bracketed_newton_no_sign_change_e <double, double>
+            const& x
+    ){
+        // The bracket shrank onto the liquid spinodal: x's end where f is
+        // defined is the lowest pressure where liquid was found.
+        throw failure_e ("IAPWS-95: no liquid water"
+            + at (T, std::isnan (x.f_a) ? x.b : x.a)
+            + ": the saturation pressure of the solution (water "
+            "activity " + num (aw) + ") is beyond the limit of the "
+            "metastable liquid (liquid spinodal).");
+    }
+    catch (root_finding::bracketed_newton_undefined_e <double> const& x)
+    {
+        throw failure_e ("IAPWS-95: no convergence of the saturation pressure "
+            "of the solution: no liquid water" + at (T, x.point)
+            + ", between pressures where there is.");
+    }
+    catch (root_finding::bracketed_newton_no_convergence_e <double> const& x)
+    {
+        throw failure_e ("IAPWS-95: no convergence of the saturation pressure "
+            "of the solution" + at (T, x.b) + ".");
+    }
 }
 
     double

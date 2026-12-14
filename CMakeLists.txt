@@ -21,13 +21,21 @@ include(cmake/strict.cmake)
 
 # The calculisto libraries used by the extension, its tests and tools: the
 # installed ones if their versions are compatible, otherwise downloaded. hkf
-# brings iapws and h2o, which the extension also uses directly (the
-# properties of water, and the dielectric constants); they bring their own
-# dependencies (array, root_finding, automatic_differentiation). Their headers
-# are system headers, so that the warning flags apply to our code only. To use
-# a local copy, configure with -DFETCHCONTENT_SOURCE_DIR_CALCULISTO_HKF=<path>
-# (or _IAPWS, _H2O).
+# brings iapws and h2o, which bring root_finding: the extension also uses them
+# directly (the properties of water, the dielectric constants, and the
+# saturation pressure of a solution). They bring their own dependencies
+# (array, automatic_differentiation). Their headers are system headers, so
+# that the warning flags apply to our code only. To use a local copy,
+# configure with -DFETCHCONTENT_SOURCE_DIR_CALCULISTO_HKF=<path> (or _IAPWS,
+# _H2O, _ROOT_FINDING).
 include(FetchContent)
+FetchContent_Declare(calculisto_root_finding
+  GIT_REPOSITORY https://github.com/calculisto/root_finding.git
+  GIT_TAG        0.2.0
+  GIT_SHALLOW    TRUE
+  SYSTEM
+  FIND_PACKAGE_ARGS 0.2
+)
 FetchContent_Declare(calculisto_iapws
   GIT_REPOSITORY https://github.com/calculisto/iapws.git
   GIT_TAG        0.2.0
@@ -49,7 +57,9 @@ FetchContent_Declare(calculisto_hkf
   SYSTEM
   FIND_PACKAGE_ARGS 0.2
 )
-FetchContent_MakeAvailable(calculisto_iapws calculisto_h2o calculisto_hkf)
+FetchContent_MakeAvailable(calculisto_root_finding calculisto_iapws
+  calculisto_h2o calculisto_hkf
+)
 
 # PHREEQC, built with its own (unmodified) CMakeLists.txt: the phreeqc
 # executable, the databases, and the examples and mytest test cases. Its
