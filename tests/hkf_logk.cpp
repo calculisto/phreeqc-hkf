@@ -368,10 +368,12 @@ CO2(g)
 
         std::string const
     number = R"((-?[0-9.]+(?:e[-+]?[0-9]+)?))";
-    // SI, log IAP and log K in a saturation-index table (two decimals).
+    // A number printed with two decimals.
         std::string const
-    table_row
-        = R"((-?[0-9]+\.[0-9][0-9])\s+(-?[0-9]+\.[0-9][0-9])\s+(-?[0-9]+\.[0-9][0-9])\s)";
+    decimal = R"((-?[0-9]+\.[0-9][0-9]))";
+    // SI, log IAP and log K in a saturation-index table.
+        std::string const
+    table_row = decimal + R"(\s+)" + decimal + R"(\s+)" + decimal + R"(\s)";
 
     // The other uses of log K in PHREEQC, each through its own path to the
     // log K hook, compared with LK_PHASE and LK_SPECIES. The conditions,
@@ -409,7 +411,14 @@ Rhodochrosite
     C(-4) 0.01
 USER_PRINT
 -start
-10 PRINT "BASIC", SI("Calcite"), LK_PHASE("Calcite"), LK_SPECIES("CH4"), LA("CH4"), LA("CO3-2"), LA("H+"), LA("H2O")
+10 a = SI("Calcite")
+20 b = LK_PHASE("Calcite")
+30 c = LK_SPECIES("CH4")
+40 d = LA("CH4")
+50 e = LA("CO3-2")
+60 f = LA("H+")
+70 g = LA("H2O")
+80 PRINT "BASIC", a, b, c, d, e, f, g
 -end
 END
 )";

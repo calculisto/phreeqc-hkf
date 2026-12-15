@@ -115,7 +115,8 @@ namespace
     // Largest absolute difference of each quantity over a set of rows.
     struct maxima
     {
-        double P = 0, rho = 0, eps = 0, kappa = 0, A = 0, B = 0, Av = 0, logk = 0;
+        double P = 0, rho = 0, eps = 0, kappa = 0;
+        double A = 0, B = 0, Av = 0, logk = 0;
 
         void
         add (const row& r)
@@ -127,7 +128,8 @@ namespace
             A = std::max (A, std::fabs (rel (r.ia.A, r.ph.A)));
             B = std::max (B, std::fabs (rel (r.ia.B, r.ph.B)));
             Av = std::max (Av, std::fabs (rel (r.ia.Av, r.ph.Av)));
-            logk = std::max (logk, std::fabs (r.ia.logk_h2o_g - r.ph.logk_h2o_g));
+            logk = std::max (logk,
+                std::fabs (r.ia.logk_h2o_g - r.ph.logk_h2o_g));
         }
     };
 
@@ -149,8 +151,8 @@ namespace
                     << pct (rel (r.ia.P, r.ph.P)) << " % | ";
             std::cout << f ("%.5f", r.ph.rho) << " | " << f ("%.5f", r.ia.rho)
                 << " | " << pct (rel (r.ia.rho, r.ph.rho)) << " % | "
-                << f ("%.3f", r.ph.eps) << " | " << f ("%.3f", r.ia.eps) << " | "
-                << pct (rel (r.ia.eps, r.ph.eps)) << " % | "
+                << f ("%.3f", r.ph.eps) << " | " << f ("%.3f", r.ia.eps)
+                << " | " << pct (rel (r.ia.eps, r.ph.eps)) << " % | "
                 << pct (rel (r.ia.kappa, r.ph.kappa)) << " % | "
                 << pct (rel (r.ia.A, r.ph.A)) << " % | "
                 << pct (rel (r.ia.B, r.ph.B)) << " % | "
@@ -169,7 +171,8 @@ main (int argc, char* argv[])
         std::cerr << "Usage: compare_water DATABASE_DIRECTORY\n";
         return 2;
     }
-    const std::string database = read_file (std::string (argv[1]) + "/phreeqc.dat");
+    const std::string database
+        = read_file (std::string (argv[1]) + "/phreeqc.dat");
     instance phreeqc (database), iapws (database);
     iapws.run ("CALCULISTO_WATER_MODEL\n    -eos iapws95\nEND\n");
 
@@ -210,12 +213,20 @@ properties that PHREEQC uses by default with those of
 
 | Quantity | PHREEQC (default) | IAPWS (`-eos iapws95`) |
 |---|---|---|
-| density ρ, compressibility κ | Wagner and Pruss (2002) at saturation, plus a pressure polynomial; 0–374 °C at saturation, 0–300 °C up to 1000 atm | IAPWS-95 (R6-95) |
-| saturation pressure | empirical fit, `exp(11.6702 - 3816.44 / (T - 46.13))` | IAPWS-95 (equality of the Gibbs energies) |
-| dielectric constant ε | Bradley and Pitzer (1979), 0–350 °C | IAPWS R8-97 |
-| Debye-Hückel A, B, A_v | from ρ, κ and ε (the same formulas in both cases) | idem |
-| log K of `H2O(g)` | `phreeqc.dat` (analytical expression) | IAPWS-95 |
-
+)"
+        "| density ρ, compressibility κ | Wagner and Pruss (2002) at"
+        " saturation, plus a pressure polynomial; 0–374 °C at saturation,"
+        " 0–300 °C up to 1000 atm | IAPWS-95 (R6-95) |\n"
+        "| saturation pressure | empirical fit,"
+        " `exp(11.6702 - 3816.44 / (T - 46.13))` | IAPWS-95 (equality of the"
+        " Gibbs energies) |\n"
+        "| dielectric constant ε | Bradley and Pitzer (1979), 0–350 °C"
+        " | IAPWS R8-97 |\n"
+        "| Debye-Hückel A, B, A_v | from ρ, κ and ε (the same formulas in both"
+        " cases) | idem |\n"
+        "| log K of `H2O(g)` | `phreeqc.dat` (analytical expression)"
+        " | IAPWS-95 |\n"
+        R"(
 All values are those PHREEQC uses for pure water (`phreeqc.dat`), at the
 pressure given in the tables, raised to the saturation pressure when it is
 lower. Differences (Δ) are IAPWS − PHREEQC, relative (in %) except for log K
@@ -226,9 +237,10 @@ volume (`DH_Av`), which uses the pressure derivatives of ε and ρ.
 
 Largest absolute differences:
 
-| Quantity | Saturation, 0–250 °C | Saturation, 0–350 °C | 100–1000 atm, 0–300 °C |
-|---|---:|---:|---:|
-)";
+)"
+        "| Quantity | Saturation, 0–250 °C | Saturation, 0–350 °C"
+        " | 100–1000 atm, 0–300 °C |\n"
+        "|---|---:|---:|---:|\n";
     // c < 0: not applicable.
     auto line = [] (const char* name, double a, double b, double c,
                     bool percent = true)
