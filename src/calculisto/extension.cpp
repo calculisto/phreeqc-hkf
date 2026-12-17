@@ -12,6 +12,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <limits>
 #include <numbers>
 #include <string>
 #include <variant>
@@ -1101,6 +1102,21 @@ calc_dielectrics (Phreeqc& p, LDBLE tc, LDBLE pa, LDBLE& result)
     return false;
 }
 
+// Each calculation starts its relaxation of Γ (see gammas) afresh, not from the
+// Γ of the calculation made before: the results don't depend on the order of
+// the calculations (in PhreeqcRM, on which cells a worker computed before).
+    void
+calculation_started (Phreeqc& p)
+{
+        extension*
+    e = access::ext (p);
+    if (!e)
+    {
+        return;
+    }
+    e->activity_gamma = std::numeric_limits <double>::quiet_NaN ();
+}
+
 // The limits of the activity model on the composition of the solution, checked
 // once PHREEQC's model has converged (during the iterations, the ionic strength
 // and the species can be far from the solution's): compared with Pitzer et al.
@@ -1528,12 +1544,16 @@ gammas (Phreeqc& p, LDBLE mu)
         // model_converged). While PHREEQC computes derivatives numerically
         // (perturbing the unknowns, calculating_deriv), Γ is kept: the
         // derivatives see it constant, as the analytical Jacobian does.
+        // A calculation starts from Γ = 0, its value for the zero molalities
+        // that Phreeqc::set gives the species (calculation_started): at the
+        // first call, from revise_guesses, the moles are still those of the
+        // calculation made before.
             double const
         target = gamma_term (moles, water);
             double
         Gamma = e->activity_gamma;
         if (std::isnan (Gamma))
-            Gamma = target;
+            Gamma = gamma_term (0, water);
         else if (!access::calculating_deriv (p))
             Gamma += gamma_relaxation * (target - Gamma);
         e->activity_gamma = Gamma;

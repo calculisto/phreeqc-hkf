@@ -4583,6 +4583,8 @@ set(int initial)
 		s_x[i]->lm = LOG_ZERO_MOLALITY;
 		s_x[i]->lg = 0.0;
 	}
+	if (calculisto_extension) // calculisto
+		calculisto::phreeqc::calculation_started(*this); // calculisto
 /*
  *   Set master species activities
  */

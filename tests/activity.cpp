@@ -389,6 +389,56 @@ CALCULISTO_ACTIVITY_MODEL
             );
         }
     }
+
+    // A calculation doesn't depend on the calculations made before in the
+    // same instance (in PhreeqcRM, on the cells a worker computed before,
+    // hence on the number of threads): Γ's relaxation starts afresh at each
+    // calculation (calculation_started), the same way as in a new instance.
+        void
+    test_history (std::string const& database)
+    {
+        std::cout << "-- results independent of the calculations made "
+            "before\n";
+            std::string const
+        a = solution ("    Na 1\n    Cl 1\n    C(4) 0.5\n", 300, 500)
+      , b = solution ("    Na 3\n    Cl 3\n", 100, 200);
+            instance
+          fresh (database)
+        , after (database);
+        check (
+              fresh.run (blocks + a) == 0
+                && after.run (blocks + b) == 0
+                && after.run (a) == 0
+            , "accepted"
+        );
+        for (char const* name : { "H+", "Na+", "HCO3-", "CO2" })
+        {
+                species const*
+            f = find (*fresh, name);
+                species const*
+            s = find (*after, name);
+            check (
+                  f->lm == s->lm
+                , compared (
+                      std::string ("log molality of ") + name
+                    , f->lm
+                    , s->lm
+                    , "tolerance"
+                    , 0
+                  )
+            );
+            check (
+                  f->lg == s->lg
+                , compared (
+                      std::string ("log γ of ") + name
+                    , f->lg
+                    , s->lg
+                    , "tolerance"
+                    , 0
+                  )
+            );
+        }
+    }
 } // namespace
 
     int
@@ -408,6 +458,7 @@ main (int argc, char* argv[])
         test_b_gamma ();
         test_pitzer_1984 (phreeqc_dat);
         test_formula (phreeqc_dat);
+        test_history (phreeqc_dat);
         test_warnings (
               phreeqc_dat
             , read_file (directory + "/pitzer.dat")

@@ -243,7 +243,7 @@ silently ineffective without `-use_phreeqc_dha_dhb true`.)
 ## Architecture
 
 ```
-phreeqc3/src/              ← subtree: small hook patches only (116 lines, PATCHES.md)
+phreeqc3/src/              ← subtree: small hook patches only (118 lines, PATCHES.md)
 src/calculisto/            ← all new code (C++23)
    hooks.h                 ← small header included by PHREEQC, without calculisto headers
    access.h                ← the only access to Phreeqc's protected members (friend class)
@@ -302,7 +302,7 @@ scope for now").
 | `read.cpp` | a `case` for the new keywords, forwarding to the extension's parsers |
 | `utilities.cpp` | hooks in `calc_rho_0` and `calc_dielectrics`, before the LLNL early return, which is skipped when a water model is selected (`water_model_selected`); in `calc_delta_v`, PHREEQC's volumes for the species whose volume HKF replaced |
 | `prep.cpp` | `k_calc` taking the reaction itself; hooks in `calc_vm` and `calc_vm0`, before the LLNL early return; in `k_temp`, no skipping of log K on pressure-only changes with HKF |
-| `model.cpp` | in `gammas`, beyond the B-dot tables' temperatures, a warning and the nearest end of the tables instead of the error (Phase 2); at the end of `gammas`, the hook of `CALCULISTO_ACTIVITY_MODEL`; at the end of `model`, once converged, the hook `model_converged` |
+| `model.cpp` | in `gammas`, beyond the B-dot tables' temperatures, a warning and the nearest end of the tables instead of the error (Phase 2); at the end of `gammas`, the hook of `CALCULISTO_ACTIVITY_MODEL`; at the end of `model`, once converged, the hook `model_converged`; in `set`, the hook `calculation_started` |
 | `model.cpp`, `print.cpp` | the pressure limit of fixed-volume gas phases, `max_pressure` instead of `MAX_P_NONLLNL`, in `calc_gas_pressures`, `reset` and `print_gas_phase` (see "Pressure limit") |
 | `kinetics.cpp` | in `set_and_run_wrapper`, when every set of convergence parameters has failed, the hook `convergence_failed` (failures with `helgeson_nacl`) |
 | `prep.cpp`, `print.cpp`, `basicsubs.cpp`, `tidy.cpp`, `inverse.cpp` | the 19 calls of `k_calc` on a species' or phase's reaction switched to the reaction-based variant (listed above) |
@@ -315,7 +315,7 @@ are ignored. Log K of `NAMED_EXPRESSIONS` (`calc_logk_n`) stay array-based.
 
 Without `CALCULISTO_` keywords, the pointer is null and PHREEQC behaves as
 before. Every patched line ends with `// calculisto` and is listed in
-`PATCHES.md` (116 lines in 15 files), to keep `git subtree pull` merges
+`PATCHES.md` (118 lines in 15 files), to keep `git subtree pull` merges
 manageable. PHREEQC's own `CMakeLists.txt` is unchanged.
 
 ## Keywords
@@ -460,7 +460,15 @@ CALCULISTO_ACTIVITY_MODEL
   moves it halfway to its value for the current composition) and frozen
   while PHREEQC computes numerical derivatives (`calculating_deriv`);
   `model_converged` checks at convergence that it agrees with the
-  composition (a warning otherwise).
+  composition (a warning otherwise). Each calculation starts the relaxation
+  from Γ = 0, its value for the zero molalities `Phreeqc::set` gives the
+  species (the hook `calculation_started`), not from the Γ of the
+  calculation made before: otherwise the results depend, in their last
+  digits, on the order of the calculations, and in PhreeqcRM on the number
+  of threads. Γ can't start from the composition of the initial guesses:
+  the first call of `gammas`, at the start of `revise_guesses`, comes before
+  the moles are computed (they are still those of the calculation made
+  before).
 - Warnings: beyond 1000 °C or 5 kb (the range of b_γ); above an ionic
   strength of 6 mol/kgw (the range of the comparison with Pitzer et al.,
   1984); when Na⁺ and Cl⁻ make less than half of the ionic strength (above

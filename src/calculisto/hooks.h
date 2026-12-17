@@ -98,6 +98,13 @@ llnl_temperature (Phreeqc& p, LDBLE tc);
     void
 gammas (Phreeqc& p, LDBLE mu);
 
+// Called by Phreeqc::set when it starts a calculation (after resetting the
+// activity coefficients, not with the Pitzer or SIT models): resets the state
+// the activity model carries between the iterations of a calculation, so that
+// its results don't depend on the calculations made before.
+    void
+calculation_started (Phreeqc& p);
+
 // Called by Phreeqc::model when it has converged (before it returns OK):
 // checks of the converged solution (the limits of the activity model on its
 // composition).

@@ -141,8 +141,9 @@ public:
     // True while PHREEQC's own calc_vm runs, called by the calc_vm hook.
         bool
     in_calc_vm = false;
-    // The term Γ of the activity model helgeson_nacl last used (see gammas
-    // in extension.cpp); NaN before the first use.
+    // The term Γ of the activity model helgeson_nacl in the current
+    // calculation (see gammas in extension.cpp); NaN until its first use in
+    // the calculation (reset by calculation_started).
         double
     activity_gamma = std::numeric_limits <double>::quiet_NaN ();
     // PHREEQC's molar volumes of the species whose volume was replaced with
