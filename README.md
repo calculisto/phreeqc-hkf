@@ -128,6 +128,7 @@ See [doc/TODO.md](doc/TODO.md).
 | Directory | Contents |
 |---|---|
 | `phreeqc3/` | PHREEQC's sources (git subtree), with small marked patches |
+| `phreeqcrm/` | PhreeqcRM's sources (git subtree), unpatched, without their copy of PHREEQC (see [PATCHES.md](PATCHES.md)) |
 | `src/calculisto/` | the extension |
 | `database/` | `hkf.dat` and `thermoddem.dat` |
 | `tests/` | the extension's tests (`ctest -L calculisto`) |

@@ -122,3 +122,26 @@ In `k_temp` (`prep.cpp`), a species whose reaction has no volume change is not
 recomputed when only the pressure changed. The condition also asks
 `calculisto::phreeqc::logk_depends_on_pressure`, since with HKF log K depends on
 pressure through the Gibbs energies.
+
+## PhreeqcRM
+
+`phreeqcrm/` holds PhreeqcRM's sources (git subtree, tag v3.9.0), which embed
+IPhreeqc, which embeds PHREEQC. Neither PhreeqcRM nor IPhreeqc is changed.
+Their copy of PHREEQC, `phreeqcrm/src/IPhreeqcPhast/IPhreeqc/phreeqcpp/`, is
+deleted: it was identical to `phreeqc3/src` before our changes (PHREEQC
+v3.9.0), and PhreeqcRM is to be built with the patched `phreeqc3/src`
+instead, so that the changes and the extension exist in one copy.
+
+To update, pull both subtrees to releases that embed the same version of
+PHREEQC, and check, in PhreeqcRM's release, that its copy is identical to
+PHREEQC's release (for example, compare their trees with `git rev-parse`).
+Where the copy changed upstream, the pull of `phreeqcrm/` reports
+modify/delete conflicts on it: delete it again.
+
+```
+git subtree pull --prefix=phreeqc3 \
+    https://github.com/phreeqc-dev/phreeqc3 TAG --squash
+git subtree pull --prefix=phreeqcrm \
+    https://github.com/usgs-coupled/phreeqcrm TAG --squash
+git rm -r phreeqcrm/src/IPhreeqcPhast/IPhreeqc/phreeqcpp
+```

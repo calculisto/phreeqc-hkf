@@ -244,6 +244,8 @@ silently ineffective without `-use_phreeqc_dha_dhb true`.)
 
 ```
 phreeqc3/src/              ← subtree: small hook patches only (118 lines, PATCHES.md)
+phreeqcrm/                 ← subtree: PhreeqcRM, unpatched, without its copy of
+                             PHREEQC (PATCHES.md)
 src/calculisto/            ← all new code (C++23)
    hooks.h                 ← small header included by PHREEQC, without calculisto headers
    access.h                ← the only access to Phreeqc's protected members (friend class)
