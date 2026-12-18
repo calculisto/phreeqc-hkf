@@ -15,7 +15,7 @@ if (DEFINED phreeqc_hkf_strict_module)
     include ("${phreeqc_hkf_strict_module}")
 endif ()
 
-find_package (phreeqc_hkf 0.3 REQUIRED)
+find_package (phreeqc_hkf 0.4 REQUIRED)
 
 add_executable (phreeqcrm_run
     "${CMAKE_CURRENT_SOURCE_DIR}/../phreeqcrm_run.cpp"
