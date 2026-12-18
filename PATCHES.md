@@ -129,8 +129,9 @@ pressure through the Gibbs energies.
 IPhreeqc, which embeds PHREEQC. Neither PhreeqcRM nor IPhreeqc is changed.
 Their copy of PHREEQC, `phreeqcrm/src/IPhreeqcPhast/IPhreeqc/phreeqcpp/`, is
 deleted: it was identical to `phreeqc3/src` before our changes (PHREEQC
-v3.9.0), and PhreeqcRM is to be built with the patched `phreeqc3/src`
-instead, so that the changes and the extension exist in one copy.
+v3.9.0), and PhreeqcRM is built with the patched `phreeqc3/src` instead
+(`cmake/phreeqcrm.cmake`), so that the changes and the extension exist in one
+copy.
 
 To update, pull both subtrees to releases that embed the same version of
 PHREEQC, and check, in PhreeqcRM's release, that its copy is identical to

@@ -87,6 +87,12 @@ set_target_properties (phreeqc PROPERTIES ${phreeqc_hkf_standard})
 # The calculisto extension, linked into the phreeqc executable.
 add_subdirectory (src/calculisto)
 
+# PhreeqcRM with the extension (cmake/phreeqcrm.cmake). Off by default.
+option (PHREEQC_HKF_PHREEQCRM "Build PhreeqcRM with the extension" OFF)
+if (PHREEQC_HKF_PHREEQCRM)
+    include (cmake/phreeqcrm.cmake)
+endif ()
+
 # Tests of the extension (ctest -L calculisto).
 add_subdirectory (tests)
 

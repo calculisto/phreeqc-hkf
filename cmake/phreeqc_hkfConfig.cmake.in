@@ -1,0 +1,12 @@
+# The package phreeqc_hkf: the target phreeqc_hkf::phreeqcrm, PhreeqcRM with
+# the calculisto extension.
+
+@PACKAGE_INIT@
+
+include (CMakeFindDependencyMacro)
+if (@phreeqc_hkf_uses_openmp@)
+    find_dependency (OpenMP COMPONENTS CXX)
+endif ()
+
+include ("${CMAKE_CURRENT_LIST_DIR}/phreeqc_hkf_targets.cmake")
+check_required_components (phreeqc_hkf)

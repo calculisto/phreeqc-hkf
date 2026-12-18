@@ -109,8 +109,69 @@ if (Python3_FOUND)
         PROPERTIES LABELS calculisto)
 else ()
     message (WARNING "Python 3 not found: the tests calculisto.same_outputs,
-        calculisto.bad_input, calculisto.install and calculisto.hkf_dat are not
+        calculisto.bad_input, calculisto.install, calculisto.hkf_dat and
+        calculisto.install_phreeqcrm (with PHREEQC_HKF_PHREEQCRM) are not
         run.")
+endif ()
+
+# PhreeqcRM (option PHREEQC_HKF_PHREEQCRM, cmake/phreeqcrm.cmake): the driver
+# phreeqcrm_run.cpp, and the installation of the library.
+if (PHREEQC_HKF_PHREEQCRM)
+    add_executable (test_phreeqcrm_run phreeqcrm_run.cpp)
+    phreeqc_hkf_strict (test_phreeqcrm_run)
+    target_link_libraries (test_phreeqcrm_run PRIVATE phreeqc_hkf::phreeqcrm)
+
+    # The settings of this build, as an initial cache for the project that
+    # uses the installed library (tests/phreeqcrm_consumer): the same
+    # compiler (chosen by the generator with Visual Studio), flags, runtime
+    # library and configuration, and the test mode.
+    set (cache "")
+    set (variables CMAKE_CXX_FLAGS CMAKE_EXE_LINKER_FLAGS
+        CMAKE_MSVC_RUNTIME_LIBRARY CMAKE_BUILD_TYPE
+    )
+    foreach (config IN ITEMS DEBUG RELEASE RELWITHDEBINFO MINSIZEREL)
+        list (APPEND variables CMAKE_CXX_FLAGS_${config}
+            CMAKE_EXE_LINKER_FLAGS_${config}
+        )
+    endforeach ()
+    if (NOT CMAKE_GENERATOR MATCHES "^Visual Studio")
+        list (APPEND variables CMAKE_CXX_COMPILER)
+    endif ()
+    foreach (variable IN LISTS variables)
+        if (DEFINED ${variable})
+            string (APPEND cache
+                "set (${variable} [==[${${variable}}]==] CACHE STRING \"\")\n"
+            )
+        endif ()
+    endforeach ()
+    if (PHREEQC_HKF_STRICT)
+        string (APPEND cache
+            "set (PHREEQC_HKF_STRICT ON CACHE BOOL \"\")\n"
+            "set (phreeqc_hkf_strict_module "
+            "[==[${PROJECT_SOURCE_DIR}/cmake/strict.cmake]==] "
+            "CACHE FILEPATH \"\")\n"
+        )
+    endif ()
+    set (consumer_cache "${CMAKE_CURRENT_BINARY_DIR}/phreeqcrm_consumer.cmake")
+    file (WRITE "${consumer_cache}" "${cache}")
+
+    if (Python3_FOUND)
+        add_test (NAME calculisto.install_phreeqcrm
+            COMMAND Python3::Interpreter -I -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/install_phreeqcrm.py"
+                "${CMAKE_COMMAND}" "${PROJECT_BINARY_DIR}" $<CONFIG>
+                "${CMAKE_GENERATOR}" "${CMAKE_GENERATOR_TOOLSET}"
+                "${CMAKE_GENERATOR_PLATFORM}" "${consumer_cache}"
+                "${CMAKE_INSTALL_LIBDIR}" "${CMAKE_INSTALL_INCLUDEDIR}"
+                "${CMAKE_INSTALL_DATADIR}/${PROJECT_NAME}/database"
+                "${CMAKE_INSTALL_DOCDIR}"
+                $<TARGET_FILE:test_phreeqcrm_run> "${PROJECT_SOURCE_DIR}"
+                "${CMAKE_CURRENT_BINARY_DIR}/install_phreeqcrm"
+        )
+        set_tests_properties (calculisto.install_phreeqcrm
+            PROPERTIES LABELS calculisto
+        )
+    endif ()
 endif ()
 
 # The test mode (cmake/strict.cmake): the environment of the sanitizers, for
