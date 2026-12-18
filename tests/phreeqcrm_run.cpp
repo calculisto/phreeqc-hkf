@@ -1,11 +1,13 @@
 // Runs PhreeqcRM on cells made of the solution 1 and the equilibrium phases 1
 // of an input file, each at its own temperature and pressure, and prints the
-// selected output 1 of each cell, one line per cell, with all the digits of
-// its values (its headings go to the standard error).
+// selected output 1: its headings, then one line per cell, with all the
+// digits of its values.
 //
-// Usage: phreeqcrm_run DATABASE INPUT THREADS T P [T P ...]
-//   THREADS    the number of threads of PhreeqcRM (1 without OpenMP)
-//   T P        the temperature (C) and pressure (atm) of a cell
+// Usage: phreeqcrm_run [--workers FILE] DATABASE INPUT THREADS T P [T P ...]
+//   --workers FILE  run INPUT on the initial instance only, and FILE on the
+//                   workers (otherwise INPUT runs on every instance)
+//   THREADS         the number of threads of PhreeqcRM (1 without OpenMP)
+//   T P             the temperature (C) and pressure (atm) of a cell
 //
 // Built in the build tree (tests/CMakeLists.txt), and against the installed
 // library by the consumer test (tests/phreeqcrm_consumer).
@@ -22,10 +24,18 @@
     int
 main (int argc, char* argv[])
 {
+        char const*
+    workers_input = nullptr;
+    if (argc > 2 and std::string (argv[1]) == "--workers")
+    {
+        workers_input = argv[2];
+        argc -= 2;
+        argv += 2;
+    }
     if (argc < 6 or argc % 2 != 0)
     {
-        std::fprintf (stderr, "Usage: phreeqcrm_run DATABASE INPUT THREADS "
-            "T P [T P ...]\n");
+        std::fprintf (stderr, "Usage: phreeqcrm_run [--workers FILE] "
+            "DATABASE INPUT THREADS T P [T P ...]\n");
         return 2;
     }
         std::vector <double>
@@ -42,17 +52,19 @@ main (int argc, char* argv[])
     {
             PhreeqcRM
         rm (static_cast <int> (cells), std::atoi (argv[3]));
-        // Errors throw exceptions.
+        // Errors throw exceptions (their messages go to the standard
+        // error).
         rm.SetErrorHandlerMode (1);
         rm.SetSelectedOutputOn (true);
         // Concentrations in mol/L.
         rm.SetUnitsSolution (2);
-        if (rm.LoadDatabase (argv[1]) != IRM_OK
-            or rm.RunFile (true, true, true, argv[2]) != IRM_OK)
-        {
-            std::fprintf (stderr, "%s\n", rm.GetErrorString ().c_str ());
-            return 1;
-        }
+        // RunFile (workers, initial instance, utility instance, file).
+            bool const
+        everywhere = workers_input == nullptr;
+        rm.LoadDatabase (argv[1]);
+        rm.RunFile (everywhere, true, everywhere, argv[2]);
+        if (not everywhere)
+            rm.RunFile (true, false, false, workers_input);
         rm.FindComponents ();
         // Each cell: the solution 1 and the equilibrium phases 1 (the
         // 7 kinds of initial conditions, cell by cell; -1: none).
@@ -68,11 +80,7 @@ main (int argc, char* argv[])
         rm.SetPressure (pressure);
         rm.SetTime (0);
         rm.SetTimeStep (0);
-        if (rm.RunCells () != IRM_OK)
-        {
-            std::fprintf (stderr, "%s\n", rm.GetErrorString ().c_str ());
-            return 1;
-        }
+        rm.RunCells ();
         rm.SetCurrentSelectedOutputUserNumber (1);
             std::vector <double>
         values;
@@ -86,9 +94,9 @@ main (int argc, char* argv[])
                 std::string
             heading;
             rm.GetSelectedOutputHeading (static_cast <int> (j), heading);
-            std::fprintf (stderr, " %s", heading.c_str ());
+            std::printf (" %s", heading.c_str ());
         }
-        std::fprintf (stderr, "\n");
+        std::printf ("\n");
         // The values are stored column by column.
         for (std::size_t i = 0; i < cells; ++i)
         {

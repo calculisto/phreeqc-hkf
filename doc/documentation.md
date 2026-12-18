@@ -26,7 +26,7 @@ cd phreeqc-hkf
 |---|---|
 | CMake 3.25 or later | the build; it downloads the calculisto libraries at the first configuration (network access needed, unless they are installed) |
 | a C++23 compiler (GCC 14 or Clang 18 and later; GCC 16 is used) | the extension, and PHREEQC's sources, compiled in the same standard (see the top-level `CMakeLists.txt`); they keep their own flags |
-| Python 3 (standard library only) | the tests that run the `phreeqc` executable or check `hkf.dat` (`calculisto.same_outputs`, `calculisto.bad_input`, `calculisto.install`, `calculisto.hkf_dat`, not run without it), the tables of the tutorials and examples |
+| Python 3 (standard library only) | the tests that run the `phreeqc` executable or check `hkf.dat` (`calculisto.same_outputs`, `calculisto.bad_input`, `calculisto.install`, `calculisto.hkf_dat`, `calculisto.phreeqcrm`, `calculisto.install_phreeqcrm`, not run without it), the tables of the tutorials and examples |
 | matplotlib | the figures of the tutorials and examples |
 
 The targets `examples` and `tutorials` run the Python that CMake finds: to
@@ -145,8 +145,21 @@ The presets are `dev` (the default compiler), `gcc`, `clang`,
 | `calculisto.install` | `tests/install.py` (Python 3) | the installation (`cmake --install` into the build directory): the installed `phreeqc`, with the installed `hkf.dat`, gives the same output as that of the build tree, apart from the run time and the database name |
 | `calculisto.hkf_dat` | `tests/hkf_dat.py` (Python 3) | the log K of 22 reactions of `database/hkf.dat` against SUPCRT92 itself, 25 to 600 °C up to 5 kb ("The HKF database" in `plan.md`) |
 
+With `-DPHREEQC_HKF_PHREEQCRM=ON`, the tests of PhreeqcRM with the
+extension (`tests/phreeqcrm_run.cpp`: a driver running cells of
+`tests/phreeqcrm_input.pqi`, a brine with quartz and calcite, each at its
+own temperature and pressure):
+
+| Test | File | What it checks |
+|---|---|---|
+| `calculisto.phreeqcrm_lifetime` | `tests/phreeqcrm_lifetime.cpp` | a database loaded again (`hkf.dat`, then `phreeqc.dat`; `hkf.dat` twice) gives the results of a new PhreeqcRM, bit for bit; no extension is leaked |
+| `calculisto.phreeqcrm` | `tests/phreeqcrm.py` (Python 3) | with `hkf.dat`, the same results at 1, 2 and 4 threads, and for the cells at the same conditions, bit for bit; those of the `phreeqc` executable within its convergence tolerance (1e-8); `CALCULISTO_` blocks in an input reach the workers only if it is run on them (`RunFile`'s first argument) |
+| `calculisto.install_phreeqcrm` | `tests/install_phreeqcrm.py` (Python 3) | the installation: a separate project (`tests/phreeqcrm_consumer`) finds the package `phreeqc_hkf`, builds the driver against it with the build's settings, and gets the results of the build tree's driver, bit for bit |
+
 - The C++ tests share the helpers of `tests/harness.h` (checks, and
-  `Phreeqc` instances fed from strings); `tests/lifetime.cpp` has its own.
+  `Phreeqc` instances fed from strings); `tests/lifetime.cpp` and
+  `tests/phreeqcrm_lifetime.cpp` have their own (the latter cannot use
+  `Phreeqc` directly: PhreeqcRM's is compiled with other definitions).
 - `ctest` without `-L` also runs PHREEQC's own test cases, whose outputs
   the regression check below compares with the original PHREEQC's.
 

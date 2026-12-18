@@ -109,17 +109,28 @@ if (Python3_FOUND)
         PROPERTIES LABELS calculisto)
 else ()
     message (WARNING "Python 3 not found: the tests calculisto.same_outputs,
-        calculisto.bad_input, calculisto.install, calculisto.hkf_dat and
-        calculisto.install_phreeqcrm (with PHREEQC_HKF_PHREEQCRM) are not
-        run.")
+        calculisto.bad_input, calculisto.install, calculisto.hkf_dat,
+        calculisto.phreeqcrm and calculisto.install_phreeqcrm (with
+        PHREEQC_HKF_PHREEQCRM) are not run.")
 endif ()
 
-# PhreeqcRM (option PHREEQC_HKF_PHREEQCRM, cmake/phreeqcrm.cmake): the driver
-# phreeqcrm_run.cpp, and the installation of the library.
+# PhreeqcRM (option PHREEQC_HKF_PHREEQCRM, cmake/phreeqcrm.cmake): a database
+# loaded again (phreeqcrm_lifetime.cpp); the driver phreeqcrm_run.cpp, against
+# the phreeqc executable (phreeqcrm.py); the installation of the library.
 if (PHREEQC_HKF_PHREEQCRM)
-    add_executable (test_phreeqcrm_run phreeqcrm_run.cpp)
-    phreeqc_hkf_strict (test_phreeqcrm_run)
-    target_link_libraries (test_phreeqcrm_run PRIVATE phreeqc_hkf::phreeqcrm)
+    foreach (test phreeqcrm_run phreeqcrm_lifetime)
+        add_executable (test_${test} ${test}.cpp)
+        phreeqc_hkf_strict (test_${test})
+        target_link_libraries (test_${test} PRIVATE phreeqc_hkf::phreeqcrm)
+    endforeach ()
+    add_test (NAME calculisto.phreeqcrm_lifetime
+        COMMAND test_phreeqcrm_lifetime
+            "${PROJECT_SOURCE_DIR}/database/hkf.dat" "${database}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/phreeqcrm_input.pqi"
+    )
+    set_tests_properties (calculisto.phreeqcrm_lifetime
+        PROPERTIES LABELS calculisto
+    )
 
     # The settings of this build, as an initial cache for the project that
     # uses the installed library (tests/phreeqcrm_consumer): the same
@@ -156,6 +167,13 @@ if (PHREEQC_HKF_PHREEQCRM)
     file (WRITE "${consumer_cache}" "${cache}")
 
     if (Python3_FOUND)
+        add_test (NAME calculisto.phreeqcrm
+            COMMAND Python3::Interpreter -I -B
+                "${CMAKE_CURRENT_SOURCE_DIR}/phreeqcrm.py"
+                $<TARGET_FILE:phreeqc> $<TARGET_FILE:test_phreeqcrm_run>
+                "${PROJECT_SOURCE_DIR}"
+                "${CMAKE_CURRENT_BINARY_DIR}/phreeqcrm"
+        )
         add_test (NAME calculisto.install_phreeqcrm
             COMMAND Python3::Interpreter -I -B
                 "${CMAKE_CURRENT_SOURCE_DIR}/install_phreeqcrm.py"
@@ -168,7 +186,8 @@ if (PHREEQC_HKF_PHREEQCRM)
                 $<TARGET_FILE:test_phreeqcrm_run> "${PROJECT_SOURCE_DIR}"
                 "${CMAKE_CURRENT_BINARY_DIR}/install_phreeqcrm"
         )
-        set_tests_properties (calculisto.install_phreeqcrm
+        set_tests_properties (calculisto.phreeqcrm
+            calculisto.install_phreeqcrm
             PROPERTIES LABELS calculisto
         )
     endif ()
