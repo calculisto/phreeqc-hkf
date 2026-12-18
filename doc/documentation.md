@@ -10,6 +10,8 @@ The project combines code from several sources:
 
 - `phreeqc3/`: PHREEQC's sources (v3.9.0), as a **git subtree**, part of
   this repository;
+- `phreeqcrm/`: PhreeqcRM's sources (v3.9.0), as a git subtree too, without
+  their copy of PHREEQC (they are compiled with `phreeqc3/`'s);
 - the calculisto libraries `hkf` and `iapws` (header-only), and theirs
   (`array`, `root_finding`, `automatic_differentiation`): CMake downloads
   them when the project is configured (`FetchContent`, pinned to release
@@ -61,8 +63,10 @@ For example `cmake --build build/current/build --target tutorials`.
 For an editor or a language server (clangd, for example in Neovim),
 `compile_flags.txt` gives the extension's flags in the test mode (C++23,
 warnings as errors), with the headers of the calculisto libraries that the
-`dev` preset downloads (`cmake --preset dev`). PHREEQC's own sources, which
-are compiled with fewer warnings, then show theirs.
+`dev` preset downloads (`cmake --preset dev`), and with PhreeqcRM's (the
+preset also writes PhreeqcRM's export header, `build/dev/irm_dll_export.h`).
+PHREEQC's own sources, which are compiled with fewer warnings, then show
+theirs.
 
 ### Installation
 
@@ -75,6 +79,29 @@ with `hkf.dat` in `<prefix>/share/phreeqc_hkf/database`, and PHREEQC's
 notice in `<prefix>/share/doc/phreeqc_hkf`. PHREEQC's own installation
 rules are not used: they install files made for its release archives, which
 the repository doesn't have.
+
+### PhreeqcRM
+
+```sh
+cmake -S . -B build/current/build -DPHREEQC_HKF_PHREEQCRM=ON
+```
+
+also builds `calculisto_phreeqcrm` (`cmake/phreeqcrm.cmake`), a static
+library of PhreeqcRM's and IPhreeqc's sources (`phreeqcrm/`), PHREEQC's
+(`phreeqc3/`, with its patches), and the extension, compiled a second time
+with PhreeqcRM's compile definitions (they set the layout of `Phreeqc`).
+It uses OpenMP where CMake finds it (PhreeqcRM then computes the cells in
+several threads), and is compiled with position-independent code, so that
+it can be linked into a shared library. MPI, YAML, Fortran and Python are
+left out. The option is off by default; the presets turn it on.
+
+The installation then adds the library, PhreeqcRM's headers in
+`<prefix>/include/phreeqc_hkf/phreeqcrm`, the CMake package `phreeqc_hkf`
+in `<prefix>/lib/cmake/phreeqc_hkf` (target `phreeqc_hkf::phreeqcrm`,
+which requires C++23 of the programs using it: `std::string` and
+`std::vector` cross PhreeqcRM's interface), and PhreeqcRM's license
+notice, `PhreeqcRM_LICENSE`. The [user guide](user_guide.md#phreeqcrm)
+shows a program using it.
 
 ### On Windows
 
@@ -121,9 +148,9 @@ when a `Phreeqc` instance is copied are ignored
 (`tests/lsan_suppressions.txt`). The executable built for use stays without
 the sanitizers: the option is off by default.
 
-The presets (`CMakePresets.json`) configure the test mode in Debug, in
-`build/<preset>`; a workflow preset configures, builds, and runs the
-extension's tests:
+The presets (`CMakePresets.json`) configure the test mode in Debug, with
+PhreeqcRM (`PHREEQC_HKF_PHREEQCRM`), in `build/<preset>`; a workflow
+preset configures, builds, and runs the extension's tests:
 
 ```sh
 cmake --workflow --preset gcc

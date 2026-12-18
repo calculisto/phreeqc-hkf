@@ -36,7 +36,8 @@ This guide explains how to write inputs. Other documents:
 5. [Calculations at high temperature and pressure](#calculations-at-high-temperature-and-pressure)
 6. [Validity ranges and warnings](#validity-ranges-and-warnings)
 7. [Errors](#errors)
-8. [Scope and limitations](#scope-and-limitations)
+8. [PhreeqcRM](#phreeqcrm)
+9. [Scope and limitations](#scope-and-limitations)
 
 ## Quick start
 
@@ -517,6 +518,136 @@ Errors during a calculation:
 - conditions beyond IAPWS-95's liquid branch (its liquid spinodal, near the
   critical point), where no liquid water can be computed.
 
+## PhreeqcRM
+
+PhreeqcRM (USGS) runs PHREEQC on the cells of a transport model, in
+several threads. Built with the option `PHREEQC_HKF_PHREEQCRM`
+([documentation.md](documentation.md#phreeqcrm)), this project provides
+PhreeqcRM with the new models: the static library `calculisto_phreeqcrm`,
+installed as the CMake package `phreeqc_hkf` (target
+`phreeqc_hkf::phreeqcrm`, headers in `include/phreeqc_hkf/phreeqcrm`).
+Its interface is PhreeqcRM's own (version 3.9.0); the `CALCULISTO_`
+keywords work as in the `phreeqc` program, the results are the program's
+(within PHREEQC's convergence tolerance), and they do not depend on the
+number of threads.
+
+### An example
+
+The brine of the README's first example, with quartz and calcite, in two
+cells: one at 300 °C and 500 atm, the other at 400 °C and 1000 atm.
+`CMakeLists.txt`:
+
+```cmake
+cmake_minimum_required (VERSION 3.25)
+project (brine LANGUAGES CXX)
+find_package (phreeqc_hkf 0.4 REQUIRED)
+add_executable (brine brine.cpp)
+target_link_libraries (brine PRIVATE phreeqc_hkf::phreeqcrm)
+```
+
+`brine.pqi`:
+
+```
+SOLUTION 1
+    -units    mol/kgw
+    -temp     300
+    -pressure 500
+    pH        7
+    pe        -3
+    Na        1
+    Cl        1 charge
+EQUILIBRIUM_PHASES 1
+    Quartz  0 1
+    Calcite 0 1
+SELECTED_OUTPUT 1
+    -reset false
+    -temperature true
+    -pH true
+    -totals Si
+END
+```
+
+`brine.cpp`, run where `hkf.dat` and `brine.pqi` are:
+
+```cpp
+#include <cstdio>
+#include <vector>
+
+#include "PhreeqcRM.h"
+
+int main ()
+{
+    // Two cells, computed by two threads (one without OpenMP).
+    int const cells = 2;
+    PhreeqcRM rm (cells, 2);
+    rm.SetErrorHandlerMode (1);     // errors throw exceptions
+    rm.SetSelectedOutputOn (true);
+    // Every instance: the database, and the input (initial conditions and
+    // selected output).
+    rm.LoadDatabase ("hkf.dat");
+    rm.RunFile (true, true, true, "brine.pqi");
+    rm.FindComponents ();
+    // Each cell starts from solution 1 and equilibrium phases 1: the first
+    // two of the seven kinds of initial conditions, -1 for the others.
+    std::vector <int> initial (7 * cells, -1);
+    for (int i = 0; i < cells; ++i)
+    {
+        initial[i] = 1;
+        initial[cells + i] = 1;
+    }
+    rm.InitialPhreeqc2Module (initial);
+    // The temperature (°C) and pressure (atm) of each cell.
+    rm.SetTemperature ({ 300, 400 });
+    rm.SetPressure ({ 500, 1000 });
+    rm.SetTimeStep (0);
+    rm.RunCells ();
+    // The selected output, column by column.
+    std::vector <double> values;
+    rm.GetSelectedOutput (values);
+    for (int i = 0; i < cells; ++i)
+        std::printf ("cell %d: Si %.6g mol/kgw\n", i, values[2 * cells + i]);
+}
+```
+
+It prints the total silica of each cell (0.0123711 and 0.0285362 mol/kgw).
+The library is built with OpenMP where the compiler has it; otherwise
+PhreeqcRM computes the cells in one thread.
+
+### Give the CALCULISTO_ settings to every worker
+
+PhreeqcRM holds several PHREEQC instances, each with its own settings: one
+worker per thread, which computes the cells, an initial instance, where
+the initial conditions are defined, and a utility instance.
+`LoadDatabase` gives the database's `CALCULISTO_` blocks to all of them,
+but `RunFile` and `RunString` run an input only on the instances their
+first three arguments select (workers, initial, utility), and
+`InitialPhreeqc2Module` copies solutions, phases and the other reactants
+from the initial instance to the cells, not settings.
+
+**`CALCULISTO_` blocks in an input run on the initial instance only never
+reach the workers**: they compute with the database's settings, without
+an error or a warning. With `CALCULISTO_ACTIVITY_MODEL -model database` in
+such an input, the example above computes with `hkf.dat`'s `helgeson_nacl`
+(0.0123 mol/kgw of silica at 300 °C instead of 0.0105); only the initial
+solution is computed with the input's model. To change the settings:
+
+- write them in the database (a copy of `hkf.dat`, for example);
+- or run the input that contains them on the workers too:
+  `RunFile (true, true, true, file)`.
+
+The same holds for PHREEQC's own settings, such as `SELECTED_OUTPUT`: a
+worker without one gives no selected output.
+
+### License
+
+The library contains PHREEQC, PhreeqcRM and the extension, and is
+distributed under the AGPL-3.0-or-later, like this project: a program
+linked with it, if you distribute it or let others use it over a network,
+must make its source available under the same license (GPLv3 code may be
+combined with it, GPLv3 §13). PhreeqcRM's own terms (public domain and BSD
+3-clause, `phreeqcrm/LICENSE`) require its notice with any binary
+distribution: it is installed as `share/doc/phreeqc_hkf/PhreeqcRM_LICENSE`.
+
 ## Scope and limitations
 
 - **Every use of log K follows the selected models**: the equilibria, the
@@ -527,8 +658,10 @@ Errors during a calculation:
 - The `-add_logk` and `-add_constant` contributions of a reaction are
   ignored when its log K comes from HKF data.
 - `DUMP` and the `_RAW` blocks do not save the extension's settings.
-- Only the `phreeqc` program is built, not the IPhreeqc and PhreeqcRM
-  libraries.
+- Of PhreeqcRM, only the C++ interface is tested; the C interface is
+  built, not tested; the Fortran modules, the Python interface, YAML input
+  (which needs yaml-cpp) and MPI are left out. IPhreeqc is not built on
+  its own.
 - There are no Basic functions yet for the enthalpy, entropy, heat capacity
   or volume of reactions from the HKF data.
 

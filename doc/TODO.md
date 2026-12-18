@@ -87,11 +87,12 @@ A_φ with IAPWS (8): see `plan.md`, "Decisions".
 
 ### 6. Library use (IPhreeqc, PhreeqcRM)
 
-Only the `phreeqc` program is planned; using the new models from other
-programs (IPhreeqc, PhreeqcRM, e.g. in a transport code) would require the
-separate IPhreeqc repository, which embeds PHREEQC's sources.
-
-- [ ] Decide whether library use is needed, and when.
+- [x] Decided: PhreeqcRM is built in this project (option
+  `PHREEQC_HKF_PHREEQCRM`), from its sources (`phreeqcrm/`, a subtree, which
+  embeds IPhreeqc) and the same patched PHREEQC, with the extension; no
+  separate IPhreeqc project. Done in 0.4.0: the library, its CMake package,
+  the tests (threads, against `phreeqc`, a database loaded again), and the
+  [user guide](user_guide.md#phreeqcrm).
 
 ### 7. Molar volumes with HKF: keep PHREEQC's ionic-strength terms?
 

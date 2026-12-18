@@ -12,7 +12,8 @@
             "binaryDir": "${sourceDir}/build/${presetName}",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
-                "PHREEQC_HKF_STRICT": "ON"
+                "PHREEQC_HKF_STRICT": "ON",
+                "PHREEQC_HKF_PHREEQCRM": "ON"
             }
         },
         {

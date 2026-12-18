@@ -17,6 +17,9 @@ mantle.
   which use all of the above.
 - **Validity**: a warning whenever a calculation leaves the range of a model
   in use; nothing is refused for being outside a range.
+- **PhreeqcRM**: optionally, PhreeqcRM (for transport codes) with all of the
+  above, as a library with a CMake package (see the
+  [user guide](doc/user_guide.md#phreeqcrm)).
 
 You select the new models with new keywords (`CALCULISTO_WATER_MODEL`,
 `CALCULISTO_HKF_SPECIES`, `CALCULISTO_HKF_PHASES`,
@@ -147,6 +150,8 @@ publish `thermoddem.dat`, our conversion of it.
 SPDX-License-Identifier: AGPL-3.0-or-later (`LICENSE.txt`), apart from:
 - PHREEQC's sources and databases (`phreeqc3/`), which keep the U.S.
   Geological Survey's terms (`phreeqc3/doc/NOTICE.TXT`);
+- PhreeqcRM's sources (`phreeqcrm/`), which keep their terms (public domain
+  and BSD 3-clause, `phreeqcrm/LICENSE`);
 - `database/thermoddem.dat`, converted from Thermoddem and published with
   the BRGM's authorization.
 

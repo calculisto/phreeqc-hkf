@@ -246,6 +246,8 @@ silently ineffective without `-use_phreeqc_dha_dhb true`.)
 phreeqc3/src/              ← subtree: small hook patches only (118 lines, PATCHES.md)
 phreeqcrm/                 ← subtree: PhreeqcRM, unpatched, without its copy of
                              PHREEQC (PATCHES.md)
+cmake/phreeqcrm.cmake      ← PhreeqcRM with the extension (option
+                             PHREEQC_HKF_PHREEQCRM), and its CMake package
 src/calculisto/            ← all new code (C++23)
    hooks.h                 ← small header included by PHREEQC, without calculisto headers
    access.h                ← the only access to Phreeqc's protected members (friend class)
@@ -277,9 +279,12 @@ PATCHES.md                 ← every change made inside phreeqc3/
 PHREEQC holds the extension through an opaque pointer. `hooks.h` declares
 only its type and free functions (`copy`, `destroy`, `read_keyword`, the
 hooks), so PHREEQC's files never include C++23 code, and the type need not
-be complete where PHREEQC copies or destroys it. The extension is a static
-library compiled in C++23 with the `phreeqc` target's include directories and
-compile definitions (which set the layout of `Phreeqc`); PHREEQC's sources
+be complete where PHREEQC copies or destroys it. The extension is compiled
+in C++23 once per target that contains PHREEQC (`phreeqc_hkf_extension` in
+`src/calculisto/CMakeLists.txt`: a static library for the `phreeqc`
+program, objects within PhreeqcRM's library), with that target's include
+directories and compile definitions (which set the layout of `Phreeqc`, and
+differ between the two); PHREEQC's sources
 keep their flags, but are compiled in C++23 too (with libc++, translation
 units in different standards can break the one definition rule).
 `Phreeqc` has one friend,
@@ -290,9 +295,34 @@ Lifetime: created by the first `CALCULISTO_` keyword (null otherwise); copied
 by the copy constructor, `operator=` and `InternalCopy`; destroyed by the
 destructor. Settings given in a simulation or in the database persist for the
 following simulations until another `CALCULISTO_` block changes them, as for
-`KNOBS`, and are reset when a database is loaded (`read_database`, which
-IPhreeqc's `LoadDatabase` would also call; IPhreeqc is not built, see "Out of
-scope for now").
+`KNOBS`, and are reset when a database is loaded (`read_database`; in
+PhreeqcRM, `LoadDatabase` calls IPhreeqc's `UnLoadDatabase`, whose
+`clean_up` destroys the extension, before `read_database`).
+
+### PhreeqcRM
+
+`cmake/phreeqcrm.cmake` builds the static library `calculisto_phreeqcrm`
+from PhreeqcRM's sources (`phreeqcrm/`, unpatched), PHREEQC's (`phreeqc3/`,
+patched, as for the program) and the extension; it is installed as the
+CMake package `phreeqc_hkf` (target `phreeqc_hkf::phreeqcrm`), named after
+this project so that it cannot be mistaken for upstream's PhreeqcRM.
+
+Each PHREEQC instance of PhreeqcRM (one worker per thread, the initial and
+the utility instances) has its own extension. A setting reaches an
+instance through the database (`LoadDatabase` loads it in all of them) or
+an input run on it (`RunFile`, `RunString`); `InitialPhreeqc2Module` copies
+reactants, not settings. So `CALCULISTO_` blocks in an input run on the
+initial instance only don't reach the workers, which compute with the
+database's settings, silently: the extension of a worker can't know what
+the other instances were given, and PhreeqcRM is not patched. The user
+guide documents it; `tests/phreeqcrm.py` checks it, and would tell if a
+later PhreeqcRM copied the settings.
+
+The results don't depend on the number of threads, nor on the cells a
+worker computed before (Γ of `helgeson_nacl` restarts at each calculation,
+"Activity model"). A worker's earlier simulations, before the cells, still
+change its results within PHREEQC's convergence tolerance (also with
+`phreeqc.dat`, without the extension).
 
 ### Patches to PHREEQC
 
@@ -913,8 +943,8 @@ just beyond 1500 atm and failed; `phreeqc.dat` fails one step further.
 
 ## Out of scope for now
 
-- PHREEQC as a library (IPhreeqc, PhreeqcRM): only the `phreeqc` program is
-  built. See `TODO.md`.
+- IPhreeqc on its own, and PhreeqcRM's Fortran, Python, YAML and MPI
+  interfaces: only PhreeqcRM's C++ interface is tested ("PhreeqcRM" above).
 - Saving the extension's settings with `DUMP` / `_RAW` blocks.
 - New Basic functions for H, S, Cp and V of species and reactions (Phase 6).
   See `TODO.md`.

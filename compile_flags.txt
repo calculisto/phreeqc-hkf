@@ -5,6 +5,11 @@
 -Iphreeqc3/src/PhreeqcKeywords
 -Isrc
 -Isrc/calculisto
+-Iphreeqcrm/src
+-Iphreeqcrm/src/IPhreeqcPhast
+-Iphreeqcrm/src/IPhreeqcPhast/IPhreeqc
+-Ibuild/dev
+-DIRM_DLL_STATIC_DEFINE
 -isystembuild/dev/_deps/calculisto_hkf-src/include
 -isystembuild/dev/_deps/calculisto_iapws-src/include
 -isystembuild/dev/_deps/calculisto_array-src/include
